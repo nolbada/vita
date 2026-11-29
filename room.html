@@ -188,6 +188,7 @@ C.cat.forEach(function(g){GRP[g.g]=g;g.items.forEach(function(it){BYID[it.id]=it
 var RMAP={'+':'플러스','*':'참고','!':'페널티','#':'스텝'};
 var PF={'스텝':'#','플러스':'+','참고':'*','페널티':'!'};
 var AREAS=[['지정','1~20','','#1F2F5C'],['문법','21~40','문법 · 어법 · 서술형','#0E7490'],['단어','41~60','','#C2570C'],['구문','61~80','구문 · 독해','#6D4BB8'],['플러스','81~90','','#A86A00'],['페널티','91~100','','#C2457A']];
+var ALIAS={'bq-gibon':'bd-gibon','bq-baljeon':'bd-baljeon','bq-simhwa':'bd-simhwa','bq-gogyo':'bd-gogyo'},NOLD={18:1};
 var NB=[
 [1,'비단챌 제출','','지정','스텝','bd-gibon,bd-baljeon,bd-simhwa,bd-gogyo'],
 [2,'단어시험','클래스카드 단어TEST','지정','스텝','w-test'],
@@ -199,7 +200,6 @@ var NB=[
 [8,'M1 리딩','M1 / M2','지정','스텝','m1,m2'],
 [9,'클카 오늘의 단어','오늘 단어 TEST 틀린 것 예문 영어+해석 쓰기','지정','스텝','sw-test'],
 [17,'비단챌 3카드 & 10문제 풀기','','지정','스텝','bd-3gibon,bd-3baljeon,bd-3simhwa,bd-3gogyo'],
-[18,'비단챌 제출','','지정','스텝','bq-gibon,bq-baljeon,bq-simhwa,bq-gogyo'],
 [21,'그래머인사이드 L1','','문법','스텝','gr-gi1'],
 [22,'그래머인사이드 L1(WB)','','문법','스텝','gr-giwb'],
 [23,'Link2(교재)','','문법','스텝','gr-l2sb'],
@@ -228,7 +228,7 @@ function r2role(r){return r==='plus'?'플러스':r==='ref'?'참고':r==='pen'?'�
 function dflt(a){return a==='플러스'?'플러스':a==='페널티'?'페널티':'스텝'}
 function areaOf(a){return AREAS.filter(function(x){return x[0]===a})[0]}
 function rng(a){var m=/(\d+)~(\d+)/.exec(a[1]);return [+m[1],+m[2]]}
-function byN(n){return CAT.filter(function(c){return c.n===n})[0]}
+function byN(n){n=NOLD[n]||n;return CAT.filter(function(c){return c.n===n})[0]}
 function nextN(a){var r=rng(areaOf(a));for(var i=r[0];i<=r[1];i++)if(!byN(i))return i;return ''}
 function setMsg(t,keep){var m=$('msg');m.textContent=t||'';clearTimeout(setMsg.t);if(t&&!keep)setMsg.t=setTimeout(function(){m.textContent=''},4000)}
 function ck(k){return k.replace(/[^0-9A-Za-z가-힣|_ -]/g,'_')}
@@ -379,7 +379,7 @@ async function load(id){
   for(var i=0;i<TABS.length;i++){
     var k=TABS[i][0],sn=await getDoc(dayRef(id,k)),d=sn.exists()?sn.data():null;
     var its=((d&&d.items)||[]).map(function(it,ix){
-      var g=GRP[it.n]?it.n:'',c=it.c||'';
+      var g=GRP[it.n]?it.n:'',c=ALIAS[it.c]||it.c||'';
       if(!c&&g){var m=GRP[g].items.filter(function(v){return v.u&&it.u&&v.u===it.u||v.t===it.t})[0];if(m)c=m.id}
       return {n:it.n,t:it.t||'',u:it.u||'',c:c,g:g,r:it.r||'',o:ix,f:!!(d&&d.fin&&d.fin[ix])};
     });
