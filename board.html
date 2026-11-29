@@ -458,7 +458,8 @@ $('bar').onclick=function(e){
 };
 var FRS={room:'room.html?in=1',hw:'/via/hw/'};
 var CLSINIT=0,CLSU={'여':'/via/links/teacher/','남':''};
-var CLSL=[["여","FBI","고1 9월 (수업용)","/via/fbi/g1-9-class/"],["여","FBI","고2 6월 (수업용)","/via/fbi/g2-6-class/"],["여","천일문S","문장줄이기 (수업용)","/via/sj/teacher/"],["남","문법","해커스 제대로 어법","/via/eobeop-jedaero/"]];
+var CLSL=[["여","FBI","고1 9월 (수업용)","/via/fbi/g1-9-class/"],["여","FBI","고2 6월 (수업용)","/via/fbi/g2-6-class/"],["여","천일문S","문장줄이기 (수업용)","/via/sj/teacher/"],
+["여","비단챌 칠판","1개월차 (기본 · 발전 · 심화 · 고교)","/via/bidanchael/chalk/m1/"],["남","문법","해커스 제대로 어법","/via/eobeop-jedaero/"]];
 function setCls(t){
   document.querySelectorAll('#p-cls .pill').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-t')===t)});
   var g={},o=[];CLSL.forEach(function(r){if(r[0]!==t)return;if(!g[r[1]]){g[r[1]]=[];o.push(r[1])}g[r[1]].push(r)});
