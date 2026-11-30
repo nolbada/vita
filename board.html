@@ -419,7 +419,7 @@ function scLine0(s){
   function tk(k,re){if(!sat&&!on(re))return;var x=scTok(A,k);if(!x&&!sat)x={t:SCN[k]+' 미완료',s:'z'};if(x)out.push(x)}
   scBd(A,s).forEach(function(x){out.push(x)});
   tk('vk',/^vs-k$/);tk('ve',/^vs-e$/);tk('vy',/^vs-y$/);tk('xr',/^vs-x$/);
-  if(sat||on(/^rd-/)){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
+  if(sat||on(/^rd-/)||Object.keys(A).some(function(k){return k.indexOf('l_rd_')===0})){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
   tk('m1',/^m1$/);tk('m2',/^m2$/);tk('vl',/^vb-vl$/);tk('dv',/^dv-/);tk('gk1',/^dl-m1$/);tk('gk2',/^dl-m2$/);
   return out.length?'<div class="sc">'+out.map(function(x){return '<span'+(x.s?' class="'+x.s+'"':'')+'>'+esc(x.t)+'</span>'}).join('')+'</div>':'';
 }
