@@ -410,14 +410,17 @@ function scRd(A){
   if(ex){var r=ex.w.match(/Exit test (\d+)점 \((\d+\/\d+)\)\s*(통과|재도전)/);if(r){p.push('Exit '+r[1]+'점');if(r[3]==='재도전')st='w'}}else st='z';
   return {t:'독해 '+p.join(' '),s:st};
 }
-function scLine(s){
+function scLine(s){try{return scLine0(s)}catch(e){return ''}}
+function scLine0(s){
   if(M!==defMode())return '';
   var A=BDT[s.id];if(!A)return '';
-  var out=[],t;
+  var out=[],t,sat=RD().getDay()===6,its=(DATA[s.id]&&DATA[s.id].items)||[];
+  function on(re){return its.some(function(it){return re.test(String(it&&it.c||''))})}
+  function tk(k,re){if(!sat&&!on(re))return;var x=scTok(A,k);if(!x&&!sat)x={t:SCN[k]+' 미완료',s:'z'};if(x)out.push(x)}
   scBd(A,s).forEach(function(x){out.push(x)});
-  if(RD().getDay()===6){['vk','ve','vy','xr'].forEach(function(k){if(t=scTok(A,k))out.push(t)});
-  if(t=scRd(A))out.push(t);
-  ['m1','m2','vl','dv','gk1','gk2'].forEach(function(k){if(t=scTok(A,k))out.push(t)})}
+  tk('vk',/^vs-k$/);tk('ve',/^vs-e$/);tk('vy',/^vs-y$/);tk('xr',/^vs-x$/);
+  if(sat||on(/^rd-/)){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
+  tk('m1',/^m1$/);tk('m2',/^m2$/);tk('vl',/^vb-vl$/);tk('dv',/^dv-/);tk('gk1',/^dl-m1$/);tk('gk2',/^dl-m2$/);
   return out.length?'<div class="sc">'+out.map(function(x){return '<span'+(x.s?' class="'+x.s+'"':'')+'>'+esc(x.t)+'</span>'}).join('')+'</div>':'';
 }
 function render(){
