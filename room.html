@@ -107,6 +107,8 @@ em.ex{font-style:normal;font-size:11px;font-weight:500;color:var(--ex);backgroun
 .err{color:var(--warn);font-size:14px;margin-top:12px;min-height:20px}
 .cpr{display:flex;gap:6px;margin-top:8px}.cpr select{flex:1;min-width:0}
 @media(max-width:1099px){body{min-width:0}.grid{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(70vh,auto);overflow:auto}}
+.vbn{font-size:12px;color:var(--sub);margin:0 2px 8px}
+.vbn b{color:#B26A00;font-weight:600}
 </style>
 </head>
 <body>
@@ -135,7 +137,7 @@ em.ex{font-style:normal;font-size:11px;font-weight:500;color:var(--ex);backgroun
     </div>
   </div>
   <div class="col pw">
-    <div class="ch">학생 화면 <small id="pv"></small></div>
+    <div class="ch">학생 화면 <small id="pv"></small><button class="tiny" id="vw" style="margin-left:auto"></button></div>
     <div class="cb" id="phone"></div>
     <div class="cf">
       <div class="note" style="margin:0 0 4px">보낼 대상</div>
@@ -182,7 +184,7 @@ var C={cat:[
 base:['비단챌 제출','단어시험','비단챌 말하기 시험','V시그널','개별 독해책','클카 독해TEST','M1 리딩','클카 오늘 단어 시험','대화문']};
 var $=function(i){return document.getElementById(i)};
 var TABS=[['reg','평일'],['fri','금'],['mkp','토'],['ref','참고자료']];
-var ST=[],SEL='',CLSK='',MODE='student',TAB='reg',DATA={},CHK={},PEN=false,BUSY=false,FIN=[],DIRTY={},CFGOK=false,SAVET=0;
+var VIEW=true,ST=[],SEL='',CLSK='',MODE='student',TAB='reg',DATA={},CHK={},PEN=false,BUSY=false,FIN=[],DIRTY={},CFGOK=false,SAVET=0;
 var CFG={items:[],ov:{},base:{},exc:{}};
 var BYID={},GRP={},ID2E={},G2E={},CAT=[],EF=null;
 C.cat.forEach(function(g){GRP[g.g]=g;g.items.forEach(function(it){BYID[it.id]=it})});
@@ -475,6 +477,19 @@ function card(it,cls,no,i,cm){
   }
   return '<div class="card'+(cls?' '+cls:'')+td+'"><span class="no">'+no+'</span><div class="t"><b>'+esc(nm(it))+(parts.length?' <span style="font-weight:400;color:var(--sub);font-size:12px">'+esc(parts.join(' · '))+'</span>':'')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+(it.own?'<small class="nt">'+esc(it.own)+'</small>':'')+(tag?'<small class="x">'+esc(tag)+'</small>':'')+(lvw?'<small class="w">'+esc(lvw)+'</small>':'')+'</div>'+ed+rsel+'</div>';
 }
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('#vw'):null;if(b){VIEW=!VIEW;drawPhone()}});
+function viewHtml(F,s){
+  var h='<div class="ph-h"><b>오늘의 학습</b><span>'+esc(s.name)+' · '+esc(TABS.filter(function(t){return t[0]===TAB})[0][1])+'</span></div>';
+  if(DIRTY[s.id+'|'+TAB])h+='<div class="vbn"><b>보내지 않은 변경이 있어 아래는 보내기 전 모습</b></div>';
+  function vc(it,cls,no){var lv=(it.c&&it.c.lv&&it.li>=0)?it.c.lv[it.li]:'',sub=it.c&&it.c.sub?it.c.sub:'';return '<div class="card'+(cls?' '+cls:'')+'"><span class="no">'+no+'</span><div class="t"><b>'+esc(nm(it))+(lv?' <span style="font-weight:400;color:var(--sub);font-size:12px">'+esc(lv)+'</span>':'')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+(it.own?'<small class="nt">'+esc(it.own)+'</small>':'')+'</div></div>'}
+  var st=F.filter(function(x){return x.role==='스텝'}),pl=F.filter(function(x){return x.role==='플러스'}),rf=F.filter(function(x){return x.role==='참고'}),pn=F.filter(function(x){return x.role==='페널티'});
+  if(!st.length&&!pl.length&&!rf.length&&!(PEN&&pn.length))h+='<div class="empty">배정된 학습이 없음</div>';
+  st.forEach(function(it,k){h+=vc(it,'',k+1)});
+  if(pl.length){h+='<div class="sh">플러스 학습</div>';pl.forEach(function(it){h+=vc(it,'pl','+')})}
+  if(rf.length){h+='<div class="sh">참고자료</div>';rf.forEach(function(it){h+=vc(it,'rf','&#9679;')})}
+  if(PEN&&pn.length){h+='<div class="sh">페널티</div>';pn.forEach(function(it,k){h+=vc(it,'pn',k+1)})}
+  return h;
+}
 function drawPhone(){
   var cm=MODE==='class',s=cur(),h='';
   if(!cm&&!s){FIN=[];$('phone').innerHTML='<div class="empty">학생을 선택하세요</div>';$('pv').textContent='';$('bad').textContent='';drawRef({ref:[]});return}
@@ -488,7 +503,9 @@ function drawPhone(){
   if(pl.length){h+='<div class="sh">플러스 학습</div>';pl.forEach(function(it){h+=card(it,'pl','+',it.idx,cm)})}
   if(rf.length){h+='<div class="sh">참고자료</div>';rf.forEach(function(it){h+=card(it,'rf','&#9679;',it.idx,cm)})}
   if(PEN&&pn.length){h+='<div class="sh">페널티</div>';pn.forEach(function(it,k){h+=card(it,'pn',k+1,it.idx,cm)})}
+  if(!cm&&VIEW)h=viewHtml(FIN,s);
   $('phone').innerHTML=h;
+  $('vw').style.display=cm?'none':'';$('vw').textContent=VIEW?'편집 보기':'학생 화면 보기';
   $('pv').textContent=cm?'반 기본':s.name;
   $('pen').textContent=PEN?'페널티 숨기기':'페널티 보이기';
   var sb=$('sat');
@@ -608,7 +625,7 @@ function setRole(it,role){
   setTxt(lines.join('\n'));loadMemo();light();
 }
 async function pickStudent(id){
-  SEL=id;MODE='student';CLSK=clsOf(id);all();
+  SEL=id;MODE='student';CLSK=clsOf(id);VIEW=true;all();
   await load(id);if(SEL===id)all();
 }
 async function pickClass(c){
