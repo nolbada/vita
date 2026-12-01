@@ -132,6 +132,8 @@ var auth=TAB?initializeAuth(app,{persistence:browserSessionPersistence}):getAuth
 var A2=null;function a2(){if(A2)return A2;var ap=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"});try{A2=TAB?initializeAuth(ap,{persistence:browserSessionPersistence}):getAuth(ap)}catch(e){A2=getAuth(ap)}return A2}
 async function mir(n,pw){try{var x=a2();await setPersistence(x,TAB?browserSessionPersistence:browserLocalPersistence);await signInWithEmailAndPassword(x,em(n),pw)}catch(e){}}
 async function mout(){try{await signOut(a2())}catch(e){}}
+var FK2='AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA';
+function cpv(){return new Promise(function(ok){var done=false;function fin(){if(!done){done=true;ok()}}setTimeout(fin,1500);try{var s=window.sessionStorage,d='firebase:authUser:'+FK2+':[DEFAULT]',w='firebase:authUser:'+FK2+':vita';if(!s.getItem(d)){var v=s.getItem(w);if(v){try{var o=JSON.parse(v);o.appName='[DEFAULT]';v=JSON.stringify(o)}catch(e){}s.setItem(d,v)}}}catch(e){}try{var r=indexedDB.open('firebaseLocalStorageDb');r.onerror=fin;r.onsuccess=function(){try{var db=r.result;if(!db.objectStoreNames.contains('firebaseLocalStorage')){db.close();fin();return}var tx=db.transaction('firebaseLocalStorage','readwrite'),st=tx.objectStore('firebaseLocalStorage'),g=st.getAll();g.onsuccess=function(){var rows=g.result||[],vt=null,df=null,i;for(i=0;i<rows.length;i++){var kk=String(rows[i].fbase_key||'');if(kk==='firebase:authUser:'+FK2+':vita')vt=rows[i];if(kk==='firebase:authUser:'+FK2+':[DEFAULT]')df=rows[i]}if(vt&&!df){var val=vt.value;try{val=JSON.parse(JSON.stringify(val));val.appName='[DEFAULT]'}catch(e){}st.put({fbase_key:'firebase:authUser:'+FK2+':[DEFAULT]',value:val})}};tx.oncomplete=function(){try{db.close()}catch(e){}fin()};tx.onerror=fin;tx.onabort=fin}catch(e){fin()}}}catch(e){fin()}})}
 var $=function(i){return document.getElementById(i)};
 var DAY=['일','월','화','수','목','금','토'];
 var PAD='#vt',KEYS=['reg','fri','mkp'],TN={reg:'Day 1',reg2:'Day 2',fri:'Friday',mkp:'Saturday'},TABS=['reg','reg2','fri','mkp'];
@@ -283,7 +285,7 @@ $('cards').onclick=async function(e){
       u.start=now;u.t=now;
       try{await updateDoc(doc(db,'vday',uid,'days',d0),u);x.start=now;x.t=now}catch(er){}
     }
-    try{sessionStorage.setItem('vita-in','1');sessionStorage.setItem('vita-at',JSON.stringify({k:k,i:i,r:/^rd-/.test(it.c||'')?1:0,nm:String(it.n||'').slice(0,30)}));sessionStorage.removeItem('vita-mk')}catch(e){}var po='';try{po=(localStorage.getItem('dv-owner')||'').replace(/\s+/g,'')}catch(e){}wnSet();await pullProg(po);location.href=lk(it.u,k,i);return;
+    try{sessionStorage.setItem('vita-in','1');sessionStorage.setItem('vita-at',JSON.stringify({k:k,i:i,r:/^rd-/.test(it.c||'')?1:0,nm:String(it.n||'').slice(0,30)}));sessionStorage.removeItem('vita-mk')}catch(e){}var po='';try{po=(localStorage.getItem('dv-owner')||'').replace(/\s+/g,'')}catch(e){}wnSet();await pullProg(po);await cpv();location.href=lk(it.u,k,i);return;
   }
   if(isDone){u['done.'+ix]=deleteField();u.t=now}
   else{u['done.'+ix]=now;u.t=now;if(!x.start)u.start=now}
