@@ -289,7 +289,7 @@ function chipOf(s){
 }
 function info(id){
   var x=DATA[id];if(!x)return null;var st0=ST.filter(function(q){return q.id===id})[0];
-  var items=x.items||[],o=offOf(),ws=wkStart(),rows=[],rq=0,dn=0;
+  var items=x.items||[],o=offOf(),ws=(M==='reg'||M==='reg2')?dayStart():wkStart(),rows=[],rq=0,dn=0;
   items.forEach(function(it,i){
     var t=x.done&&x.done[i+o],d=!!t&&t>=ws&&(!OFF||t<=dayEnd()),op=isOpt(it,dkey()),au=st0?autoOf(st0,it.c||''):null;if(au&&!d){d=true;t=au.ts||dayStart()}
     rows.push({n:it.n,c:it.c||'',t:it.t||'',d:d,o:op,at:d?t:0,ex:au?au.lines:null});
