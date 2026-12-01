@@ -223,7 +223,7 @@ function hwOf(id){var raw=HWR[id];if(!raw)return null;var o=raw;try{if(typeof ra
 function wkStart(){var d=RD();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
 function dayStart(){var d=RD();d.setHours(0,0,0,0);return d.getTime()}
 function isOpt(it,k){return it.r==='plus'||it.r==='ref'||(k!=='fri'&&(/^dl-/.test(it.c||'')||/대화문/.test(it.n||'')||/^비단챌 문장성분/.test(it.n||'')))}
-function hm(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function hm(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}function hd(t,w){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+(w?'('+DAY[d.getDay()]+')':'')+' '+hm(t)}
 function stayHtml(r){var at=r&&r.arrive;if(!at)return '';var m=Math.max(0,Math.floor((Date.now()-at)/60000));return '<span'+(m>=60?' class="stlate"':'')+'>입실 '+hm(at)+' · '+m+'분</span>'}
 function isAtt(){return M==='fri'||M==='mkp'}
 function defMode(){var w=RD().getDay();return (w===5||w===6)?'fri':((w===3||w===4)?'reg2':'reg')}
@@ -357,7 +357,7 @@ function renderFri(){
     var segs='',h=hwOf(a.s.id),ht='주간 숙제 기록 없음',hx=false;
     if(h&&h.all){var p=[];if(h.O)p.push('O '+h.O);if(h.T)p.push('\u25B3 '+h.T);if(h.X){p.push('X '+h.X);hx=true}ht='주간 숙제 '+p.join(' \u00B7 ')}
     f.rows.forEach(function(x){if(x.o)return;segs+='<i class="'+(x.d?'d':'')+'"></i>'});
-    return '<button class="st'+(f.rq&&f.dn===f.rq?' full':'')+(hx?' hx':'')+'" data-id="'+a.s.id+'"><div><div class="n">'+esc(a.name)+'</div><div class="tg">'+esc(sub)+'</div><div class="stay">'+stayHtml(a.rec)+'</div>'+scLine(a.s)+'<div class="hw'+(hx?' x':'')+'">'+ht+'</div></div><div><div class="seg">'+segs+'</div><div class="ft"><b>'+f.dn+' / '+f.rq+'</b><span>'+(f.last?hm(f.last):'')+'</span></div></div></button>';
+    return '<button class="st'+(f.rq&&f.dn===f.rq?' full':'')+(hx?' hx':'')+'" data-id="'+a.s.id+'"><div><div class="n">'+esc(a.name)+'</div><div class="tg">'+esc(sub)+'</div><div class="stay">'+stayHtml(a.rec)+'</div>'+scLine(a.s)+'<div class="hw'+(hx?' x':'')+'">'+ht+'</div></div><div><div class="seg">'+segs+'</div><div class="ft"><b>'+f.dn+' / '+f.rq+'</b><span>'+(f.last?hd(f.last):'')+'</span></div></div></button>';
   }).join('')+ph;
 }
 function WD(){var s='',w,c=RD().getDay();for(w=1;w<=6;w++)s+='<button class="pill'+(w===c?' on':'')+'" data-dw="'+w+'">'+DAY[w]+'</button>';return s}
@@ -438,13 +438,13 @@ function render(){
     var f=info(s.id)||{rows:[],rq:0,dn:0,last:0,none:1},segs='',k=0,h=hwOf(s.id),ht='주간 숙제 기록 없음',hx=false;
     if(h&&h.all){var p=[];if(h.O)p.push('O '+h.O);if(h.T)p.push('\u25B3 '+h.T);if(h.X){p.push('X '+h.X);hx=true}ht='주간 숙제 '+p.join(' \u00B7 ')}
     f.rows.forEach(function(x){if(x.o)return;segs+='<i class="'+(x.d?'d':'')+'"></i>'});
-    return '<button class="st'+(f.rq&&f.dn===f.rq?' full':'')+(hx?' hx':'')+'" data-id="'+s.id+'"><div><div class="n">'+esc(s.name)+'</div><div class="tg">'+esc(s.cls.replace(/^[MT]/,''))+chipOf(s)+rkOf(f)+'</div>'+scLine(s)+'<div class="hw'+(hx?' x':'')+'">'+ht+'</div></div><div><div class="seg">'+segs+'</div><div class="ft"><b>'+(f.none?'시작 전':f.dn+' / '+f.rq)+'</b><span>'+(f.last?hm(f.last):'')+'</span></div></div></button>';
+    return '<button class="st'+(f.rq&&f.dn===f.rq?' full':'')+(hx?' hx':'')+'" data-id="'+s.id+'"><div><div class="n">'+esc(s.name)+'</div><div class="tg">'+esc(s.cls.replace(/^[MT]/,''))+chipOf(s)+rkOf(f)+'</div>'+scLine(s)+'<div class="hw'+(hx?' x':'')+'">'+ht+'</div></div><div><div class="seg">'+segs+'</div><div class="ft"><b>'+(f.none?'시작 전':f.dn+' / '+f.rq)+'</b><span>'+(f.last?hd(f.last):'')+'</span></div></div></button>';
   }).join('');
 }
 $('grid').onclick=function(e){
   var b=e.target.closest('.st');if(!b)return;
   var s=ST.filter(function(x){return x.id===b.getAttribute('data-id')})[0];if(!s)return;var f=info(s.id);if(!f)return;
-  $('ov').innerHTML='<div class="pop"><h2>'+esc(s.name)+'</h2><div class="tg">'+f.dn+' / '+f.rq+(f.last?' · 마지막 '+hm(f.last):'')+'</div>'+f.rows.map(function(x){return '<div class="it'+(x.d?' d':'')+(x.o?' o':'')+'"><div class="ck">'+(x.d?'&#10003;':'')+'</div><div><div class="nm">'+esc(x.n)+'</div><div class="tg" style="margin:0">'+esc(x.t)+'</div>'+(x.ex?x.ex.map(function(l){return '<div class="rc">'+esc(l)+'</div>'}).join(''):'')+'</div><div class="tm">'+(x.at?hm(x.at):'')+'</div></div>'}).join('')+'</div>';
+  $('ov').innerHTML='<div class="pop"><h2>'+esc(s.name)+'</h2><div class="tg">'+f.dn+' / '+f.rq+(f.last?' · 마지막 '+hd(f.last,1):'')+'</div>'+f.rows.map(function(x){return '<div class="it'+(x.d?' d':'')+(x.o?' o':'')+'"><div class="ck">'+(x.d?'&#10003;':'')+'</div><div><div class="nm">'+esc(x.n)+'</div><div class="tg" style="margin:0">'+esc(x.t)+'</div>'+(x.ex?x.ex.map(function(l){return '<div class="rc">'+esc(l)+'</div>'}).join(''):'')+'</div><div class="tm">'+(x.at?hd(x.at,1):'')+'</div></div>'}).join('')+'</div>';
   $('ov').classList.remove('hide');
 };
 $('ov').onclick=function(e){var t=e.target;if(t===$('ov')){$('ov').classList.add('hide');return}
