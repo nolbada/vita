@@ -127,10 +127,10 @@ import {getAuth,setPersistence,browserLocalPersistence,inMemoryPersistence,signI
 import {getFirestore,collection,getDocs,getDoc,doc,updateDoc,deleteField} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var app=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"},'vita');
 var TAB=false;try{if(/[?&]tablet=1/.test(location.search))localStorage.setItem('vita-tablet','1');TAB=localStorage.getItem('vita-tablet')==='1'}catch(e){}
-var auth=TAB?initializeAuth(app,{persistence:browserSessionPersistence}):getAuth(app),db=getFirestore(app);
+var auth=getAuth(app),db=getFirestore(app);
 /* 책(독해/단어 앱)과 같은 로그인으로 이어지게: 기본 앱 로그인도 같이 함 */
-var A2=null;function a2(){if(A2)return A2;var ap=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"});try{A2=TAB?initializeAuth(ap,{persistence:browserSessionPersistence}):getAuth(ap)}catch(e){A2=getAuth(ap)}return A2}
-async function mir(n,pw){try{var x=a2();await setPersistence(x,TAB?browserSessionPersistence:browserLocalPersistence);await signInWithEmailAndPassword(x,em(n),pw)}catch(e){}}
+var A2=null;function a2(){if(A2)return A2;var ap=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"});try{A2=getAuth(ap)}catch(e){A2=getAuth(ap)}return A2}
+async function mir(n,pw){try{var x=a2();await setPersistence(x,browserLocalPersistence);await signInWithEmailAndPassword(x,em(n),pw)}catch(e){}}
 async function mout(){try{await signOut(a2())}catch(e){}}
 var FK2='AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA';
 function cpv(){return new Promise(function(ok){var done=false;function fin(){if(!done){done=true;ok()}}setTimeout(fin,1500);try{var s=window.sessionStorage,d='firebase:authUser:'+FK2+':[DEFAULT]',w='firebase:authUser:'+FK2+':vita';if(!s.getItem(d)){var v=s.getItem(w);if(v){try{var o=JSON.parse(v);o.appName='[DEFAULT]';v=JSON.stringify(o)}catch(e){}s.setItem(d,v)}}}catch(e){}try{var r=indexedDB.open('firebaseLocalStorageDb');r.onerror=fin;r.onsuccess=function(){try{var db=r.result;if(!db.objectStoreNames.contains('firebaseLocalStorage')){db.close();fin();return}var tx=db.transaction('firebaseLocalStorage','readwrite'),st=tx.objectStore('firebaseLocalStorage'),g=st.getAll();g.onsuccess=function(){var rows=g.result||[],vt=null,df=null,i;for(i=0;i<rows.length;i++){var kk=String(rows[i].fbase_key||'');if(kk==='firebase:authUser:'+FK2+':vita')vt=rows[i];if(kk==='firebase:authUser:'+FK2+':[DEFAULT]')df=rows[i]}if(vt&&!df){var val=vt.value;try{val=JSON.parse(JSON.stringify(val));val.appName='[DEFAULT]'}catch(e){}st.put({fbase_key:'firebase:authUser:'+FK2+':[DEFAULT]',value:val})}};tx.oncomplete=function(){try{db.close()}catch(e){}fin()};tx.onerror=fin;tx.onabort=fin}catch(e){fin()}}}catch(e){fin()}})}
@@ -251,7 +251,7 @@ $('go1').onclick=async function(){
   $('e1').textContent='';$('go1').disabled=true;busy=true;
   try{
     initial=(p==='1234'||p==='0000');
-    await setPersistence(auth,initial?inMemoryPersistence:(TAB?browserSessionPersistence:browserLocalPersistence));
+    await setPersistence(auth,initial?inMemoryPersistence:(browserLocalPersistence));
     var c=await signInWithEmailAndPassword(auth,em(n),p+PAD);
     uid=c.user.uid;me=c.user.displayName||n;nameNow=n;
     if(initial){show('chg')}else{await mir(n,p+PAD);await load()}
@@ -267,7 +267,7 @@ $('go2').onclick=async function(){
   try{
     await updatePassword(auth.currentUser,a+PAD);
     await signOut(auth);
-    await setPersistence(auth,TAB?browserSessionPersistence:browserLocalPersistence);
+    await setPersistence(auth,browserLocalPersistence);
     await signInWithEmailAndPassword(auth,em(nameNow),a+PAD);
     await mir(nameNow,a+PAD);
     await load();
@@ -301,12 +301,20 @@ var lastLd=0;
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&uid&&Date.now()-lastLd>20000){lastLd=Date.now();load().catch(function(){})}});
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;CUR=b.getAttribute('data-t');saveTab();render()};
 $('stamps').onclick=function(e){var b=e.target.closest('button');if(!b)return;CUR=b.getAttribute('data-s');saveTab();render();window.scrollTo(0,0)};
-$('out').onclick=$('out2').onclick=async function(){wnOff();try{sessionStorage.removeItem('vita-in');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk');localStorage.removeItem('vita-tab')}catch(e){}CUR='';try{await signOut(auth)}catch(e){}await mout();$('pw').value='';$('nm').value='';me='';uid='';D={};var b=document.createElement('div');b.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:700;padding:30px;line-height:1.6';b.innerHTML='저장됐습니다.<br>다음 친구에게 넘겨 주세요';document.body.appendChild(b);show('login');setTimeout(function(){b.remove()},1800)};
+$('out').onclick=$('out2').onclick=async function(){wnOff();try{sessionStorage.removeItem('vita-in');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk');localStorage.removeItem('vita-tab')}catch(e){}CUR='';try{await signOut(auth)}catch(e){}await mout();$('pw').value='';$('nm').value='';me='';uid='';D={};var b=document.createElement('div');b.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:700;padding:30px;line-height:1.6';b.innerHTML='저장됐습니다.<br>다음 학생에게 넘겨 주세요';document.body.appendChild(b);show('login');setTimeout(function(){b.remove()},1800)};
 ['nm','pw'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter')$('go1').click()})});
 function needGate(){var nt='',back=false;try{nt=performance.getEntriesByType('navigation')[0].type}catch(e){}try{back=sessionStorage.getItem('vita-in')==='1'}catch(e){}return nt!=='back_forward'&&!back}
 function gate(){var b=document.createElement('div');b.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:16px';var q=document.createElement('div');q.style.cssText='font-size:26px;font-weight:800';q.textContent=me+'님 맞나요?';var y=document.createElement('button');y.className='btn';y.textContent='맞아요';y.style.maxWidth='320px';var n=document.createElement('button');n.className='btn ghost';n.textContent='내가 아니에요';n.style.maxWidth='320px';y.onclick=async function(){b.remove();try{await load()}catch(e){}};n.onclick=async function(){b.remove();CUR='';try{localStorage.removeItem('vita-tab')}catch(e){}try{await signOut(auth)}catch(e){}await mout();$('pw').value='';$('nm').value='';me='';uid='';D={};show('login')};b.appendChild(q);b.appendChild(y);b.appendChild(n);document.body.appendChild(b)}
+/* 261201: 공용 태블릿 로그인 유지 - 마지막 사용 후 30분 안에는 이름 확인만, 지나면 자동 로그아웃 */
+var IDLE=30*60*1000,VACT=0;
+function stampAct(){try{localStorage.setItem('vita-act',String(Date.now()))}catch(e){}}
+function idleOut(){try{var t=+localStorage.getItem('vita-act')||0;return !t||Date.now()-t>IDLE}catch(e){return false}}
+async function expireLogin(){try{wnOff()}catch(e){}try{sessionStorage.removeItem('vita-in');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk');localStorage.removeItem('vita-tab')}catch(e){}CUR='';try{await signOut(auth)}catch(e){}await mout();me='';uid='';D={};show('login')}
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){var n=Date.now();if(n-VACT>5000){VACT=n;stampAct()}},{passive:true,capture:true})});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')stampAct()});
+window.addEventListener('pagehide',stampAct);
 onAuthStateChanged(auth,async function(u){
-  if(u&&!uid&&!busy&&u.displayName){uid=u.uid;me=u.displayName;if(TAB&&needGate()){gate();return}try{await load()}catch(e){}}
+  if(u&&!uid&&!busy&&u.displayName){if(TAB&&idleOut()){await expireLogin();return}uid=u.uid;me=u.displayName;if(TAB&&needGate()){gate();return}try{await load()}catch(e){}}
 });
 </script>
 </body>
