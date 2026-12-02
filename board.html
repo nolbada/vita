@@ -398,16 +398,25 @@ function scBd(A,s){
   return out;
 }
 function scRd(A){
-  var bk=null,ex=null;
-  Object.keys(A||{}).forEach(function(k){
-    if(k.indexOf('l_rd_')!==0)return;var o=bdRec(A,k);if(!o||!o.w)return;
-    var t=String(o.t||'');
-    if(/_exit$/.test(k)){if(!ex||t>ex.t)ex={t:t,w:o.w}}else{if(!bk||t>bk.t)bk={t:t,w:o.w}}
+  var L=[],seen={};
+  function add(o){if(o&&o.w&&!seen[o.w+'|'+(o.t||'')]){seen[o.w+'|'+(o.t||'')]=1;L.push({t:String(o.t||''),w:String(o.w)})}}
+  Object.keys(A||{}).forEach(function(k){if(k.indexOf('l_rd_')===0)add(bdRec(A,k))});
+  var a=bdRec(A,'a_rd');if(a&&a.l&&a.l.length)a.l.forEach(add);else add(a);
+  add(bdRec(A,'l_rd'));
+  L.sort(function(x,y){return x.t<y.t?-1:x.t>y.t?1:0});
+  var bk=[],ex=null,dn=0;
+  L.forEach(function(o){
+    var r=o.w.match(/Exit test (\d+)점 \((\d+\/\d+)\)\s*(통과|재도전)/);
+    if(r){ex=r;return}
+    var q=o.w.match(/책 문제 (?:제출 )?(\d+\/\d+)(?:\s*·\s*틀림\s*((?:\(\d+\))+))?/);
+    if(q){bk.push(q);return}
+    if(/완료\s*$/.test(o.w))dn++;
   });
-  if(!bk&&!ex)return null;
+  if(!bk.length&&!ex&&!dn)return null;
   var p=[],st='';
-  if(bk){var q=bk.w.match(/책 문제 제출 (\d+\/\d+)(?:\s*·\s*틀림\s*((?:\(\d+\))+))?/);p.push(q?'R오답'+(q[2]||' 없음'):'R진행')}
-  if(ex){var r=ex.w.match(/Exit test (\d+)점 \((\d+\/\d+)\)\s*(통과|재도전)/);if(r){p.push('Exit '+r[1]+'점');if(r[3]==='재도전')st='w'}}else st='z';
+  if(bk.length){var b=bk[bk.length-1];p.push('R'+(bk.length>1?bk.length+'세트 ':'')+'오답'+(b[2]||' 없음'))}
+  else if(dn)p.push('R'+dn+'세트 완료');
+  if(ex){p.push('Exit '+ex[1]+'점');if(ex[3]==='재도전')st='w'}else st='z';
   return {t:'독해 '+p.join(' '),s:st};
 }
 function scLine(s){try{return scLine0(s)}catch(e){return ''}}
@@ -419,8 +428,8 @@ function scLine0(s){
   function tk(k,re){if(!sat&&!on(re))return;var x=scTok(A,k);if(!x&&!sat)x={t:SCN[k]+' 미완료',s:'z'};if(x)out.push(x)}
   scBd(A,s).forEach(function(x){out.push(x)});
   tk('vk',/^vs-k$/);tk('ve',/^vs-e$/);tk('vy',/^vs-y$/);tk('xr',/^vs-x$/);
-  if(sat||on(/^rd-/)||Object.keys(A).some(function(k){return k.indexOf('l_rd_')===0})){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
-  tk('m1',/^m1$/);tk('m2',/^m2$/);tk('vl',/^vb-vl$/);tk('dv',/^dv-/);tk('gk1',/^dl-m1$/);tk('gk2',/^dl-m2$/);
+  if(sat||on(/^rd-/)||Object.keys(A).some(function(k){return k.indexOf('l_rd_')===0||k==='l_rd'})){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
+  function tko(k){var x=scTok(A,k);if(x)out.push(x)} tko('m1');tko('m2');tk('vl',/^vb-vl$/);tk('dv',/^dv-/);tko('gk1');tko('gk2');
   return out.length?'<div class="sc">'+out.map(function(x){return '<span'+(x.s?' class="'+x.s+'"':'')+'>'+esc(x.t)+'</span>'}).join('')+'</div>':'';
 }
 function render(){
