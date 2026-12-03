@@ -1,0 +1,58 @@
+/* 학생이 VITA 홈을 거치지 않고 앱 주소로 직접 들어온 경우의 이어풀기.
+   VITA 홈에서 들어온 경우는 vita/nav.js 가 맡는다(board/link.js 가 둘 중 하나만 불러온다).
+   앱에 로그인한 학생(이름@vita.local)의 진행 기록을 vprog/<학생ID> 에 올리고 내려받는다. */
+(function(){try{
+  if(window.__vdir||window.__vnav)return;window.__vdir=1;
+  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
+  var PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\|)/;
+  function who(email){var m=/^n([0-9a-f]+)@vita\.local$/.exec(String(email||''));if(!m||m[1].length%2)return '';try{var h=m[1],b=new Uint8Array(h.length/2);for(var i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(b).replace(/\s+/g,'')}catch(e){return ''}}
+  function Core(L,uid,n){
+    function isK(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:')===0}
+    function mine(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:'+n+':')===0}
+    function all(f){var a=[],i,k;for(i=0;i<L.length;i++){k=L.key(i);if(k&&f(k))a.push(k)}return a}
+    var lastP='';
+    function load(s,wipe){all(wipe?isK:mine).forEach(function(k){L.removeItem(k)});try{var o=JSON.parse(s.m);Object.keys(o).forEach(function(k){if(isK(k))L.setItem(k,o[k])})}catch(e){}L.setItem('vita-lt',String(s.t||0))}
+    /* 서버 보관분을 반영한다. 화면을 다시 불러와야 하면 true */
+    function pull(s){
+      var own=L.getItem('vita-own')||'';
+      if(own!==uid){
+        var ow=String(L.getItem('dv-owner')||L.getItem('wn_name')||'').replace(/\s+/g,'');
+        L.setItem('vita-own',uid);
+        if(own===''&&ow&&ow===n){L.setItem('vita-lt','0');return false}
+        var had=all(isK).length>0;L.setItem('vita-lt','0');
+        if(s&&s.m){load(s,true);return true}
+        all(isK).forEach(function(k){L.removeItem(k)});return had;
+      }
+      if(s&&s.m&&(s.t||0)>(+L.getItem('vita-lt')||0)){load(s,false);return true}
+      return false;
+    }
+    function snap(){var o={};all(mine).forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q});return JSON.stringify(o)}
+    /* 올릴 내용이 있으면 {m,t} , 없으면 null */
+    function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||s.length>240000)return null;return {m:s,t:Date.now()}}
+    function sent(o){lastP=o.m;L.setItem('vita-lt',String(o.t))}
+    return {pull:pull,out:out,sent:sent,snap:snap};
+  }
+  window.__vdirCore=Core;
+  if(window.__vdirTest)return;
+  var V='https://www.gstatic.com/firebasejs/10.14.1/';
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  (async function(){
+    var A=await import(V+'firebase-app.js'),U=await import(V+'firebase-auth.js'),F=await import(V+'firebase-firestore.js');
+    var app=null;for(var i=0;i<120&&!app;i++){try{app=A.getApp()}catch(e){await sleep(500)}}
+    if(!app)return;
+    var auth=U.getAuth(app),db=F.getFirestore(app),started=false;
+    U.onAuthStateChanged(auth,function(u){
+      if(!u||started)return;var n=who(u.email);if(!n)return;started=true;
+      var C=Core(localStorage,u.uid,n),ref=F.doc(db,'vprog',u.uid),SS=window.sessionStorage;
+      F.getDoc(ref).then(function(sn){
+        var s=sn.exists()?sn.data():null;
+        if(C.pull(s)){try{if(SS.getItem('vdir-rl')!==u.uid){SS.setItem('vdir-rl',u.uid);location.reload();return}}catch(e){}}
+        function push(){var o=C.out();if(!o)return;F.setDoc(ref,o).then(function(){C.sent(o)}).catch(function(){})}
+        setInterval(push,60000);
+        window.addEventListener('pagehide',push);
+        document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push()});
+        setTimeout(push,5000);
+      }).catch(function(){});
+    });
+  })().catch(function(){});
+}catch(e){}})();
