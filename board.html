@@ -394,7 +394,7 @@ function scBd(A,s){
   if(o){if(Array.isArray(o.l))L=o.l;else if(o.w)L=[{w:o.w}]}
   L.forEach(function(e){var w=String(e&&e.w||'');if(/문장성분/.test(w)){bc=w;var q=w.match(/#(\d+)-(\d+).*오답\s*(\d+)개/),kk=q?q[1]+'-'+q[2]:w;if(!seen[kk]){seen[kk]=1;if(q){bn+=(+q[2])-(+q[1])+1;bw+=+q[3]}}}else if(/10문제/.test(w))sc=w;else if(/퀴즈\s*\d+\s*\/\s*5/.test(w))qz=w});
   if(sc){var mm=sc.match(/(\d+)\s*\/\s*10/);out.push({t:'비단챌 '+(mm?mm[1]+'/10':sc),s:''})}else{var pb=preBd(s),pm=pb&&/(\d+)\s*\/\s*(\d+)\s*$/.exec(String(pb.w||''));if(pm)out.push({t:'비단챌 '+pm[1]+'/'+pm[2]+' (수업 전)',s:''});else if(hb||(o&&!qz))out.push({t:'비단챌 미완료',s:'z'})}if(qz){var qm=qz.match(/(\d+)\s*\/\s*5/);out.push({t:'퀴즈 '+(qm?qm[1]+'/5':'완료'),s:''})}
-  if(bc){out.push({t:bn?'성분 '+(tg?Math.min(bn,tg)+'/'+tg:bn+'/'+bn)+' 오답'+bw:'성분 완료',s:''})}else if(hsd)out.push({t:'성분 완료',s:''});else if(hs)out.push({t:tg?'성분 0/'+tg:'성분 미완료',s:'z'});
+  if(bc){out.push({t:'성분 완료',s:''})}else if(hsd)out.push({t:'성분 완료',s:''});else if(hs)out.push({t:tg?'성분 0/'+tg:'성분 미완료',s:'z'});
   return out;
 }
 function scRd(A){
@@ -430,7 +430,6 @@ function scLine0(s){
   tk('vk',/^vs-k$/);tk('ve',/^vs-e$/);tk('vy',/^vs-y$/);tk('xr',/^vs-x$/);
   if(sat||on(/^rd-/)||Object.keys(A).some(function(k){return k.indexOf('l_rd_')===0||k==='l_rd'})){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
   function tko(k){var x=scTok(A,k);if(x)out.push(x)} tko('m1');tko('m2');tk('vl',/^vb-vl$/);tk('dv',/^dv-/);tko('gk1');tko('gk2');
-  try{if(on(/^bs-/)){var ib=info(s.id),bdn=!!(ib&&ib.rows.some(function(r){return /^bs-/.test(r.c)&&r.d}));out.push({t:'문장성분 '+(bdn?'완료':'미완료'),s:bdn?'':'z'})}}catch(e){}
   return out.length?'<div class="sc">'+out.map(function(x){return '<span'+(x.s?' class="'+x.s+'"':'')+'>'+esc(x.t)+'</span>'}).join('')+'</div>':'';
 }
 function render(){
