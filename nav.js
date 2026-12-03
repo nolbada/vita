@@ -30,7 +30,7 @@
   }
   function mark(){if(sent||!at)return Promise.resolve();sent=true;return write(0)}
   var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/,PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\|)/,lastP='';
-  function snap(){var o={},L=localStorage;try{Object.keys(L).forEach(function(k){if(PK.test(k)||PP.test(k)){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q}})}catch(e){}return JSON.stringify(o)}
+  function snap(){var o={},L=localStorage,SH='';try{var w0=String(L.getItem('vita-wn')||'').replace(/\s+/g,'');if(w0)SH='__sh:'+w0+':'}catch(e){}try{Object.keys(L).forEach(function(k){if(PK.test(k)||PP.test(k)||(SH&&k.indexOf(SH)===0)){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q}})}catch(e){}return JSON.stringify(o)}
   /* 이어풀기 저장: 활동에서 나갈 때, 화면이 가려질 때, 5분마다(바뀐 경우만) 학생 계정(vprog/<학생ID>)에 올린다. 불러오기는 학생 홈이 활동을 열기 직전에 한다. */
   function push(){
     if(!at)return Promise.resolve();
