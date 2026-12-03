@@ -430,6 +430,7 @@ function scLine0(s){
   tk('vk',/^vs-k$/);tk('ve',/^vs-e$/);tk('vy',/^vs-y$/);tk('xr',/^vs-x$/);
   if(sat||on(/^rd-/)||Object.keys(A).some(function(k){return k.indexOf('l_rd_')===0||k==='l_rd'})){t=scRd(A);if(!t&&!sat)t={t:'독해 미완료',s:'z'};if(t)out.push(t)}
   function tko(k){var x=scTok(A,k);if(x)out.push(x)} tko('m1');tko('m2');tk('vl',/^vb-vl$/);tk('dv',/^dv-/);tko('gk1');tko('gk2');
+  try{if(on(/^bs-/)){var ib=info(s.id),bdn=!!(ib&&ib.rows.some(function(r){return /^bs-/.test(r.c)&&r.d}));out.push({t:'문장성분 '+(bdn?'완료':'미완료'),s:bdn?'':'z'})}}catch(e){}
   return out.length?'<div class="sc">'+out.map(function(x){return '<span'+(x.s?' class="'+x.s+'"':'')+'>'+esc(x.t)+'</span>'}).join('')+'</div>':'';
 }
 function render(){
