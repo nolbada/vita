@@ -43,7 +43,7 @@ em.ex{font-style:normal;font-size:11px;font-weight:500;color:var(--ex);backgroun
 .btn.w{width:100%}
 .btn:disabled{opacity:.4}
 .note{font-size:12px;color:var(--sub);margin-top:6px}
-.ar0{margin-top:12px;border-bottom:2px solid var(--ac);padding-bottom:5px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.gs{margin:6px 0;border:1px solid var(--line);border-radius:10px;background:#fff}.gs>summary{cursor:pointer;padding:8px 10px;font-weight:700;color:#8C3B2A}.gs2{margin:2px 8px 6px}.gs2>summary{cursor:pointer;padding:5px 8px;font-size:13px;color:#5b6677}.gs summary i{font-style:normal;font-weight:400;color:#8190A3;font-size:12px;margin-left:6px}.ar0{margin-top:12px;border-bottom:2px solid var(--ac);padding-bottom:5px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .ar0:first-child{margin-top:0}
 .ar0 span{display:inline-flex;gap:8px;align-items:baseline;background:var(--ac);color:#fff;border-radius:8px;padding:3px 11px;font-size:13px}
 .ar0 i{font-style:normal;font-weight:400;color:rgba(255,255,255,.85)}
@@ -204,7 +204,7 @@ var BYID={},GRP={},ID2E={},G2E={},CAT=[],EF=null;
 C.cat.forEach(function(g){GRP[g.g]=g;g.items.forEach(function(it){BYID[it.id]=it})});
 var RMAP={'+':'플러스','*':'참고','!':'페널티','#':'스텝'};
 var PF={'스텝':'#','플러스':'+','참고':'*','페널티':'!'};
-var AREAS=[['지정','1~20','','#1F2F5C'],['문법','21~40','문법 · 어법 · 서술형','#0E7490'],['단어','41~60','','#C2570C'],['구문','61~80','구문 · 독해','#6D4BB8'],['플러스','81~90','','#A86A00'],['페널티','91~100','','#C2457A']];
+var AREAS=[['지정','1~20','','#1F2F5C'],['문법','21~40','문법 · 어법 · 서술형','#0E7490'],['단어','41~60','','#C2570C'],['구문','61~80','구문 · 독해','#6D4BB8'],['정시','101~199','정시형 모고풀이','#8C3B2A'],['플러스','81~90','','#A86A00'],['페널티','91~100','','#C2457A']];
 var ALIAS={'bq-gibon':'bd-gibon','bq-baljeon':'bd-baljeon','bq-simhwa':'bd-simhwa','bq-gogyo':'bd-gogyo'},NOLD={18:1};
 var NB=[
 [1,'비단챌 제출','','지정','스텝','bd-gibon,bd-baljeon,bd-simhwa,bd-gogyo'],
@@ -238,20 +238,20 @@ var NB=[
 [45,'보카링크','','단어','스텝','vb-vl'],
 [46,'더블보카 코어','','단어','스텝','vb-dc'],
 [47,'더블보카 프로','','단어','스텝','vb-dp'],
-[61,'24년 10월 고1 모의고사 분석','','구문','스텝','mg-g1_2410-18-24,mg-g1_2410-25-30,mg-g1_2410-31-34,mg-g1_2410-35-39,mg-g1_2410-40-45'],
-[62,'25년 3월 고1 모의고사 분석','','구문','스텝','mg-g1_2503-18-24,mg-g1_2503-25-30,mg-g1_2503-31-34,mg-g1_2503-35-39,mg-g1_2503-40-45'],
-[63,'25년 9월 고1 모의고사 분석','','구문','스텝','mg-g1_2509-18-24,mg-g1_2509-25-30,mg-g1_2509-31-34,mg-g1_2509-35-39,mg-g1_2509-40-45'],
-[64,'26년 6월 고1 모의고사 분석','','구문','스텝','mg-g1_2606-18-24,mg-g1_2606-25-30,mg-g1_2606-31-34,mg-g1_2606-35-39,mg-g1_2606-40-45'],
-[65,'24년 6월 고2 모의고사 분석','','구문','스텝','mg-g2_2406-18-24,mg-g2_2406-25-30,mg-g2_2406-31-34,mg-g2_2406-35-39,mg-g2_2406-40-45'],
-[66,'25년 3월 고2 모의고사 분석','','구문','스텝','mg-g2_2503-18-24,mg-g2_2503-25-30,mg-g2_2503-31-34,mg-g2_2503-35-39,mg-g2_2503-40-45'],
-[67,'25년 6월 고2 모의고사 분석','','구문','스텝','mg-g2_2506-18-24,mg-g2_2506-25-30,mg-g2_2506-31-34,mg-g2_2506-35-39,mg-g2_2506-40-45'],
-[68,'26년 3월 고2 모의고사 분석','','구문','스텝','mg-g2_2603-18-24,mg-g2_2603-25-30,mg-g2_2603-31-34,mg-g2_2603-35-39,mg-g2_2603-40-45'],
-[69,'26년 6월 고2 모의고사 분석','','구문','스텝','mg-g2_2606-18-24,mg-g2_2606-25-30,mg-g2_2606-31-34,mg-g2_2606-35-39,mg-g2_2606-40-45'],
-[70,'24년 6월 고3 모의고사 분석','','구문','스텝','mg-g3_2406-18-24,mg-g3_2406-25-30,mg-g3_2406-31-34,mg-g3_2406-35-39,mg-g3_2406-40-45'],
-[71,'25년 3월 고3 모의고사 분석','','구문','스텝','mg-g3_2503-18-24,mg-g3_2503-25-30,mg-g3_2503-31-34,mg-g3_2503-35-39,mg-g3_2503-40-45'],
-[72,'25년 6월 고3 모의고사 분석','','구문','스텝','mg-g3_2506-18-24,mg-g3_2506-25-30,mg-g3_2506-31-34,mg-g3_2506-35-39,mg-g3_2506-40-45'],
-[73,'26년 3월 고3 모의고사 분석','','구문','스텝','mg-g3_2603-18-24,mg-g3_2603-25-30,mg-g3_2603-31-34,mg-g3_2603-35-39,mg-g3_2603-40-45'],
-[74,'26년 6월 고3 모의고사 분석','','구문','스텝','mg-g3_2606-18-24,mg-g3_2606-25-30,mg-g3_2606-31-34,mg-g3_2606-35-39,mg-g3_2606-40-45'],
+[61,'24년 10월 고1 모의고사 분석','','정시','스텝','mg-g1_2410-18-24,mg-g1_2410-25-30,mg-g1_2410-31-34,mg-g1_2410-35-39,mg-g1_2410-40-45'],
+[62,'25년 3월 고1 모의고사 분석','','정시','스텝','mg-g1_2503-18-24,mg-g1_2503-25-30,mg-g1_2503-31-34,mg-g1_2503-35-39,mg-g1_2503-40-45'],
+[63,'25년 9월 고1 모의고사 분석','','정시','스텝','mg-g1_2509-18-24,mg-g1_2509-25-30,mg-g1_2509-31-34,mg-g1_2509-35-39,mg-g1_2509-40-45'],
+[64,'26년 6월 고1 모의고사 분석','','정시','스텝','mg-g1_2606-18-24,mg-g1_2606-25-30,mg-g1_2606-31-34,mg-g1_2606-35-39,mg-g1_2606-40-45'],
+[65,'24년 6월 고2 모의고사 분석','','정시','스텝','mg-g2_2406-18-24,mg-g2_2406-25-30,mg-g2_2406-31-34,mg-g2_2406-35-39,mg-g2_2406-40-45'],
+[66,'25년 3월 고2 모의고사 분석','','정시','스텝','mg-g2_2503-18-24,mg-g2_2503-25-30,mg-g2_2503-31-34,mg-g2_2503-35-39,mg-g2_2503-40-45'],
+[67,'25년 6월 고2 모의고사 분석','','정시','스텝','mg-g2_2506-18-24,mg-g2_2506-25-30,mg-g2_2506-31-34,mg-g2_2506-35-39,mg-g2_2506-40-45'],
+[68,'26년 3월 고2 모의고사 분석','','정시','스텝','mg-g2_2603-18-24,mg-g2_2603-25-30,mg-g2_2603-31-34,mg-g2_2603-35-39,mg-g2_2603-40-45'],
+[69,'26년 6월 고2 모의고사 분석','','정시','스텝','mg-g2_2606-18-24,mg-g2_2606-25-30,mg-g2_2606-31-34,mg-g2_2606-35-39,mg-g2_2606-40-45'],
+[70,'24년 6월 고3 모의고사 분석','','정시','스텝','mg-g3_2406-18-24,mg-g3_2406-25-30,mg-g3_2406-31-34,mg-g3_2406-35-39,mg-g3_2406-40-45'],
+[71,'25년 3월 고3 모의고사 분석','','정시','스텝','mg-g3_2503-18-24,mg-g3_2503-25-30,mg-g3_2503-31-34,mg-g3_2503-35-39,mg-g3_2503-40-45'],
+[72,'25년 6월 고3 모의고사 분석','','정시','스텝','mg-g3_2506-18-24,mg-g3_2506-25-30,mg-g3_2506-31-34,mg-g3_2506-35-39,mg-g3_2506-40-45'],
+[73,'26년 3월 고3 모의고사 분석','','정시','스텝','mg-g3_2603-18-24,mg-g3_2603-25-30,mg-g3_2603-31-34,mg-g3_2603-35-39,mg-g3_2603-40-45'],
+[74,'26년 6월 고3 모의고사 분석','','정시','스텝','mg-g3_2606-18-24,mg-g3_2606-25-30,mg-g3_2606-31-34,mg-g3_2606-35-39,mg-g3_2606-40-45'],
 [81,'대화문','','플러스','플러스','dl-m1,dl-m2']
 ];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -472,20 +472,20 @@ function drawStudents(){
   });
   $('slist').innerHTML=h;
 }
-function drawCat(){
+var OPN={}; function ciRow(c,ar,inc){var h='';
+      h+='<div class="ci'+(inc[c.n]?' in':'')+'" style="--ac:'+ar[3]+'"><b>'+c.n+'</b><button class="nm" data-add="'+c.n+'">'+esc(c.name)+(c.sub?' <small style="color:#8190A3">'+esc(c.sub)+'</small>':'')+(c.role!=='스텝'?' <small style="color:#8190A3">기본 '+c.role+'</small>':'')+'</button>';
+      if(c.lv&&c.lv.length<=6)c.lv.forEach(function(x,k){h+='<button class="lv" data-add="'+c.n+'-'+(k+1)+'">'+(k+1)+' '+esc(x)+'</button>'});
+      else if(c.lv)h+='<select class="rs" data-csel="'+c.n+'"><option value="">고르기</option>'+c.lv.map(function(x,k){return '<option value="'+(k+1)+'">'+(k+1)+' '+esc(x)+'</option>'}).join('')+'</select>';
+      if(c.u)h+='<a class="lk" href="'+esc(c.u)+'" target="_blank" rel="noopener">링크</a>';
+      h+='<button class="tiny" data-edit="'+c.n+'">수정</button></div>';
+     return h} function mgMo(c){var m=/(\d+)월/.exec(c.name);return m?+m[1]:0} function mgTree(its,ar,inc,q){var G={};its.forEach(function(c){var m=/(\d+)년\s*(\d+)월\s*고(\d)/.exec(c.name)||[];var gr=m[3]?'고'+m[3]:'기타',yr=m[1]?m[1]+'년':'기타';if(!G[gr])G[gr]={};if(!G[gr][yr])G[gr][yr]=[];G[gr][yr].push(c)});var h='';Object.keys(G).sort().forEach(function(gr){var n=0;Object.keys(G[gr]).forEach(function(y){n+=G[gr][y].length});h+='<details class="gs" data-k="'+gr+'"'+(q||OPN[gr]?' open':'')+'><summary>'+gr+' <i>'+n+'회차</i></summary>';Object.keys(G[gr]).sort().forEach(function(y){var k=gr+'|'+y;h+='<details class="gs2" data-k="'+k+'"'+(q||OPN[k]?' open':'')+'><summary>'+y+' 시행 <i>'+G[gr][y].length+'</i></summary>';G[gr][y].sort(function(a,b){return mgMo(a)-mgMo(b)}).forEach(function(c){h+=ciRow(c,ar,inc)});h+='</details>'});h+='</details>'});return h} document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.k){OPN[d.dataset.k]=d.open?1:0}},true); function drawCat(){
   var q=$('cq').value.trim(),inc={},h='';
   FIN.forEach(function(it){if(it.n)inc[it.n]=1});
   AREAS.forEach(function(ar){
     var its=CAT.filter(function(c){return c.area===ar[0]&&(!q||String(c.n).indexOf(q)===0||c.name.indexOf(q)>=0||(c.sub||'').indexOf(q)>=0)});
     if(!its.length&&q)return;
     h+='<div class="ar0" style="--ac:'+ar[3]+'"><span>'+esc(ar[2]||ar[0])+' <i>'+ar[1]+'</i></span><button class="tiny" data-new="'+esc(ar[0])+'">+ 자료 추가</button></div>';
-    its.forEach(function(c){
-      h+='<div class="ci'+(inc[c.n]?' in':'')+'" style="--ac:'+ar[3]+'"><b>'+c.n+'</b><button class="nm" data-add="'+c.n+'">'+esc(c.name)+(c.sub?' <small style="color:#8190A3">'+esc(c.sub)+'</small>':'')+(c.role!=='스텝'?' <small style="color:#8190A3">기본 '+c.role+'</small>':'')+'</button>';
-      if(c.lv&&c.lv.length<=6)c.lv.forEach(function(x,k){h+='<button class="lv" data-add="'+c.n+'-'+(k+1)+'">'+(k+1)+' '+esc(x)+'</button>'});
-      else if(c.lv)h+='<select class="rs" data-csel="'+c.n+'"><option value="">고르기</option>'+c.lv.map(function(x,k){return '<option value="'+(k+1)+'">'+(k+1)+' '+esc(x)+'</option>'}).join('')+'</select>';
-      if(c.u)h+='<a class="lk" href="'+esc(c.u)+'" target="_blank" rel="noopener">링크</a>';
-      h+='<button class="tiny" data-edit="'+c.n+'">수정</button></div>';
-    });
+    if(ar[0]==='정시'){h+=mgTree(its,ar,inc,q)}else{its.forEach(function(c){h+=ciRow(c,ar,inc)})}
   });
   $('cat').innerHTML=h;
 }
