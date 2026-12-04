@@ -124,13 +124,7 @@ input.s,#cq{width:100%;height:36px;border:1px solid #BCC7DA;border-radius:8px;pa
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import * as F from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-const {getFirestore,doc,arrayUnion,deleteField,FieldPath}=F;
-window.__C={g:0,s:0,u:0,l:0,snap:0,log:[]};
-const getDoc=async(r)=>{__C.g++;__C.log.push('get '+r.path);return F.getDoc(r)};
-const setDoc=async(r,d,o)=>{__C.s++;__C.log.push('set '+r.path+(o&&o.merge?' m':''));return F.setDoc(r,d,o)};
-const updateDoc=async(r,...a)=>{__C.u++;__C.log.push('upd '+r.path);return F.updateDoc(r,...a)};
-const onSnapshot=(r,cb,er)=>{__C.l++;__C.log.push('listen '+r.path);return F.onSnapshot(r,x=>{__C.snap++;cb(x)},er)};
+import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,arrayUnion,deleteField,FieldPath} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var app=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"},'hwfs');
 var auth=getAuth(app),db=getFirestore(app);
 var B='https://nolbada.github.io/via/';
@@ -859,11 +853,13 @@ async function boot(){
   var s=await getDoc(doc(db,'hw_c','master'));
   var d=JSON.parse(s.data().j);
   ST=[{id:'tch1',name:'이성주',cls:'체험 계정'},{id:'tch2',name:'신유정',cls:'체험 계정'}]
-    .concat(d.s.filter(function(o){return o.status==='on'&&(o.grade==='초6'||o.grade==='중1'||(o.grade==='초5'&&/초6/.test(o.cls||'')))}).sort(function(a,b){var R=function(c){c=c||'';return /초6/.test(c)?0:/중1/.test(c)?1:/중2/.test(c)?2:/중3/.test(c)?3:9};return R(a.cls)-R(b.cls)||String(a.name).localeCompare(String(b.name),'ko')}).map(function(o){return {id:o.id,name:o.name,cls:o.cls||''}}));
+    .concat(d.s.filter(function(o){return o.status==='on'}).sort(function(a,b){var R=function(c){c=c||'';return /초6/.test(c)?0:/중1/.test(c)?1:/중2/.test(c)?2:/중3/.test(c)?3:/고/.test(c)?4:9};return R(a.cls)-R(b.cls)||String(a.name).localeCompare(String(b.name),'ko')}).map(function(o){return {id:o.id,name:o.name,cls:o.cls||''}}));
   await loadCfg();
   $('lg').classList.add('hide');$('app').classList.remove('hide');
   var q=new URLSearchParams(location.search),sid=q.get('s');
-  SEL=ST.filter(function(x){return x.id===sid})[0]?sid:(ST[0]||{}).id;
+  if(sid&&!ST.some(function(x){return x.id===sid})){var o2=d.s.filter(function(o){return o.id===sid})[0];if(o2)ST.push({id:o2.id,name:o2.name,cls:o2.cls||''})}
+  SEL=ST.some(function(x){return x.id===sid})?sid:(sid?'':(ST[0]||{}).id);
+  if(!SEL){$('app').innerHTML='<div class="empty">요청한 학생을 찾지 못했습니다</div>';return}
   if(q.get('fx')==='1')$('ssel').style.display='none';
   if(q.get('e')==='1'&&CFGOK)EDIT=true;
   draw();await load(SEL);watch();draw();
