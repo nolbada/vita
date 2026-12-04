@@ -65,6 +65,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 22px 18
 .ft{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
 .ft b{color:var(--ink);font-size:15px}
 .empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:16px}
+.wt{margin:auto;width:min(620px,92%);padding:56px 24px;border:2px solid #8fa3b8;border-radius:22px;background:#fff;text-align:center;display:flex;flex-direction:column;gap:12px}.wt b{font-size:34px;color:var(--ink)}.wt span{font-size:20px;color:var(--sub)}
 .ov{position:fixed;inset:0;background:rgba(26,34,51,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
 .pop{background:#fff;border-radius:18px;width:100%;max-width:460px;max-height:88vh;overflow:auto;padding:20px}
 .pop h2{font-size:20px;margin-bottom:2px}
@@ -352,6 +353,7 @@ function renderFri(){
   L=L.map(function(a){return {name:a.name,rec:a.rec,s:byN[nm(a.name)]||null}}).filter(function(a){return !RM||a.rec.teacher===RM});
   L.sort(function(a,b){return a.name.localeCompare(b.name,'ko')});
   
+  if(!L.length){g.style.display='flex';g.style.gridTemplateColumns='';g.style.gridTemplateRows='';g.innerHTML='<div class="wt"><b>대기 중</b><span>'+(RM?'배정된 학생이 없습니다':'아직 등원한 학생이 없습니다')+'</span></div>';return}
   g.style.display='grid';
   var n=L.length,c=window.innerWidth<700?3:5,slots=Math.max(15,Math.ceil(n/c)*c),r=slots/c,ph='';for(var pi=n;pi<slots;pi++)ph+='<div class="st ph"></div>';
   g.style.gridTemplateColumns='repeat('+c+',1fr)';g.style.gridTemplateRows='repeat('+r+',1fr)';
