@@ -470,7 +470,7 @@ function setLvFor(sid,tab,it,k){
   else{if(lines.length===1&&!lines[0])lines=[];lines.push(it.n+'-'+(li+1))}
   CFG.exc[key]=lines.join('\n');DIRTY[sid+'|'+tab]=1;
 }
-function itemArea(it){var e=it.c&&ID2E[it.c];if(!e&&!it.c&&it.g)e=G2E[it.g];if(e)return dispArea(e);if(!it.c&&!it.g&&ORD.areas[it.n])return ORD.areas[it.n];return ''}
+function itemArea(it){var e=it.c&&ID2E[it.c];if(!e&&!it.c&&it.g)e=G2E[it.g];if(e)return dispArea(e);return (ORD.areas&&ORD.areas[it.n])||'기타'}
 async function sendDoc(id,k){
   var T=DATA[id][k],r=dayRef(id,k),sn=await getDoc(r),old=sn.exists()?sn.data():{};
   var od=old.done||{},of=old.fin||{},nd={},nf={};
