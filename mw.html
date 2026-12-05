@@ -52,7 +52,7 @@ function sh(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.r
 function say(w){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=0.9;speechSynthesis.speak(u)}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function home(){key='';var h='<h1>실전 모의고사 단어</h1><div class="s">'+rn+'회차 실전 모의고사 단어</div><div class="g">';
-var wd=new Date().getDay();DY.forEach(function(d,j){var c=0;d.forEach(function(x){c+=x.c.length});var a=d.length?d[0].n+'~'+d[d.length-1].n+'번':'';h+='<button class="ch dd" data-n="d'+(j+1)+'"><span>'+(j+1)+'일차'+(wd===j+1?' · 오늘':'')+'<small>'+a+'</small></span><span>'+c+'단어</span></button>'});
+var wd=new Date().getDay();DY.forEach(function(d,j){var c=0;d.forEach(function(x){c+=x.c.length});var a='';if(d.length){var s1=d[0].n.split('~')[0],s2=d[d.length-1].n.split('~').pop();a=(s1==s2?s1:s1+'~'+s2)+'번'}h+='<button class="ch dd" data-n="d'+(j+1)+'"><span>'+(j+1)+'일차'+(wd===j+1?' · 오늘':'')+'<small>'+a+'</small></span><span>'+c+'단어</span></button>'});
 h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</small></button>';
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
 $('a').innerHTML=h+'</div>'}
