@@ -34,6 +34,7 @@ h1{font-size:18px;margin:6px 2px 2px;color:var(--navy)}
 .o.x{background:#FDECEA;border-color:var(--bad);color:var(--bad)}
 .r{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
 .r i{font-style:normal;color:var(--sub);text-align:right}
+.tb{height:6px;background:var(--line);border-radius:3px;margin:0 0 10px;overflow:hidden}#tf{height:100%;background:var(--acc);width:100%}
 .big{font-size:34px;font-weight:700;color:var(--navy);text-align:center;margin:10px 0}
 </style>
 </head>
@@ -46,6 +47,7 @@ var D=ALL[rn]||ALL["1"];
 var DY=(function(){var tot=D.reduce(function(a,x){return a+x.c.length},0),out=[[]],run=0,k=1;D.forEach(function(x,j){out[out.length-1].push(x);run+=x.c.length;while(k<5&&j<D.length-1&&Math.abs(run+D[j+1].c.length-tot*k/5)>Math.abs(run-tot*k/5)){out.push([]);k++}});return out})();;
 var $=function(i){return document.getElementById(i)};
 var seq=[],i=0,flip=false,wrong=[],score=0,mode='',key='';
+var LIM=3,PEN=5,tm=0,iv=0,t0=0,pen=0,full=true,run=0,BK='mw3b_';function clr(){clearTimeout(tm);clearInterval(iv)}
 function all(){var m={},r=[];D.forEach(function(s){s.c.forEach(function(c){if(!m[c[0]]){m[c[0]]=1;r.push(c)}})});return r}
 function pool(n){if(/^d\d$/.test(n)){var r=[];(DY[+n[1]-1]||[]).forEach(function(x){r=r.concat(x.c)});return r}if(n==='all')return all();var s=D.filter(function(x){return x.n===n})[0];return s?s.c.slice():[]}
 function sh(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
@@ -59,26 +61,37 @@ $('a').innerHTML=h+'</div>'}
 function setp(n){key=n;var t=/^d\d$/.test(n)?n[1]+'일차':n==='all'?'전체':n+'번';$('a').innerHTML='<h1>'+t+'</h1><div class="s">'+pool(n).length+'단어</div><div class="bar"><button class="b" data-m="card">카드</button><button class="b" data-m="test">시험</button></div><button class="b" data-m="home" style="width:100%">목록으로</button>'}
 function card(){var w=seq[i];$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><button class="card" data-m="flip" style="width:100%"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button><button class="b" data-m="say" style="width:100%;margin-bottom:8px">발음 듣기</button><div class="bar"><button class="b" data-m="prev">이전</button><button class="b p" data-m="next">다음</button></div><button class="b" data-m="set" style="width:100%">그만하기</button>'}
 function opts(w){var p=(w[1].match(/^\[[^\]]+\]/)||[''])[0],m={},o=[];m[w[1]]=1;var P=sh(all().filter(function(c){return c[1]!==w[1]&&c[1].indexOf(p)===0}));var Q=sh(all().filter(function(c){return c[1]!==w[1]}));P.concat(Q).forEach(function(c){if(o.length<3&&!m[c[1]]){m[c[1]]=1;o.push(c[1])}});o.push(w[1]);return sh(o)}
-function quiz(){if(i>=seq.length){return res()}var w=seq[i],o=opts(w);var h='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><div class="q"><b>'+esc(w[0])+'</b><div><button class="b" data-m="say" style="width:auto;margin-top:10px;padding:8px 18px">발음 듣기</button></div></div>';
-o.forEach(function(x){h+='<button class="o" data-a="'+encodeURIComponent(x)+'">'+esc(x)+'</button>'});$('a').innerHTML=h+'<div id="nx"></div>'}
-function pick(el){if(el.dataset.done)return;var w=seq[i],a=decodeURIComponent(el.dataset.a),ok=a===w[1];var bs=document.querySelectorAll('.o');bs.forEach(function(b){b.dataset.done=1;if(decodeURIComponent(b.dataset.a)===w[1])b.className='o c'});
-if(ok){score++;setTimeout(function(){i++;quiz()},500)}else{el.className='o x';wrong.push(w);$('nx').innerHTML='<button class="b p" data-m="qn" style="width:100%">다음</button>'}}
-function res(){var h='<h1>결과</h1><div class="big">'+score+' / '+seq.length+'</div>';
+function quiz(){clearTimeout(tm);if(i>=seq.length){return res()}var w=seq[i],o=opts(w),r=run;
+var h='<div class="cnt"><span id="sw"></span> · '+(i+1)+' / '+seq.length+'</div><div class="tb"><div id="tf"></div></div><div class="q"><b>'+esc(w[0])+'</b><div><button class="b" data-m="say" style="width:auto;margin-top:10px;padding:8px 18px">발음 듣기</button></div></div>';
+o.forEach(function(x){h+='<button class="o" data-a="'+encodeURIComponent(x)+'">'+esc(x)+'</button>'});$('a').innerHTML=h;upd();
+var f=$('tf');f.style.transition='none';f.style.width='100%';void f.offsetWidth;f.style.transition='width '+LIM+'s linear';f.style.width='0%';
+tm=setTimeout(function(){if(r===run)tout()},LIM*1000)}
+function upd(){var e=$('sw');if(e)e.textContent=((Date.now()-t0)/1000+pen*PEN).toFixed(1)+'초'}
+function mark(w){document.querySelectorAll('.o').forEach(function(b){b.dataset.done=1;if(decodeURIComponent(b.dataset.a)===w[1])b.className='o c'})}
+function nxt(ms){var r=run;setTimeout(function(){if(r===run){i++;quiz()}},ms)}
+function tout(){var w=seq[i];mark(w);wrong.push(w);pen++;upd();nxt(1300)}
+function pick(el){if(el.dataset.done)return;clearTimeout(tm);var w=seq[i],a=decodeURIComponent(el.dataset.a),ok=a===w[1];mark(w);
+if(ok){score++;nxt(300)}else{el.className='o x';wrong.push(w);pen++;upd();nxt(1300)}}
+function res(){clr();var tot=(Date.now()-t0)/1000+pen*PEN,bk=BK+rn+'_'+key,best=null,nb=false;
+if(full){try{best=parseFloat(localStorage.getItem(bk));if(!(best>0)||tot<best){if(best>0)nb=true;localStorage.setItem(bk,String(tot));best=tot}}catch(e){}}
+var h='<h1>결과</h1><div class="big">'+tot.toFixed(1)+'초</div><div class="s" style="text-align:center">정답 '+score+' / '+seq.length+' · 오답·시간초과 '+pen+'개 +'+(pen*PEN)+'초</div>';
+if(best)h+='<div class="s" style="text-align:center">최고 기록 '+best.toFixed(1)+'초'+(nb?' · 기록 갱신':'')+'</div>';
 if(wrong.length){h+='<div class="s">틀린 단어</div>';wrong.forEach(function(w){h+='<div class="r"><b>'+esc(w[0])+'</b><i>'+esc(w[1])+'</i></div>'});try{localStorage.setItem('mw3_wrong',JSON.stringify(wrong))}catch(e){}}
 h+='<div class="bar" style="margin-top:14px">'+(wrong.length?'<button class="b p" data-m="redo">틀린 것만 다시</button>':'')+'<button class="b" data-m="set">돌아가기</button></div>';$('a').innerHTML=h}
+function go(f){seq=f?sh(pool(key)):sh(wrong);i=0;score=0;wrong=[];pen=0;full=f;run++;clr();t0=Date.now();iv=setInterval(upd,100);quiz()}
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
 if(t.dataset.n){setp(t.dataset.n);return}
 if(t.dataset.a){pick(t);return}
-var m=t.dataset.m;if(!m)return;
+var m=t.dataset.m;if(!m)return;if(m==='home'||m==='set'||m==='card'||m==='test'){run++;clr()}
 if(m==='home')home();else if(m==='set')setp(key);
 else if(m==='card'){seq=sh(pool(key));i=0;flip=false;card()}
 else if(m==='flip'){flip=!flip;card()}
 else if(m==='next'){i=(i+1)%seq.length;flip=false;card()}
 else if(m==='prev'){i=(i-1+seq.length)%seq.length;flip=false;card()}
 else if(m==='say'){say(seq[i][0])}
-else if(m==='test'){seq=sh(pool(key));i=0;score=0;wrong=[];quiz()}
-else if(m==='qn'){i++;quiz()}
-else if(m==='redo'){seq=sh(wrong);i=0;score=0;wrong=[];quiz()}});
+else if(m==='test'){$('a').innerHTML='<h1>시험</h1><div class="s">문제당 '+LIM+'초 · 오답과 시간초과는 +'+PEN+'초</div><button class="b p" data-m="go" style="width:100%;margin-bottom:8px">시작</button><button class="b" data-m="set" style="width:100%">돌아가기</button>'}
+else if(m==='go'){go(true)}
+else if(m==='redo'){go(false)}});
 home();
 </script>
 </body>
