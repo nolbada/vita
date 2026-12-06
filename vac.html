@@ -91,6 +91,7 @@ a{text-decoration:none}
 .gi.dis{opacity:.6}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msg{padding:40px 16px;text-align:center;color:var(--sub);font-size:14px;line-height:1.7}
+.card.tc:has(.sg.on) .t b,.card.tc:has(.sg.on) .t small,.fr.dn .tx>b,.fr.dn .tx>small{text-decoration:line-through;color:#9AA5B8}.cells s.a{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -186,7 +187,8 @@ function todayH(){
     var a=chk(monOf(TODAY),it.id),cells='',nx=-1;
     (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;cells+='<s data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'" class="'+(a[i]?'a ':'')+(b.bonus?'bn':'')+'">'+esc(b.l)+'</s>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
-    h+='<div class="fr"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">하기</button>':'')+'</div>'});
+    var ad=(it.b||[]).length&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
+    h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">하기</button>':'')+'</div>'});
   h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';
   return h}
 var AR=[['mw','모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전 모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회']];
