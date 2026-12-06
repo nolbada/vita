@@ -149,6 +149,7 @@ async function load(){
   D={};
   var snap=await getDocs(collection(db,'vday',uid,'days'));
   snap.forEach(function(d){if(KEYS.indexOf(d.id)>-1||d.id==='ref')D[d.id]=d.data()});
+  if(D.reg&&D.reg.vac&&!/[?&]std=1/.test(location.search)&&!isT()){location.replace('vac.html');return}
   await loadHw();render();show('home');
 }
 function dk(k){return k==='reg2'?'reg':k}
