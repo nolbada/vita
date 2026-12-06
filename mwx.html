@@ -92,7 +92,7 @@ else if(m==='say'){say(seq[i][0])}
 else if(m==='test'){$('a').innerHTML='<h1>시험</h1><div class="s">문제당 '+LIM+'초 · 오답과 시간초과는 +'+PEN+'초</div><button class="b p" data-m="go" style="width:100%;margin-bottom:8px">시작</button><button class="b" data-m="set" style="width:100%">돌아가기</button>'}
 else if(m==='go'){go(true)}
 else if(m==='redo'){go(false)}});
-home();
+home();var _d=(new URLSearchParams(location.search)).get("d");if(/^[1-5]$/.test(_d))setp("d"+_d);
 </script>
 </body>
 </html>
