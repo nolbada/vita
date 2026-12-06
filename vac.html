@@ -125,7 +125,7 @@ var qs=new URLSearchParams(location.search),SID=qs.get('s')||'';
 var TODAY=(SID&&/^\d{4}-\d\d-\d\d$/.test(qs.get('today')||''))?qs.get('today'):ds(new Date());
 var MODE='',uid='',me='',DB=null,R={},V=null,CURD='',started=false;
 
-/* 로그인: 학생은 홈(index.html)에서 로그인한 계정을 그대로 이어 쓰고, 선생님은 ?s=학생번호 로 열어 학원 칸에 도장을 찍는다 */
+/* 로그인: 학생은 홈(index.html)에서 로그인한 계정을 그대로 이어 쓰고, 선생님은 ?s=학생번호 로 열어 학원 칸을 확인 처리한다 */
 var app=initializeApp(CFG,'vita'),auth=getAuth(app),dbS=getFirestore(app),app2=null,auth2=null;
 function home(){if(started)return;started=true;location.replace('index.html')}
 onAuthStateChanged(auth,function(u){
@@ -141,7 +141,7 @@ async function boot(){
   V=R.vac;
   if(!V){if(MODE==='s'){location.replace('index.html?std=1');return}$('p1').innerHTML='<div class="msg">이 학생은 방학형 계획이 없습니다</div>';return}
   R.done=R.done||{};R.hc=R.hc||{};
-  if(MODE==='s')$('out').classList.remove('hide');else{$('tbn').classList.remove('hide');$('tbn').textContent='선생님 보기 · 학원 칸을 누르면 도장이 찍힙니다'}
+  if(MODE==='s')$('out').classList.remove('hide');else{$('tbn').classList.remove('hide');$('tbn').textContent='선생님 보기 · 학원 칸을 누르면 확인 표시가 됩니다'}
   $('who').textContent=(V.name||me)+(MODE==='s'?'님':'');
   CURD=defTab();
   render();
@@ -175,9 +175,9 @@ function todayH(){
   h+='<div class="pv" id="pv">'+w.map(function(d){var o=offOf(d);return '<button data-d="'+d+'" class="'+(d===CURD?'on ':'')+(o?'off':'')+'">'+WD[pd(d).getDay()]+' '+lab(d)+'</button>'}).join('')+'</div>';
   var S=V.s[CURD],o=offOf(CURD);
   if(S){
-    h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>선생님 도장</span></div><div class="zb">';
+    h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>선생님 확인</span></div><div class="zb">';
     (S.it||[]).forEach(function(it,i){var k=skey(S.n,i),on=!!R.done[k];
-      h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(MODE==='t'?' tcl':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'<div class="sg'+(on?' on':'')+'">'+(on?'&#10003;':'도장')+'</div></div>'});
+      h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(MODE==='t'?' tcl':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'<div class="sg'+(on?' on':'')+'">'+(on?'&#10003;':'확인')+'</div></div>'});
     h+='</div></div>';
   }else if(o){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div></div></div>';
