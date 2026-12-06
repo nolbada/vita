@@ -186,7 +186,7 @@ function todayH(){
     var a=chk(monOf(TODAY),it.id),cells='',nx=-1;
     (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;cells+='<s data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'" class="'+(a[i]?'a ':'')+(b.bonus?'bn':'')+'">'+esc(b.l)+'</s>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
-    h+='<div class="fr"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">하기</button>':'<button class="go dis" disabled>준비 중</button>')+'</div>'});
+    h+='<div class="fr"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">하기</button>':'')+'</div>'});
   h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';
   return h}
 var AR=[['mw','모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전 모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회']];
@@ -204,7 +204,7 @@ function progH(){
 function gi(n,s,u){return u?'<button class="gi" data-u="'+esc(u)+'"><b>'+esc(n)+'</b><small>'+esc(s)+'</small></button>':'<div class="gi dis"><b>'+esc(n)+'</b><small>'+esc(s)+'</small></div>'}
 function libH(){var L=V.lib||{};
   return '<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">단어</div>'+gi('실전 모의고사 단어','1~12회차 · 타임어택 시험',L.mw||'/vita/mw.html?r=1')+gi('더블보카 Core','학습 · 연습 · 시험',L.dv||'/via/dvcore/')+'</div>'
-  +'<div class="gp" style="--gc:#D58A2B;--gb:#FCEFD6"><div class="gh">듣기</div>'+gi('듣기','클래스카드',L.ls||'')+'</div>'
+  +'<div class="gp" style="--gc:#D58A2B;--gb:#FCEFD6"><div class="gh">듣기</div>'+gi('시도교육청 듣기','클래스카드 · 1~24회',L.ls||'')+'</div>'
   +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+gi('미니모의고사','고2 · 6문제',L.mm||'/via-high/h/minimock/h2/')+gi('실전 모의고사','고2 · 70분',L.mock||'/via/mogo/real/')+'</div></div>'
   +'<div class="gp" style="--gc:#3A9A86;--gb:#DDF2EC"><div class="gh">어법</div>'+gi('어법','연동 예정','')+'</div>'
   +'<div class="gp" style="--gc:#CC5A7E;--gb:#FBE3EB"><div class="gh">구문 첨삭</div>'+gi('천일문S 해석 첨삭','제출 · 다음 주 재작성',L.chum||'')+'</div>'}
