@@ -92,6 +92,7 @@ a{text-decoration:none}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .msg{padding:40px 16px;text-align:center;color:var(--sub);font-size:14px;line-height:1.7}
 .card.tc:has(.sg.on) .t b,.card.tc:has(.sg.on) .t small,.fr.dn .tx>b,.fr.dn .tx>small{text-decoration:line-through;color:#9AA5B8}.cells s.a{text-decoration:line-through}
+button.go,.card.mock button.go,.zH button.go{background:none!important;color:#2F5BD3!important;padding:8px 2px;border-radius:0;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 </style>
 </head>
 <body>
@@ -176,7 +177,7 @@ function todayH(){
   if(S){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>선생님 도장</span></div><div class="zb">';
     (S.it||[]).forEach(function(it,i){var k=skey(S.n,i),on=!!R.done[k];
-      h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(MODE==='t'?' tcl':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">열기</button>':'')+'<div class="sg'+(on?' on':'')+'">'+(on?'&#10003;':'도장')+'</div></div>'});
+      h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(MODE==='t'?' tcl':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'<div class="sg'+(on?' on':'')+'">'+(on?'&#10003;':'도장')+'</div></div>'});
     h+='</div></div>';
   }else if(o){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div></div></div>';
@@ -188,7 +189,7 @@ function todayH(){
     (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;cells+='<s data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'" class="'+(a[i]?'a ':'')+(b.bonus?'bn':'')+'">'+esc(b.l)+'</s>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).length&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
-    h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">하기</button>':'')+'</div>'});
+    h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
   h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';
   return h}
 var AR=[['mw','모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전 모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회']];
