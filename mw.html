@@ -85,9 +85,9 @@ if(fl){h+='<div style="padding:0 10px 10px">'+g.map(function(w,k){return '<div s
 return h+'</div>'}
 function redraw(ix){var e=document.getElementById('mr'+ix);if(e&&ORD[ix])e.outerHTML=rowH(ORD[ix],ix)}
 function mkd(w){var raw=(w[3]||[])[0]||w[0]+'||'+w[1],p=raw+'|';for(var k in MKS)if(k.indexOf(p)===0)return true;return false}
-function review(g,ok){var td=tdy(),sel=!ok&&g.some(mkd);g.forEach(function(w){var x=w[2]=w[2]||{};x.d=(x.d||[]).slice();x.n=(x.n||0)+1;if(x.d.indexOf(td)<0)x.d.push(td);if(!ok&&(!sel||mkd(w)))x.w=(x.w||0)+1});
+function review(g,ok){var td=tdy(),sel=!ok&&g.some(mkd);g.forEach(function(w){var x=w[2]=w[2]||{};x.d=(x.d||[]).slice();x.n=(x.n||0)+1;if(x.d.indexOf(td)<0)x.d.push(td);if(!ok&&(!sel||mkd(w)))x.w=(x.w||0)+1;w._dec=[];if(ok&&x.mk){var rw0=(w[3]||[])[0]||w[0]+'||'+w[1];for(var kk in x.mk)if(x.mk[kk]>0&&!MKS[rw0+'|'+kk]){x.mk[kk]--;w._dec.push(kk)}}});
 var full=ok&&gdates(g).length>=3;if(full)g.forEach(function(w){w[2].out=td});
-fsdo(function(F,rf){var ar=['t',Date.now()];g.forEach(function(w){var raw=(w[3]||[])[0]||w[0]+'||'+w[1],x=w[2];ar.push(new F.FieldPath('myx',raw,'n'),F.increment(1));ar.push(new F.FieldPath('myx',raw,'d'),F.arrayUnion(td));if(ok){if(full)ar.push(new F.FieldPath('myx',raw,'out'),td)}else if(!sel||mkd(w))ar.push(new F.FieldPath('myx',raw,'w'),F.increment(1))});return F.updateDoc.apply(null,[rf].concat(ar))})}
+fsdo(function(F,rf){var ar=['t',Date.now()];g.forEach(function(w){var raw=(w[3]||[])[0]||w[0]+'||'+w[1],x=w[2];ar.push(new F.FieldPath('myx',raw,'n'),F.increment(1));ar.push(new F.FieldPath('myx',raw,'d'),F.arrayUnion(td));if(ok){if(full)ar.push(new F.FieldPath('myx',raw,'out'),td)}else if(!sel||mkd(w))ar.push(new F.FieldPath('myx',raw,'w'),F.increment(1));(w._dec||[]).forEach(function(k2){ar.push(new F.FieldPath('myx',raw,'mk',k2),F.increment(-1))})});return F.updateDoc.apply(null,[rf].concat(ar))})}
 var MKS={};
 function mkTap(w,k){var x=w[2]=w[2]||{};x.mk=x.mk||{};var raw=(w[3]||[])[0]||w[0]+'||'+w[1],sk=raw+'|'+k,dl2=MKS[sk]?-1:1;if(dl2<0)delete MKS[sk];else MKS[sk]=1;x.mk[k]=Math.max(0,(x.mk[k]||0)+dl2);fsdo(function(F,rf){return F.updateDoc(rf,'t',Date.now(),new F.FieldPath('myx',raw,'mk',k),F.increment(dl2))})}
 function gradu(g){var td=tdy(),early=gdates(g).length<3;g.forEach(function(w){var x=w[2]=w[2]||{};x.out=td;if(early)x.early=1});
@@ -161,7 +161,7 @@ else if(m==='rm'){var rw=seq[i];if(armed===rw){clearTimeout(armT);rmOne(rw)}else
 else if(m==='rml'){var lw=MY[+t.dataset.i];if(t.dataset.arm){dropMy([lw]);m2list()}else{t.dataset.arm=1;t.textContent='정말 뺄까요?';setTimeout(function(){if(t&&t.isConnected){delete t.dataset.arm;t.textContent='빼기'}},3500)}}
 else if(m==='rflip'){var fx=+t.dataset.i;FL[fx]=!FL[fx];redraw(fx)}
 else if(m==='rok'||m==='rx'){var ox=+t.dataset.i,ow=ORD[ox];if(ow&&!AN[ox]){AN[ox]=m==='rok'?'o':'x';review(ow,m==='rok');FL[ox]=false;redraw(ox)}}
-else if(m==='mk'){var mi=+t.dataset.i,mg=ORD[mi];if(!mg)return;var mw=mg[+t.dataset.e];if(mw){mkTap(mw,t.dataset.k);redraw(mi)}}
+else if(m==='mk'){var mi=+t.dataset.i,mg=ORD[mi];if(!mg||AN[mi])return;var mw=mg[+t.dataset.e];if(mw){mkTap(mw,t.dataset.k);redraw(mi)}}
 else if(m==='rsay'){var sw=ORD[+t.dataset.i];if(sw)say(sw[0][0])}
 else if(m==='otog'){var ob=$('outbox');if(ob)ob.style.display=ob.style.display==='none'?'block':'none'}
 else if(m==='oback'){var og=OUTG[+t.dataset.i];if(og){regain(og);setpMy()}}
