@@ -189,7 +189,7 @@ function todayH(){
     var a=chk(monOf(TODAY),it.id),cells='',nx=-1;
     (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l);cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
-    var ad=(it.b||[]).length&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
+    var ad=(it.b||[]).some(function(b){return !b.bonus})&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
   h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';
   return h}
