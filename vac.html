@@ -187,7 +187,7 @@ function todayH(){
   h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">';
   if(H)(H.it||[]).forEach(function(it){
     var a=chk(monOf(TODAY),it.id),cells='',nx=-1;
-    (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l+'회');cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
+    (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l);cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).length&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
