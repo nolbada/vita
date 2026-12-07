@@ -96,6 +96,7 @@ fsdo(function(F,rf){var ar=['t',Date.now()];g.forEach(function(w){var raw=(w[3]|
 function regain(g){g.forEach(function(w){var x=w[2]=w[2]||{};delete x.out;delete x.early;x.d=[]});
 fsdo(function(F,rf){var ar=['t',Date.now()];g.forEach(function(w){var raw=(w[3]||[])[0]||w[0]+'||'+w[1];ar.push(new F.FieldPath('myx',raw,'out'),F.deleteField(),new F.FieldPath('myx',raw,'early'),F.deleteField(),new F.FieldPath('myx',raw,'d'),[])});return F.updateDoc.apply(null,[rf].concat(ar))})}
 function setpMy(){key='my';ORD=grp(false);OUTG=grp(true);FL={};AN={};var h='<h1>나만의 단어장</h1><div class="s" id="mycnt">'+ORD.length+'단어 · 복습 안 한 순'+(OUTG.length?' · 졸업 '+OUTG.length:'')+'</div>';if(!ORD.length)h+='<div class="s">아직 담긴 단어가 없습니다</div>';else ORD.forEach(function(g,ix){h+=rowH(g,ix)});
+if(OUTG.length)h+='<button class="b" data-m="otog" style="width:100%;margin-top:14px">졸업한 단어 '+OUTG.length+'개 ▾</button><div id="outbox" style="display:none;margin-top:6px">'+OUTG.map(function(g,k){var ds=gdates(g).slice(-3),er=g.some(function(w){return w[2]&&w[2].early});return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid var(--line)"><span style="min-width:0"><b style="font-size:16px">'+esc(g[0][0])+'</b>'+(er?' <span style="font-size:11px;color:var(--sub)">일찍 뺌</span>':'')+'<span style="display:block;font-size:12px;color:var(--sub);margin-top:2px">'+esc(g.map(function(w){return w[1]}).join(' / '))+'</span><span style="display:block;font-size:11px;color:#9AA4B2;margin-top:2px">'+ds.map(md).join(' · ')+'</span></span><button class="b" data-m="oback" data-i="'+k+'" style="width:auto;flex:none;padding:6px 12px;font-size:12px">다시 복습</button></div>'}).join('')+'</div>';
 $('a').innerHTML=h+'<button class="b" data-m="back" style="width:100%;margin-top:14px">돌아가기</button>'}
 function loadMy(){var G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
 Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){var A=M[0],U=M[1],F=M[2],app;try{app=A.getApp('vita')}catch(e){app=A.initializeApp(CFG,'vita')}
@@ -163,9 +164,9 @@ else if(m==='rflip'){var fx=+t.dataset.i;FL[fx]=!FL[fx];redraw(fx)}
 else if(m==='rdone'){var ox=+t.dataset.i,ow=ORD[ox];if(ow&&!AN[ox]){AN[ox]=review(ow)?'o':'x';FL[ox]=false;redraw(ox)}}
 else if(m==='mk'){var mi=+t.dataset.i,mg=ORD[mi];if(!mg)return;var mw=mg[+t.dataset.e];if(mw){mkTap(mw,t.dataset.k,!!AN[mi]);redraw(mi)}}
 else if(m==='rsay'){var sw=ORD[+t.dataset.i];if(sw)say(sw[0][0])}
-else if(m==='otog'){var ob=$('outbox');if(ob)ob.style.display=ob.style.display==='none'?'block':'none'}
+else if(m==='otog'){var ob=$('outbox');if(ob){var op=ob.style.display==='none';ob.style.display=op?'block':'none';t.textContent='졸업한 단어 '+OUTG.length+'개 '+(op?'▴':'▾')}}
 else if(m==='oback'){var og=OUTG[+t.dataset.i];if(og){regain(og);setpMy()}}
-else if(m==='rrm'){var rx=+t.dataset.i,rw2=ORD[rx];if(!rw2)return;if(t.dataset.arm){gradu(rw2);MY=MY.slice();ORD[rx]=null;var re=document.getElementById('mr'+rx);if(re)re.remove();var ce=$('mycnt');if(ce)ce.textContent=ORD.filter(Boolean).length+'단어 · 복습 안 한 순'}else{t.dataset.arm=1;t.textContent='정말 뺄까요?';setTimeout(function(){if(t&&t.isConnected){delete t.dataset.arm;t.textContent='빼기'}},3500)}}
+else if(m==='rrm'){var rx=+t.dataset.i,rw2=ORD[rx];if(!rw2)return;if(t.dataset.arm){gradu(rw2);setpMy()}else{t.dataset.arm=1;t.textContent='정말 뺄까요?';setTimeout(function(){if(t&&t.isConnected){delete t.dataset.arm;t.textContent='빼기'}},3500)}}
 else if(m==='back'){location.href='vac.html'}
 else if(m==='list'){m2list()}
 else if(m==='keep'){var kw=seq[i];if(!kept[kw[0]]){kept[kw[0]]=1;saveMy([kw],false)}card()}
