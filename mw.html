@@ -49,7 +49,11 @@ var D=ALL[rn]||ALL["1"];
 var DY=(function(){var tot=D.reduce(function(a,x){return a+x.c.length},0),out=[[]],run=0,k=1;D.forEach(function(x,j){out[out.length-1].push(x);run+=x.c.length;while(k<5&&j<D.length-1&&Math.abs(run+D[j+1].c.length-tot*k/5)>Math.abs(run-tot*k/5)){out.push([]);k++}});return out})();;
 var $=function(i){return document.getElementById(i)};
 var seq=[],i=0,flip=false,wrong=[],score=0,mode='',key='';
-var LIM=3,PEN=5,tm=0,iv=0,t0=0,pen=0,full=true,run=0,BK='mwb_';function clr(){clearTimeout(tm);clearInterval(iv)}
+var LIM=3,PEN=5,tm=0,iv=0,t0=0,pen=0,full=true,run=0,BK='mwb_';var kept={};
+function saveMy(arr,note){if(!arr||!arr.length)return;var G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
+Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){var A=M[0],U=M[1],F=M[2],app;try{app=A.getApp('vita')}catch(e){app=A.initializeApp(CFG,'vita')}
+var au=U.getAuth(app);return au.authStateReady().then(function(){var u=au.currentUser;if(!u)return;var ref=F.doc(F.getFirestore(app),'vday',u.uid,'days','reg');var v=arr.map(function(w){return w[0]+'||'+w[1]});return F.updateDoc(ref,{t:Date.now(),my:F.arrayUnion.apply(null,v)}).then(function(){if(note){var e=document.querySelector('#a .big');if(e)e.insertAdjacentHTML('afterend','<div class="s" style="text-align:center">틀린 단어 '+arr.length+'개가 나만의 단어장에 담김</div>')}})})}).catch(function(){})}
+function clr(){clearTimeout(tm);clearInterval(iv)}
 function all(){var m={},r=[];D.forEach(function(s){s.c.forEach(function(c){if(!m[c[0]]){m[c[0]]=1;r.push(c)}})});return r}
 function pool(n){if(/^d\d$/.test(n)){var r=[];(DY[+n[1]-1]||[]).forEach(function(x){r=r.concat(x.c)});return r}if(n==='all')return all();var s=D.filter(function(x){return x.n===n})[0];return s?s.c.slice():[]}
 function sh(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
@@ -61,7 +65,7 @@ h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</sma
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
 $('a').innerHTML=h+'</div>'}
 function setp(n){key=n;var t=/^d\d$/.test(n)?n[1]+'일차':n==='all'?'전체':n+'번';$('a').innerHTML='<h1>'+t+'</h1><div class="s">'+EXT+' · '+pool(n).length+'단어</div><div class="bar"><button class="b" data-m="card">카드</button><button class="b" data-m="test">시험</button></div><button class="b" data-m="home" style="width:100%">목록으로</button>'}
-function card(){var w=seq[i];$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><button class="card" data-m="flip" style="width:100%"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button><button class="b" data-m="say" style="width:100%;margin-bottom:8px">발음 듣기</button><div class="bar"><button class="b" data-m="prev">이전</button><button class="b p" data-m="next">다음</button></div><button class="b" data-m="set" style="width:100%">그만하기</button>'}
+function card(){var w=seq[i];$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><button class="card" data-m="flip" style="width:100%"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button><button class="b" data-m="say" style="width:100%;margin-bottom:8px">발음 듣기</button><button class="b" data-m="keep" style="width:100%;margin-bottom:8px">'+(kept[w[0]]?'나만의 단어장에 담김':'나만의 단어장에 담기')+'</button><div class="bar"><button class="b" data-m="prev">이전</button><button class="b p" data-m="next">다음</button></div><button class="b" data-m="set" style="width:100%">그만하기</button>'}
 function opts(w){var p=(w[1].match(/^\[[^\]]+\]/)||[''])[0],m={},o=[];m[w[1]]=1;var P=sh(all().filter(function(c){return c[1]!==w[1]&&c[1].indexOf(p)===0}));var Q=sh(all().filter(function(c){return c[1]!==w[1]}));P.concat(Q).forEach(function(c){if(o.length<3&&!m[c[1]]){m[c[1]]=1;o.push(c[1])}});o.push(w[1]);return sh(o)}
 function quiz(){clearTimeout(tm);if(i>=seq.length){return res()}var w=seq[i],o=opts(w),r=run;
 var h='<div class="cnt"><span id="sw"></span> · '+(i+1)+' / '+seq.length+'</div><div class="tb"><div id="tf"></div></div><div class="q"><b>'+esc(w[0])+'</b><div><button class="b" data-m="say" style="width:auto;margin-top:10px;padding:8px 18px">발음 듣기</button></div></div>';
@@ -78,7 +82,7 @@ function res(){clr();if(full)markDone();var tot=(Date.now()-t0)/1000+pen*PEN,bk=
 if(full){try{best=parseFloat(localStorage.getItem(bk));if(!(best>0)||tot<best){if(best>0)nb=true;localStorage.setItem(bk,String(tot));best=tot}}catch(e){}}
 var h='<h1>결과</h1><div class="big">'+tot.toFixed(1)+'초</div><div class="s" style="text-align:center">정답 '+score+' / '+seq.length+' · 오답·시간초과 '+pen+'개 +'+(pen*PEN)+'초</div>';
 if(best)h+='<div class="s" style="text-align:center">최고 기록 '+best.toFixed(1)+'초'+(nb?' · 기록 갱신':'')+'</div>';
-if(wrong.length){h+='<div class="s">틀린 단어</div>';wrong.forEach(function(w){h+='<div class="r"><b>'+esc(w[0])+'</b><i>'+esc(w[1])+'</i></div>'});try{localStorage.setItem('mw_wrong',JSON.stringify(wrong))}catch(e){}}
+if(wrong.length){saveMy(wrong.slice(),true);h+='<div class="s">틀린 단어</div>';wrong.forEach(function(w){h+='<div class="r"><b>'+esc(w[0])+'</b><i>'+esc(w[1])+'</i></div>'});try{localStorage.setItem('mw_wrong',JSON.stringify(wrong))}catch(e){}}
 h+='<div class="bar" style="margin-top:14px">'+(wrong.length?'<button class="b p" data-m="redo">틀린 것만 다시</button>':'')+'<button class="b" data-m="set">돌아가기</button></div>';$('a').innerHTML=h}
 function markDone(){var wk=(new URLSearchParams(location.search)).get('wk');if(!wk||!/^\d{4}-\d\d-\d\d$/.test(wk)||!/^d[1-5]$/.test(key))return;var ix=+key[1]-1,G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
 Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){var A=M[0],U=M[1],F=M[2],app;try{app=A.getApp('vita')}catch(e){app=A.initializeApp(CFG,'vita')}
@@ -94,6 +98,7 @@ else if(m==='flip'){flip=!flip;card()}
 else if(m==='next'){i=(i+1)%seq.length;flip=false;card()}
 else if(m==='prev'){i=(i-1+seq.length)%seq.length;flip=false;card()}
 else if(m==='say'){say(seq[i][0])}
+else if(m==='keep'){var kw=seq[i];if(!kept[kw[0]]){kept[kw[0]]=1;saveMy([kw],false)}card()}
 else if(m==='test'){$('a').innerHTML='<h1>시험</h1><div class="s">문제당 '+LIM+'초 · 오답과 시간초과는 +'+PEN+'초</div><button class="b p" data-m="go" style="width:100%;margin-bottom:8px">시작</button><button class="b" data-m="set" style="width:100%">돌아가기</button>'}
 else if(m==='go'){go(true)}
 else if(m==='redo'){go(false)}});
