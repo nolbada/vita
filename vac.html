@@ -65,7 +65,8 @@ a{text-decoration:none}
 .fr .tx b{display:block;font-size:14px}
 .fr .tx small{font-size:12px;color:var(--sub)}
 .fr.wait{border-style:dashed;background:#F7F9FD}
-.cells{display:flex;gap:5px;margin-top:8px}
+.cells{display:block;margin-top:6px}.ck{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #F0E6CC;cursor:pointer;font-size:14px}.ck i{width:20px;height:20px;border-radius:50%;border:2px solid #C9B98A;flex:none}.ck.a i{background:#C98A1B;border-color:#C98A1B}.ck.a span{text-decoration:line-through;color:#9AA5B8}
+
 .cells s{text-decoration:none;flex:1;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:#9AA5BA;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .cells s.a{background:#C98A1B;border-color:#C98A1B;color:#fff}
 .cells s.bn{border-style:dashed}
@@ -168,7 +169,7 @@ function render(){
   $('sub').textContent='고2 방학형 · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작';
   $('p1').innerHTML=heroH()+todayH();$('p2').innerHTML=progH();$('p3').innerHTML=libH();
 }
-function heroH(){var c=counts();return '<div class="hero"><small>지금까지 쌓은 단어</small><div class="n"><b>'+c.words.toLocaleString('ko-KR')+'</b><span>개 암기중</span></div><div class="gr"><span>실전모의고사 단어 기준 · 겹치는 단어는 한 번만</span><b>어법 연동 대기</b></div></div>'}
+function heroH(){var c=counts();return '<div class="hero"><small>지금까지 쌓은 단어</small><div class="n"><b>'+c.words.toLocaleString('ko-KR')+'</b><span>개 암기중</span></div><div class="gr"><span>겹치는 단어는 한 번만</span><b>어법 연동 대기</b></div></div>'}
 function todayH(){
   var w=weekDates(),h='';
   if(!w.length)return '<div class="msg">이번 주는 등원이 없습니다</div>';
@@ -186,7 +187,7 @@ function todayH(){
   h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">';
   if(H)(H.it||[]).forEach(function(it){
     var a=chk(monOf(TODAY),it.id),cells='',nx=-1;
-    (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;cells+='<s data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'" class="'+(a[i]?'a ':'')+(b.bonus?'bn':'')+'">'+esc(b.l)+'</s>'});
+    (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l+'회');cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).length&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
@@ -217,8 +218,7 @@ document.addEventListener('click',async function(e){
   var t=e.target;
   var nb=t.closest('#nav button');if(nb){document.querySelectorAll('#nav button').forEach(function(x){x.classList.remove('on')});nb.classList.add('on');document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('on')});$(nb.getAttribute('data-p')).classList.add('on');window.scrollTo(0,0);return}
   var pv=t.closest('#pv button');if(pv){CURD=pv.getAttribute('data-d');render();return}
-  var go=t.closest('[data-u]');if(go){openLink(go.getAttribute('data-u'));return}
-  var br=t.closest('[data-bi]');if(br){if(MODE==='s')tog(br.getAttribute('data-wk'),br.getAttribute('data-id'),+br.getAttribute('data-bi'));return}
+  var br=t.closest('[data-bi]');if(br){if(MODE==='s'){tog(br.getAttribute('data-wk'),br.getAttribute('data-id'),+br.getAttribute('data-bi'))}return}   var go=t.closest('[data-u]');if(go){openLink(go.getAttribute('data-u'));return}
   var sk=t.closest('[data-sk]');if(sk){stamp(+sk.getAttribute('data-sk'));return}
 });
 async function stamp(k){var now=Date.now(),on=!!R.done[k],prev=R.done[k],u={t:now};
@@ -231,7 +231,7 @@ async function tog(wk,id,bi){
   R.hc[wk]=R.hc[wk]||{};var prev=R.hc[wk][id];R.hc[wk][id]=a;render();
   try{var u={t:Date.now()};u['hc.'+wk+'.'+id]=a;await updateDoc(doc(DB,'vday',uid,'days','reg'),u)}catch(er){R.hc[wk][id]=prev;render()}}
 
-/* 활동 페이지 이동: 홈(index.html)과 같은 방식으로 학생 정보를 넘긴다 */
+async function markOn(wk,id,bi){   var H=V.h[wk],it=(H.it||[]).filter(function(x){return x.id===id})[0];if(!it)return;   var a=chk(wk,id).slice();while(a.length<it.b.length)a.push(false);if(a[bi])return;a[bi]=true;   R.hc[wk]=R.hc[wk]||{};var prev=R.hc[wk][id];R.hc[wk][id]=a;   try{var u={t:Date.now()};u['hc.'+wk+'.'+id]=a;await updateDoc(doc(DB,'vday',uid,'days','reg'),u)}catch(er){R.hc[wk][id]=prev}}  /* 활동 페이지 이동: 홈(index.html)과 같은 방식으로 학생 정보를 넘긴다 */
 var FK2='AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA',A2=null;
 function a2(){if(A2)return A2;var ap=initializeApp({apiKey:FK2,authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:CFG.appId});A2=getAuth(ap);return A2}
 async function mout(){try{await signOut(a2())}catch(e){}}
