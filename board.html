@@ -719,11 +719,13 @@ function stuOpen(s){SUN.forEach(function(f){try{f()}catch(e){}});SUN=[];SU={s:s,
   SUN.push(onSnapshot(doc(db,'vday',s.id,'days',k),function(sn){DATA[s.id]=sn.exists()?sn.data():null;stuDraw()},function(){DATA[s.id]=null;stuDraw()}));
   SUN.push(onSnapshot(doc(db,'vboard',isoToday()+'|'+s.name),function(b){BDT[s.id]=bdParse(b);stuDraw()},function(){BDT[s.id]={};stuDraw()}));
   ['reg','fri','mkp'].forEach(function(d){getDoc(doc(db,'vday',s.id,'days',d)).then(function(sn){SU.docs[d]=sn.exists()?sn.data():null;stuDraw()}).catch(function(){SU.docs[d]=null})});
+  SUN.push(onSnapshot(doc(db,'vday',s.id,'days','reg'),function(sn){if(SU&&SU.s.id===s.id){SU.reg=sn.exists()?sn.data():null;stuDraw()}},function(){}));
   wnGo(s);
   stuDraw()}
 function stuWeek(key,x){var its=(x&&x.items)||[],ws=wkStart(),req=0,dn=0,last=0,two=key==='reg';
   its.forEach(function(it,i){var t1=x.done&&x.done[i],t2=x.done&&x.done[i+100];[t1,t2].forEach(function(t){if(t&&t>last)last=t});if(isOpt(it,key))return;req+=two?2:1;if(t1&&t1>=ws)dn++;if(two&&t2&&t2>=ws)dn++});
   return {req:req,dn:dn,last:last}}
+function myHtml(s){var r=SU&&SU.reg;if(!r||!(r.my||[]).length)return '';var x=r.myx||{},tot=0,L=r.my.map(function(raw,ix){var p=String(raw).split('||'),m=x[raw]||{};return {w:p[0],k:p[1]||m.m||'',n:m.n||0,c:m.w||0,ms:(m.miss||[]).map(function(q){return Array.isArray(q)?q[0]:q.w}),ix:ix}});L.sort(function(p,q){return q.c-p.c||p.n-q.n||p.ix-q.ix});L.forEach(function(q){tot+=q.c});var bg=['#fff','#FFF6CC','#FFDFB3','#F7B8B8'];return '<div class="stc"><h3>나만의 단어장</h3><div class="wk"><span>담긴 단어</span><span><b>'+L.length+'개</b></span></div><div class="wk"><span>틀림 누적</span><span><b>'+tot+'회</b></span></div><div style="max-height:380px;overflow:auto;margin-top:6px">'+L.map(function(q){return '<div style="padding:7px 8px;border-bottom:1px solid #DDE3EE;background:'+bg[q.c>=3?3:q.c]+'"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(q.w)+'</b> '+esc(q.k)+'</span><span class="sg" style="white-space:nowrap">'+q.n+'회독 · 틀림 '+q.c+'</span></div>'+(q.ms.length?'<div class="sg">놓친 보기 · '+q.ms.map(esc).join(', ')+'</div>':'')+'</div>'}).join('')+'</div></div>'}
 function stuDraw(){var box=$('stbox');if(!box)return;
   if(SU&&SU.ed){var fr=box.querySelector('iframe');if(fr&&fr.dataset.id===SU.s.id)return;box.innerHTML='<div class="stc" style="padding:0;overflow:hidden"><div style="padding:8px 12px;border-bottom:1px solid #DDE3EE"><button data-ed="0" style="padding:6px 14px;border:1px solid #BCC7DA;border-radius:8px;background:#fff;font-weight:700;cursor:pointer">요약으로</button></div><iframe data-id="'+esc(SU.s.id)+'" src="stuedit.html?s='+encodeURIComponent(SU.s.id)+'&fx=1&v='+Date.now()+'" style="width:100%;height:calc(100vh - 200px);min-height:520px;border:0;display:block"></iframe></div>';return}
   if(!SU){box.innerHTML='<div class="stc"><div class="ph">학생 이름을 입력하면 그 학생의 오늘 화면이 보입니다</div></div>';return}
@@ -736,6 +738,7 @@ function stuDraw(){var box=$('stbox');if(!box)return;
   var L={reg:'평일 수업',fri:'금요일',mkp:'보충'},wk='',any=0,lastAll=0;
   ['reg','fri','mkp'].forEach(function(k){var x=SU.docs[k];if(!x||!(x.items||[]).length)return;var w=stuWeek(k,x);if(!w.req)return;any=1;if(w.last>lastAll)lastAll=w.last;wk+='<div class="wk'+(k==='reg'&&w.dn===0?' z':'')+'"><span>'+L[k]+'</span><span><b>'+w.dn+' / '+w.req+'</b>'+(w.last?' · 마지막 '+hd(w.last,1):'')+'</span></div>'});
   if(any){var dd=lastAll?Math.floor((dayStart()-new Date(lastAll).setHours(0,0,0,0))/86400000):null;o+='<div class="stc"><h3>이번 주 진행</h3>'+wk+(lastAll?'<div class="sg" style="margin-top:6px">마지막 활동 '+hd(lastAll,1)+(dd>0?' · '+dd+'일 전':' · 오늘')+'</div>':'')+'</div>'}
+  o+=myHtml(s);
   if(/중3/.test(s.cls||''))o+=wnHtml(s);box.innerHTML=o}
 $('stbox').addEventListener('click',function(ev){var t=ev.target.closest('[data-ed]');if(!t||!SU)return;SU.ed=t.getAttribute('data-ed')==='1';$('stbox').innerHTML='';stuDraw()});
 $('stgo').onclick=stuGo;$('strf').onclick=function(){if(SU){delete WNR[SU.s.id];stuOpen(SU.s)}};$('stq').onchange=stuGo;$('stq').onkeydown=function(e){if(e.key==='Enter')stuGo()};
