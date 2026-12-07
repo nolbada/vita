@@ -169,7 +169,7 @@ function render(){
   $('sub').textContent='고2 방학형 · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작';
   $('p1').innerHTML=heroH()+todayH();$('p2').innerHTML=progH();$('p3').innerHTML=libH();
 }
-function heroH(){var c=counts();return '<div class="hero"><small>나만의 단어장</small><div class="n"><b>'+((R.my||[]).length).toLocaleString('ko-KR')+'</b><span>개</span></div><div class="gr"><span>겹치는 단어는 한 번만</span><b>어법 연동 대기</b></div></div>'}
+function heroH(){var c=counts();return '<div class="hero" data-u="/vita/mw.html?my=1&amp;f=1" style="cursor:pointer"><small>나만의 단어장</small><div class="n"><b>'+((R.my||[]).length).toLocaleString('ko-KR')+'</b><span>개</span></div><div class="gr"><span>겹치는 단어는 한 번만</span><b>어법 연동 대기</b></div></div>'}
 function todayH(){
   var w=weekDates(),h='';
   if(!w.length)return '<div class="msg">이번 주는 등원이 없습니다</div>';
