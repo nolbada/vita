@@ -30,6 +30,17 @@ a{text-decoration:none}
 .hero .n{display:flex;align-items:baseline;gap:6px;margin:4px 0 2px}
 .hero .n b{font-size:44px;line-height:1;letter-spacing:-1px}
 .hero .n span{font-size:16px;opacity:.85}
+.hero .pl{display:inline-block;background:rgba(255,255,255,.22);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.stack{display:flex;height:11px;border-radius:6px;overflow:hidden;margin:13px 0 9px;background:rgba(255,255,255,.2)}
+.stack i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;opacity:.95}
+.lg em{font-style:normal;display:flex;align-items:center;gap:5px}
+.lg em::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--k)}
+.pile{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:5px solid #2F5BD3;border-radius:14px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.pile .tx{flex:1;min-width:0}
+.pile .tx small{display:block;font-size:12px;color:var(--sub)}
+.pile .tx b{display:block;font-size:17px;margin-top:2px}
+.pile .go{flex:none;background:#2F5BD3;color:#fff;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700}
 .gr{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:13px}
 .gr span{opacity:.8}
 .gr b{font-size:13px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:10px;font-weight:600}
@@ -166,10 +177,19 @@ function sessCount(){var n=0;Object.keys(V.s).forEach(function(d){if(d<=TODAY)n+
 
 function render(){
   var wk=monOf(TODAY),wn=Math.floor((pd(wk)-pd(monOf(V.start)))/604800000)+1;
-  $('sub').textContent='고2 방학형 · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작';
+  $('sub').textContent='고2 방학형 · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작 · 쌓은 단어 '+wstat().tot.toLocaleString('ko-KR');
   $('p1').innerHTML=heroH()+todayH();$('p2').innerHTML=progH();$('p3').innerHTML=libH();
 }
-function heroH(){var c=counts();return '<div class="hero" data-u="/vita/mw.html?my=1&amp;f=1" style="cursor:pointer"><small>나만의 단어장</small><div class="n"><b>'+((R.my||[]).length).toLocaleString('ko-KR')+'</b><span>개</span></div><div class="gr"><span>겹치는 단어는 한 번만</span><b>어법 연동 대기</b></div></div>'}
+function wstat(){var c=counts(),my=R.my||[],mx=R.myx||{},H={m:{},s:{}},G={};
+  my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{},sr=x.src||'';if(/^(mm|mt|M)$/.test(sr))H.m[k]=1;else if(/^(sj|S)$/.test(sr))H.s[k]=1;var g=G[k]=G[k]||{out:false,rv:false};if(x.out)g.out=true;if((x.d||[]).length)g.rv=true});
+  var live=0,fresh=0;Object.keys(G).forEach(function(k){if(!G[k].out){live++;if(!G[k].rv)fresh++}});
+  var mw=c.words,dv=c.dv*20,mm=Object.keys(H.m).length,ss=Object.keys(H.s).length;
+  var wk=monOf(TODAY),we=addD(wk,6),add=0;((V.h[wk]||{}).it||[]).forEach(function(it){if(it.id==='mw')(it.b||[]).forEach(function(b,i){if(chk(wk,it.id)[i])add+=b.nw||0})});
+  Object.keys(V.s).forEach(function(d){if(d>=wk&&d<=we){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(it.id==='dv'&&R.done[skey(S.n,i)])add+=20})}});
+  return {mw:mw,dv:dv,mm:mm,ss:ss,tot:mw+dv+mm+ss,add:add,live:live,fresh:fresh}}
+function heroH(){var w=wstat(),P=[['실전모의고사 단어',w.mw,'#8FB1FF'],['더블보카',w.dv,'#FFFFFF'],['미니모의고사',w.mm,'#C9B5F2'],['천일문S',w.ss,'#F2B864']],t=Math.max(1,w.tot);
+  return '<div class="hero"><small>지금까지 쌓은 단어</small><div class="n"><b>'+w.tot.toLocaleString('ko-KR')+'</b><span>개</span>'+(w.add?'<span class="pl">이번 주 +'+w.add.toLocaleString('ko-KR')+'</span>':'')+'</div><div class="stack">'+P.map(function(p){return p[1]?'<i style="width:'+(p[1]*100/t)+'%;background:'+p[2]+'"></i>':''}).join('')+'</div><div class="lg">'+P.map(function(p){return '<em style="--k:'+p[2]+'">'+p[0]+' '+p[1].toLocaleString('ko-KR')+'</em>'}).join('')+'</div></div>'
+  +'<div class="pile" data-u="/vita/mw.html?my=1&amp;f=1"><div class="tx"><small>나만의 단어장</small><b>복습할 단어 '+w.live.toLocaleString('ko-KR')+'개</b>'+(w.fresh?'<small>한 번도 안 한 단어 '+w.fresh.toLocaleString('ko-KR')+'개</small>':'')+'</div><span class="go">복습하러 가기</span></div>'}
 function todayH(){
   var w=weekDates(),h='';
   if(!w.length)return '<div class="msg">이번 주는 등원이 없습니다</div>';
@@ -209,7 +229,7 @@ function gi(n,s,u){return u?'<button class="gi" data-u="'+esc(u)+'"><b>'+esc(n)+
 function libH(){var L=V.lib||{};
   return '<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">단어</div>'+gi('실전모의고사 단어','고2 10회 · 타임어택 시험',L.mw||'/vita/mw.html?r=3&f=1')+gi('더블보카 Core','학습 · 연습 · 시험',L.dv||'/via/dvcore/')+gi('나만의 단어장','쌓인 단어 · 누적 복습',L.my||'')+'</div>'
   +'<div class="gp" style="--gc:#D58A2B;--gb:#FCEFD6"><div class="gh">듣기</div>'+gi('시도교육청 듣기','클래스카드 · 1~24회',L.ls||'')+'</div>'
-  +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+gi('미니모의고사','고2 · 6문제',L.mm||'/via-high/h/minimock/h2/')+gi('실전모의고사','고2 · 70분',L.mock||'/via/mogo/real/g2/')+'</div></div>'
+  +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+gi('미니모의고사','고2 · 6문제',L.mm||'/via-high/h/minimock/h2/')+gi('실전모의고사','고2 · 70분',L.mock||'/via/mogo/real/')+'</div></div>'
   +'<div class="gp" style="--gc:#3A9A86;--gb:#DDF2EC"><div class="gh">어법</div>'+gi('어법','연동 예정','')+'</div>'
   +'<div class="gp" style="--gc:#CC5A7E;--gb:#FBE3EB"><div class="gh">천일문S</div>'+gi('천일문S 문장 학습','12챕터 · 해석 · 찾아본 단어장',L.ss||'/via/wn/')+gi('나의 첨삭 데이터','H로드맵 연결 · 첨삭 결과',L.chum||'/via/wn/chum/')+'</div>'}
 
