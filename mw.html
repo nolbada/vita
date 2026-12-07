@@ -64,7 +64,18 @@ var wd=new Date().getDay();DY.forEach(function(d,j){var c=0;d.forEach(function(x
 h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</small></button>';
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
 $('a').innerHTML=h+'</div>'}
-function setpMy(){key='my';var n=MY.length;$('a').innerHTML='<h1>나만의 단어장</h1><div class="s">'+n+'단어</div>'+(n?'<div class="bar"><button class="b" data-m="card">카드</button><button class="b" data-m="test">시험</button><button class="b" data-m="list">목록</button></div><button class="b" data-m="hf" style="width:100%;margin-bottom:8px">카드 순서 · '+(hf?'많이 틀린 순':'섞기')+'</button>':'<div class="s">아직 담긴 단어가 없습니다</div>')+'<button class="b" data-m="back" style="width:100%">돌아가기</button>'}
+var ORD=[],FL={},AN={};
+function srcL(w){var x=w[2]||{},m={dv:'D',D:'D',sj:'S',S:'S',mt:'M',M:'M',T:'T'};if(m[x.src])return m[x.src];return ((x.s&&x.s.length)||(x.a&&x.a.length))?'D':''}
+function rowH(w,ix){var x=w[2]||{},L=srcL(w),an=AN[ix],fl=FL[ix],hint='';
+if(L==='D'){var a1=x.s&&x.s.length?'유'+x.s.length:'',a2=x.a&&x.a.length?'반'+x.a.length:'';hint=a1+(a1&&a2?' · ':'')+a2}
+var bd=L?'<span style="display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:#E3ECFB;color:#1F2F5C;font-size:11px;font-weight:800;margin-left:8px">'+L+'</span>':'';
+var rt=an?'<b style="font-size:20px;color:'+(an==='o'?'#1F2F5C':'var(--bad)')+'">'+(an==='o'?'O':'X')+'</b>':'<span style="font-size:12px;color:var(--sub)">'+hint+'</span>';
+var st=(x.n?x.n+'회독':'')+(x.w?(x.n?' · ':'')+'틀림 '+x.w:'');
+var h='<div id="mr'+ix+'" style="border-bottom:1px solid var(--line);border-radius:8px;background:'+LVC[lv(w)]+'"><button data-m="rflip" data-i="'+ix+'" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 10px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit"><span><b style="font-size:17px">'+esc(w[0])+'</b>'+bd+(st?'<span style="display:block;font-size:11px;color:var(--sub);margin-top:2px">'+st+'</span>':'')+'</span>'+rt+'</button>';
+if(fl){h+='<div style="padding:0 10px 10px"><div style="font-size:18px;font-weight:700">'+esc(w[1])+'</div>'+xh(w,true)+'<div style="display:flex;gap:8px;margin-top:10px">'+(an?'<div style="flex:1;font-size:12px;color:var(--sub);align-self:center">기록됨</div>':'<button class="b" data-m="rok" data-i="'+ix+'" style="flex:1;font-size:22px;font-weight:800">O</button><button class="b" data-m="rx" data-i="'+ix+'" style="flex:1;font-size:22px;font-weight:800;color:var(--bad)">X</button>')+'<button class="b" data-m="rrm" data-i="'+ix+'" style="width:auto;padding:0 14px;font-size:12px">빼기</button></div></div>'}
+return h+'</div>'}
+function redraw(ix){var e=document.getElementById('mr'+ix);if(e&&ORD[ix])e.outerHTML=rowH(ORD[ix],ix)}
+function setpMy(){key='my';ORD=hs(MY);FL={};AN={};var h='<h1>나만의 단어장</h1><div class="s" id="mycnt">'+MY.length+'단어 · 많이 틀린 순</div>';if(!MY.length)h+='<div class="s">아직 담긴 단어가 없습니다</div>';else ORD.forEach(function(w,ix){h+=rowH(w,ix)});$('a').innerHTML=h+'<button class="b" data-m="back" style="width:100%;margin-top:14px">돌아가기</button>'}
 function loadMy(){var G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
 Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){var A=M[0],U=M[1],F=M[2],app;try{app=A.getApp('vita')}catch(e){app=A.initializeApp(CFG,'vita')}
 var au=U.getAuth(app);return au.authStateReady().then(function(){var u=au.currentUser;if(!u){location.replace('index.html');return}return F.getDoc(F.doc(F.getFirestore(app),'vday',u.uid,'days','reg')).then(function(s){var d=s.exists()?s.data():{};MY=[];var xx=d.myx||{};(d.my||[]).forEach(function(x){var k=x.indexOf('||');MY.push([x.slice(0,k),x.slice(k+2),xx[x]||null,[x]])});setpMy()})})}).catch(function(){$('a').innerHTML='<div class="s">불러오지 못했습니다</div><button class="b" data-m="back" style="width:100%">돌아가기</button>'})}
@@ -125,6 +136,9 @@ else if(m==='know'){bump([[seq[i],0]]);i=(i+1)%seq.length;flip=false;card()}
 else if(m==='hard'){bump([[seq[i],1]]);i=(i+1)%seq.length;flip=false;card()}
 else if(m==='rm'){var rw=seq[i];if(armed===rw){clearTimeout(armT);rmOne(rw)}else{armed=rw;clearTimeout(armT);armT=setTimeout(function(){armed=null;if(key==='my'&&seq.length&&$('a').querySelector('.card'))card()},3500);card()}}
 else if(m==='rml'){var lw=MY[+t.dataset.i];if(t.dataset.arm){dropMy([lw]);m2list()}else{t.dataset.arm=1;t.textContent='정말 뺄까요?';setTimeout(function(){if(t&&t.isConnected){delete t.dataset.arm;t.textContent='빼기'}},3500)}}
+else if(m==='rflip'){var fx=+t.dataset.i;FL[fx]=!FL[fx];redraw(fx)}
+else if(m==='rok'||m==='rx'){var ox=+t.dataset.i,ow=ORD[ox];if(ow&&!AN[ox]){AN[ox]=m==='rok'?'o':'x';bump([[ow,m==='rx'?1:0]]);FL[ox]=false;redraw(ox)}}
+else if(m==='rrm'){var rx=+t.dataset.i,rw2=ORD[rx];if(!rw2)return;if(t.dataset.arm){dropMy([rw2]);ORD[rx]=null;var re=document.getElementById('mr'+rx);if(re)re.remove();var ce=$('mycnt');if(ce)ce.textContent=MY.length+'단어 · 많이 틀린 순'}else{t.dataset.arm=1;t.textContent='정말 뺄까요?';setTimeout(function(){if(t&&t.isConnected){delete t.dataset.arm;t.textContent='빼기'}},3500)}}
 else if(m==='back'){location.href='vac.html'}
 else if(m==='list'){m2list()}
 else if(m==='keep'){var kw=seq[i];if(!kept[kw[0]]){kept[kw[0]]=1;saveMy([kw],false)}card()}
