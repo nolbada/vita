@@ -1,1 +1,0 @@
-const U={uid:'09sm78xt',displayName:'이시온'};export function getAuth(){return {authStateReady:()=>Promise.resolve(),currentUser:U}} export function signOut(){return Promise.resolve()} export function onAuthStateChanged(a,cb){setTimeout(()=>cb(U),30)}
