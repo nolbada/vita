@@ -233,7 +233,7 @@ function todayH(){
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).some(function(b){return !b.bonus})&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
-  h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';
+  h+=(V.lib&&V.lib.gr?'':'<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div>')+'</div></div>';
   return h}
 var AR=[['mw','실전모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회']];
 function progH(){
@@ -241,7 +241,7 @@ function progH(){
   h+='<div class="span"><div>'+labw(V.start)+' ~ '+labw(V.end)+'<br><b>등원 '+tot+'회 중 '+n+'회차</b></div><div style="text-align:right">단어 누적<br><b>'+c.words.toLocaleString('ko-KR')+'개</b></div></div>';
   AR.forEach(function(a){var t=T[a[0]]||0;if(!t)return;var d=Math.min(c[a[0]],t),p=Math.round(d/t*1000)/10,m=Math.min(100,Math.round((e[a[0]]||0)/t*1000)/10);
     h+='<div class="ar2"><div class="hd"><b>'+a[1]+'</b><span>'+Math.round(p)+'%</span></div><div class="bar"><i style="width:'+p+'%;--k:'+a[2]+'"></i><u style="left:'+m+'%"></u></div><small>'+t+a[3]+' 중 '+d+a[3]+(a[0]==='mm'?' · 하나 더 푼 것 포함':'')+'</small></div>'});
-  h+='<div class="ar2 wait"><div class="hd"><b>어법</b><span style="color:var(--sub);font-size:13px">연동 후 표시</span></div></div>';
+  h+=(V.lib&&V.lib.gr?'':'<div class="ar2 wait"><div class="hd"><b>어법</b><span style="color:var(--sub);font-size:13px">연동 후 표시</span></div></div>');
   var late=[];Object.keys(V.h).sort().forEach(function(wk){if(wk>=monOf(TODAY))return;(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i]&&!b.bonus)late.push({it:it,b:b,l:it.n+' '+(it.id==='mw'?b.l+'일차':b.l)})})})});
   if(late.length){h+='<div class="sec">밀린 학습</div>';late.slice(0,6).forEach(function(x){h+='<div class="late"><span>'+esc(x.l)+'</span>'+((x.b.u||x.it.u)?'<button data-u="'+esc(x.b.u||x.it.u)+'">이어서</button>':'')+'</div>'})}
   var ex=(V.off||[]).filter(function(o){return o.d>=TODAY});
