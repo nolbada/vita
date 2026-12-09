@@ -26,6 +26,7 @@ h1{font-size:18px;margin:6px 2px 2px;color:var(--navy)}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;margin-bottom:12px}
 .card b{font-size:28px;color:var(--navy)}
 .card span{font-size:18px;margin-top:12px}
+.cw{position:relative}.cw .card{touch-action:pan-y;user-select:none;-webkit-user-select:none}.card.an{animation:cs .18s ease-out}@keyframes cs{from{opacity:.15;transform:translateX(var(--dx,40px))}to{opacity:1;transform:none}}
 .cnt{font-size:12px;color:var(--sub);text-align:right;margin:0 4px 6px}
 .q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:center;margin-bottom:10px}
 .q b{font-size:26px;color:var(--navy)}
@@ -59,7 +60,16 @@ h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</sma
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
 $('a').innerHTML=h+'</div>'}
 function setp(n){key=n;var t=/^d\d$/.test(n)?n[1]+'일차':n==='all'?'전체':n+'번';$('a').innerHTML='<h1>'+t+'</h1><div class="s">'+pool(n).length+'단어</div><div class="bar"><button class="b" data-m="card">카드</button><button class="b" data-m="test">시험</button></div><button class="b" data-m="home" style="width:100%">목록으로</button>'}
-function card(){var w=seq[i];$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><button class="card" data-m="flip" style="width:100%"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button><button class="b" data-m="say" style="width:100%;margin-bottom:8px">발음 듣기</button><div class="bar"><button class="b" data-m="prev">이전</button><button class="b p" data-m="next">다음</button></div><button class="b" data-m="set" style="width:100%">그만하기</button>'}
+function card(){var w=seq[i],an=anim;anim=0;$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><div class="cw" id="cw"><button class="card'+(an?' an':'')+'" data-m="flip" style="width:100%'+(an?';--dx:'+(an>0?'44px':'-44px'):'')+'"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button></div><button class="b" data-m="say" style="width:100%;margin-bottom:8px">발음 듣기</button><button class="b" data-m="set" style="width:100%">목록으로</button>';savePos(false)}
+var anim=0,sx=null,sy=0,swAt=0;
+function posKey(){return 'mwrs|'+location.pathname+'|'+key}
+function savePos(clear){try{if(clear||!seq.length)localStorage.removeItem(posKey());else localStorage.setItem(posKey(),JSON.stringify({o:seq.map(function(w){return w[0]}),i:i}))}catch(e){}}
+function startCards(){seq=sh(pool(key));i=0;flip=false;try{var p=JSON.parse(localStorage.getItem(posKey())||'null'),P=pool(key),mp={};if(p&&p.o){P.forEach(function(w){mp[w[0]]=w});var o=p.o.map(function(x){return mp[x]});if(o.length===P.length&&!o.some(function(x){return !x})&&p.i>=0&&p.i<o.length){seq=o;i=p.i}}}catch(e){}card()}
+function slide(d){if(!seq.length)return;var wrap=(d>0&&i===seq.length-1);i=(i+d+seq.length)%seq.length;flip=false;anim=d;card();if(wrap)savePos(true)}
+document.addEventListener('pointerdown',function(e){var c=e.target.closest&&e.target.closest('#cw .card');if(!c){sx=null;return}sx=e.clientX;sy=e.clientY},true);
+document.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){swAt=Date.now();slide(dx<0?1:-1)}},true);
+document.addEventListener('pointercancel',function(){sx=null},true);
+document.addEventListener('click',function(e){if(Date.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true);
 function opts(w){var p=(w[1].match(/^\[[^\]]+\]/)||[''])[0],m={},o=[];m[w[1]]=1;var P=sh(all().filter(function(c){return c[1]!==w[1]&&c[1].indexOf(p)===0}));var Q=sh(all().filter(function(c){return c[1]!==w[1]}));P.concat(Q).forEach(function(c){if(o.length<3&&!m[c[1]]){m[c[1]]=1;o.push(c[1])}});o.push(w[1]);return sh(o)}
 function quiz(){clearTimeout(tm);if(i>=seq.length){return res()}var w=seq[i],o=opts(w),r=run;
 var h='<div class="cnt"><span id="sw"></span> · '+(i+1)+' / '+seq.length+'</div><div class="tb"><div id="tf"></div></div><div class="q"><b>'+esc(w[0])+'</b><div><button class="b" data-m="say" style="width:auto;margin-top:10px;padding:8px 18px">발음 듣기</button></div></div>';
@@ -84,10 +94,10 @@ if(t.dataset.n){setp(t.dataset.n);return}
 if(t.dataset.a){pick(t);return}
 var m=t.dataset.m;if(!m)return;if(m==='home'||m==='set'||m==='card'||m==='test'){run++;clr()}
 if(m==='home')home();else if(m==='set')setp(key);
-else if(m==='card'){seq=sh(pool(key));i=0;flip=false;card()}
+else if(m==='card'){startCards()}
 else if(m==='flip'){flip=!flip;card()}
-else if(m==='next'){i=(i+1)%seq.length;flip=false;card()}
-else if(m==='prev'){i=(i-1+seq.length)%seq.length;flip=false;card()}
+else if(m==='next'){slide(1)}
+else if(m==='prev'){slide(-1)}
 else if(m==='say'){say(seq[i][0])}
 else if(m==='test'){$('a').innerHTML='<h1>시험</h1><div class="s">문제당 '+LIM+'초 · 오답과 시간초과는 +'+PEN+'초</div><button class="b p" data-m="go" style="width:100%;margin-bottom:8px">시작</button><button class="b" data-m="set" style="width:100%">돌아가기</button>'}
 else if(m==='go'){go(true)}
