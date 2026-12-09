@@ -200,13 +200,14 @@ function render(){
 function lastSat(){var d=new Date(Date.now()+9*3600000);return new Date(d.getTime()-((d.getUTCDay()+1)%7)*86400000).toISOString().slice(0,10)}
 function wstat(){var c=counts(),my=R.my||[],mx=R.myx||{},G={},t0=Date.parse(TODAY+'T00:00:00+09:00'),ls=lastSat(),sx={D:0,M:0,S:0,T:0};
   my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{},sr=x.src||'',L=/^(mm|mt|M)$/.test(sr)?'M':/^(sj|S)$/.test(sr)?'S':(/^(dv|D)$/.test(sr)||(x.s&&x.s.length)||(x.a&&x.a.length))?'D':'T';var g=G[k]=G[k]||{out:false,rv:false,L:L,at:0,l:''};if(x.out)g.out=true;if((x.n||0)>0)g.rv=true;if(x.at>g.at)g.at=x.at;var d=x.d||[];if(d.length&&d[d.length-1]>g.l)g.l=d[d.length-1]});
-  var live=0,fresh=0,rem=0,td=0;Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;live++;sx[g.L]++;if(!g.rv)fresh++;if(!g.l||g.l<ls)rem++;if(g.at>=t0)td++});
+  var TW=(V&&V.tw)?Date.parse(V.tw+'T00:00:00+09:00'):0,live=0,fresh=0,rem=0,td=0;Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;if(TW&&!(g.at>=TW))return;live++;sx[g.L]++;if(!g.rv)fresh++;if(!g.l||g.l<ls)rem++;if(g.at>=t0)td++});
   return {live:live,fresh:fresh,rem:rem,td:td,sx:sx,life:Object.keys(G).length+(R.rm||0),c:c}}
 function heroH(){var w=wstat(),P=[['실전모의고사 단어',w.sx.T,'#8FB1FF'],['더블보카',w.sx.D,'#FFFFFF'],['미니모의고사',w.sx.M,'#C9B5F2'],['천일문S',w.sx.S,'#F2B864']],t=Math.max(1,w.live);
   return '<div class="hero"><small>이번 주 단어</small><div class="n"><b>'+w.live.toLocaleString('ko-KR')+'</b><span>개</span>'+(w.td?'<span class="pl">오늘 +'+w.td.toLocaleString('ko-KR')+'</span>':'')+'</div><div class="stack">'+P.map(function(p){return p[1]?'<i style="width:'+(p[1]*100/t)+'%;background:'+p[2]+'"></i>':''}).join('')+'</div><div class="lg">'+P.map(function(p){return '<em style="--k:'+p[2]+'">'+p[0]+' '+p[1].toLocaleString('ko-KR')+'</em>'}).join('')+'</div><div class="lg" style="margin-top:8px"><em style="--k:transparent">지금까지 쌓인 나만의 단어 '+w.life.toLocaleString('ko-KR')+'개</em></div><div class="lg" style="margin-top:2px"><em style="--k:transparent">모두 나만의 단어장에 담김 · 토요일 주간 총정리</em></div></div>'
   }
-function pileW(){var w=wstat();return '<div class="pile" data-u="/vita/mw.html?my=1&amp;f=1"><div class="tx"><small>나만의 단어장 주간 총정리</small><b>총정리 남은 단어 '+w.rem.toLocaleString('ko-KR')+'개</b><small>이번 주 단어 '+w.live.toLocaleString('ko-KR')+'개</small></div><span class="go">총정리 하러 가기</span></div>'}
-function pileH(){var w=wstat();return '<div class="pile" data-u="/vita/mw.html?my=1&amp;f=1"><div class="tx"><small>나만의 단어장 복습</small><b>이번 주 단어 '+w.live.toLocaleString('ko-KR')+'개</b>'+(w.fresh?'<small>안 본 단어 '+w.fresh.toLocaleString('ko-KR')+'개</small>':'')+'</div><span class="go">복습하러 가기</span></div>'}
+function mwU(){return V&&V.tw?'/vita/mwg1.html?my=1&amp;f=1&amp;tw='+V.tw:'/vita/mw.html?my=1&amp;f=1'}
+function pileW(){var w=wstat();return '<div class="pile" data-u="'+mwU()+'"><div class="tx"><small>나만의 단어장 주간 총정리</small><b>총정리 남은 단어 '+w.rem.toLocaleString('ko-KR')+'개</b><small>이번 주 단어 '+w.live.toLocaleString('ko-KR')+'개</small></div><span class="go">총정리 하러 가기</span></div>'}
+function pileH(){var w=wstat();return '<div class="pile" data-u="'+mwU()+'"><div class="tx"><small>나만의 단어장 복습</small><b>이번 주 단어 '+w.live.toLocaleString('ko-KR')+'개</b>'+(w.fresh?'<small>안 본 단어 '+w.fresh.toLocaleString('ko-KR')+'개</small>':'')+'</div><span class="go">복습하러 가기</span></div>'}
 function todayH(){
   var w=weekDates(),h='';
   if(!w.length)return '<div class="msg">이번 주는 등원이 없습니다</div>';
