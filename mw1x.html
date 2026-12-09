@@ -72,7 +72,7 @@ document.addEventListener('pointercancel',function(){sx=null},true);
 document.addEventListener('click',function(e){if(Date.now()-swAt<400){e.stopPropagation();e.preventDefault()}},true);
 function opts(w){var p=(w[1].match(/^\[[^\]]+\]/)||[''])[0],m={},o=[];m[w[1]]=1;var P=sh(all().filter(function(c){return c[1]!==w[1]&&c[1].indexOf(p)===0}));var Q=sh(all().filter(function(c){return c[1]!==w[1]}));P.concat(Q).forEach(function(c){if(o.length<3&&!m[c[1]]){m[c[1]]=1;o.push(c[1])}});o.push(w[1]);return sh(o)}
 function quiz(){clearTimeout(tm);if(i>=seq.length){return res()}var w=seq[i],o=opts(w),r=run;
-var h='<div class="cnt"><span id="sw"></span> · '+(i+1)+' / '+seq.length+'</div><div class="tb"><div id="tf"></div></div><div class="q"><b>'+esc(w[0])+'</b><div><button class="b" data-m="say" style="width:auto;margin-top:10px;padding:8px 18px">발음 듣기</button></div></div>';
+var h='<div class="cnt"><span id="sw"></span> · '+(i+1)+' / '+seq.length+'</div><div class="tb"><div id="tf"></div></div><div class="q"><b>'+esc(w[0])+'</b></div>';
 o.forEach(function(x){h+='<button class="o" data-a="'+encodeURIComponent(x)+'">'+esc(x)+'</button>'});$('a').innerHTML=h;upd();
 var f=$('tf');f.style.transition='none';f.style.width='100%';void f.offsetWidth;f.style.transition='width '+LIM+'s linear';f.style.width='0%';
 tm=setTimeout(function(){if(r===run)tout()},LIM*1000)}
