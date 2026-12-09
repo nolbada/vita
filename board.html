@@ -295,7 +295,9 @@ function chipOf(s){
   var p=preBd(s),m=p&&/(\d+)\s*\/\s*(\d+)\s*$/.exec(p.w||'');return '<span class="pc '+(p?'g':'o')+'">'+(p?(m?'비단챌 '+m[1]+'/'+m[2]:'수업 전 기록'):'수업 전 없음')+'</span>'
 }
 function info(id){
-  var x=DATA[id];if(!x)return null;var st0=ST.filter(function(q){return q.id===id})[0];
+  var x=DATA[id];if(!x)return null;
+  if(x.vac&&(M==='reg'||M==='reg2')){var VS=x.vac.s&&x.vac.s[isoToday()],vr=[],vq=0,vd=0,vl=0;if(!VS)return {rows:[],rq:0,dn:0,last:0,none:1};(VS.it||[]).forEach(function(it,i){var t=x.done&&x.done[1000+VS.n*10+i],d=!!t;vr.push({n:it.n,c:it.id||'',t:it.t||'',d:d,o:false,at:d?t:0,ex:null});vq++;if(d){vd++;if(t>vl)vl=t}});return {rows:vr,rq:vq,dn:vd,last:vl}}
+  var st0=ST.filter(function(q){return q.id===id})[0];
   var items=x.items||[],o=offOf(),ws=(M==='reg'||M==='reg2')?dayStart():wkStart(),rows=[],rq=0,dn=0;
   items.forEach(function(it,i){
     var t=x.done&&x.done[i+o],d=!!t&&t>=ws&&(!OFF||t<=dayEnd()),op=isOpt(it,dkey()),au=st0?autoOf(st0,it.c||''):null;if(au&&!d){d=true;t=au.ts||dayStart()}
