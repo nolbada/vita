@@ -64,6 +64,7 @@ details.s .k{font-size:14px;color:#3B4470;background:#F5F7FC;border-radius:8px;p
 .ls b{display:block;font-size:16px}.ls small{color:var(--sub);font-size:12.5px}.ls em{float:right;font-style:normal;font-weight:800;color:var(--red);font-size:18px}
 .bk{display:block;margin:22px 12px 0;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;width:calc(100% - 24px);cursor:pointer}
 .hide{display:none}
+.cks{margin:6px 0 4px}.ck{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}.ck:last-child{border-bottom:0}.ck .en{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:14.5px;line-height:1.45}.ck .ko{font-size:13.5px;color:#3B4470;line-height:1.5}
 </style>
 </head>
 <body>
@@ -120,6 +121,7 @@ function mk(a,k){
   if(a===''||a==null)return '<span class="a b">비움</span>';
   return a===k?'<span class="a o">'+esc(a)+'</span>':'<span class="a x">'+esc(a)+'</span>'}
 var CN=['','①','②','③','④','⑤'];
+function ckh(c){if(!c||!c.length)return '';return '<div class="cks">'+c.map(function(p){return '<div class="ck"><span class="en">'+esc(p[0])+'</span><span class="ko">'+esc(p[1])+'</span></div>'}).join('')+'</div>'}
 function view(t){
   var r=calc(t);$('ttl').textContent=t.n;$('sub').textContent=(t.nm?t.nm+' · ':'')+(t.dt||'');
   $('lst').classList.toggle('hide',Object.keys(T).length<2);
@@ -140,12 +142,12 @@ function view(t){
       if(!q.a)h+='<div class="sm">내 답 비움</div>';
       h+='</div>'});}
   if(t.p3){var q=t.p3;h+='<h2>Ⅲ 요약문</h2><div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">정답 '+CN[q.k]+'</span><span class="qs'+(q._s>0?' ok':'')+'">'+(q._s>0?'+':'')+q._s+'</span></div>';
-    h+='<div class="ps">'+q.s.map(function(s,i){return '<details class="s"><summary><i>'+(i+1)+'</i>'+esc(s.e)+'</summary><div class="k">'+esc(s.k)+'</div></details>'}).join('')+'</div>';
-    h+='<div class="sum">'+esc(q.sum.e)+'</div><div class="sumk">'+esc(q.sum.k)+'</div>';
+    h+='<div class="ps">'+q.s.map(function(s,i){return '<details class="s"><summary><i>'+(i+1)+'</i>'+esc(s.e)+'</summary>'+ckh(s.c)+'<div class="k">'+esc(s.k)+'</div></details>'}).join('')+'</div>';
+    h+='<div class="sum">'+esc(q.sum.e)+'</div>'+ckh(q.sum.c)+'<div class="sumk">'+esc(q.sum.k)+'</div>';
     q.o.forEach(function(o,i){var n=i+1,mine=q.a===n,right=q.k===n;
-      h+='<div class="ab'+(right?' k':'')+(right&&mine?' ok':'')+'"><span class="opt" style="display:block;border:0;padding:0"><span class="c'+(mine?' mine':'')+(right?' right':'')+'" style="display:flex">'+CN[n]+'</span></span><span class="e">'+esc(o.a)+'<span class="t">'+esc(o.am)+'</span></span><span class="e">'+esc(o.b)+'<span class="t">'+esc(o.bm)+'</span></span><span class="j">'+(mine&&!right?'내 답 · ':'')+(right?(mine?'맞음 · ':'정답 · '):'')+esc(o.j)+'</span></div>'});
+      h+='<div class="ab'+(right?' k':'')+(right&&mine?' ok':'')+'"><span class="opt" style="display:block;border:0;padding:0"><span class="c'+(mine?' mine':'')+(right?' right':'')+'" style="display:flex">'+CN[n]+'</span></span><span class="e">'+esc(o.a)+'<span class="t">'+esc(o.am)+'</span></span><span class="e">'+esc(o.b)+'<span class="t">'+esc(o.bm)+'</span></span><span class="j">'+(q.ex2?((mine&&!right?'내 답':'')+(right?(mine?'맞음':'정답'):'')):((mine&&!right?'내 답 · ':'')+(right?(mine?'맞음 · ':'정답 · '):'')+esc(o.j)))+'</span></div>'});
     if(!q.a)h+='<div class="sm">내 답 비움</div>';
-    if(q.ex)h+=q.ex.map(function(x){return '<div class="nt">'+esc(x)+'</div>'}).join('');
+    if(q.ex2)h+='<div class="nt">'+esc(q.ex2)+'</div>';else if(q.ex)h+=q.ex.map(function(x){return '<div class="nt">'+esc(x)+'</div>'}).join('');
     h+='</div>'}
   $('bd').innerHTML=h;window.scrollTo(0,0);
 }
