@@ -187,7 +187,7 @@ function sessCount(){var n=0;Object.keys(V.s).forEach(function(d){if(d<=TODAY)n+
 
 function render(){
   var wk=monOf(TODAY),wn=Math.floor((pd(wk)-pd(monOf(V.start)))/604800000)+1;
-  $('sub').textContent='고2 방학형 · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작 · 이번 주 단어 '+wstat().live.toLocaleString('ko-KR');
+  $('sub').textContent=(V.rn||'로드맵')+' · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작 · 이번 주 단어 '+wstat().live.toLocaleString('ko-KR');
   $('p1').innerHTML=heroH()+todayH();$('p2').innerHTML=progH();$('p3').innerHTML=libH();
 }
 function lastSat(){var d=new Date(Date.now()+9*3600000);return new Date(d.getTime()-((d.getUTCDay()+1)%7)*86400000).toISOString().slice(0,10)}
