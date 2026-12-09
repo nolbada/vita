@@ -58,7 +58,6 @@ function clr(){clearTimeout(tm);clearInterval(iv)}
 function all(){var m={},r=[];D.forEach(function(s){s.c.forEach(function(c){if(!m[c[0]]){m[c[0]]=1;r.push(c)}})});return r}
 function pool(n){if(n==='my')return MY.slice();if(/^d\d$/.test(n)){var r=[];(DY[+n[1]-1]||[]).forEach(function(x){r=r.concat(x.c)});return r}if(n==='all')return all();var s=D.filter(function(x){return x.n===n})[0];return s?s.c.slice():[]}
 function sh(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
-function say(w){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=0.9;speechSynthesis.speak(u)}catch(e){}}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function home(){if(isMy){setpMy();return}key='';var h='<h1>'+EXT+'</h1><div class="s">'+EXT+' 단어</div><div class="g">';
 var wd=new Date().getDay();DY.forEach(function(d,j){var c=0;d.forEach(function(x){c+=x.c.length});var a='';if(d.length){var s1=d[0].n.split('~')[0],s2=d[d.length-1].n.split('~').pop();a=(s1==s2?s1:s1+'~'+s2)+'번'}h+='<button class="ch dd" data-n="d'+(j+1)+'"><span>'+(j+1)+'일차'+(wd===j+1?' · 오늘':'')+'<small>'+a+'</small></span><span>'+c+'단어</span></button>'});
@@ -212,7 +211,6 @@ else if(m==='lk'){var lw=seq[+t.dataset.i];if(lw&&!kept[lw[0]]){kept[lw[0]]=1;sa
 else if(m==='flip'){flip=!flip;card()}
 else if(m==='next'){slide(1)}
 else if(m==='prev'){slide(-1)}
-else if(m==='say'){say(seq[i][0])}
 else if(m==='know'){bump([[seq[i],0]]);i=(i+1)%seq.length;flip=false;card()}
 else if(m==='hard'){bump([[seq[i],1]]);i=(i+1)%seq.length;flip=false;card()}
 else if(m==='rm'){var rw=seq[i];if(armed===rw){clearTimeout(armT);rmOne(rw)}else{armed=rw;clearTimeout(armT);armT=setTimeout(function(){armed=null;if(key==='my'&&seq.length&&$('a').querySelector('.card'))card()},3500);card()}}
@@ -225,7 +223,6 @@ else if(m==='rflip'){var fx=+t.dataset.i;FL[fx]=!FL[fx];redraw(fx)}
 else if(m==='rdone'){var ox=+t.dataset.i,ow=ORD[ox];if(ow&&!AN[ox]){AN[ox]=review(ow)?'o':'x';FL[ox]=false;redraw(ox);chkRem()}}
 else if(m==='mk'){var mi=+t.dataset.i,mg=ORD[mi];if(!mg)return;var mw=mg[+t.dataset.e];if(mw){mkTap(mw,t.dataset.k,!!AN[mi]);redraw(mi)}}
 else if(m==='xo'){var xi=+t.dataset.i,xk=xi+'_'+t.dataset.e;OPEN[xk]=!OPEN[xk];redraw(xi)}
-else if(m==='rsay'){var sw=ORD[+t.dataset.i];if(sw)say(sw[0][0])}
 else if(m==='ptog'){var pb=$('pastbox');if(pb){var pp=pb.style.display==='none';pb.style.display=pp?'block':'none';t.textContent='지난 단어 '+PN+'개 '+(pp?'▴':'▾')}}
 else if(m==='otog'){var ob=$('outbox');if(ob){var op=ob.style.display==='none';ob.style.display=op?'block':'none';t.textContent='뺀 단어 '+OUTG.length+'개 '+(op?'▴':'▾')}}
 else if(m==='oback'){var og=OUTG[+t.dataset.i];if(og){regain(og);setpMy()}}
