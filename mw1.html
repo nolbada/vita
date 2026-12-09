@@ -60,7 +60,7 @@ h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</sma
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
 $('a').innerHTML=h+'</div>'}
 function setp(n){key=n;var t=/^d\d$/.test(n)?n[1]+'일차':n==='all'?'전체':n+'번';$('a').innerHTML='<h1>'+t+'</h1><div class="s">'+pool(n).length+'단어</div><div class="bar"><button class="b" data-m="card">카드</button><button class="b" data-m="test">시험</button></div><button class="b" data-m="home" style="width:100%">목록으로</button>'}
-function card(){var w=seq[i],an=anim;anim=0;$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><div class="cw" id="cw"><button class="card'+(an?' an':'')+'" data-m="flip" style="width:100%'+(an?';--dx:'+(an>0?'44px':'-44px'):'')+'"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button></div><button class="b" data-m="say" style="width:100%;margin-bottom:8px">발음 듣기</button><button class="b" data-m="set" style="width:100%">목록으로</button>';savePos(false)}
+function card(){var w=seq[i],an=anim;anim=0;$('a').innerHTML='<div class="cnt">'+(i+1)+' / '+seq.length+'</div><div class="cw" id="cw"><button class="card'+(an?' an':'')+'" data-m="flip" style="width:100%'+(an?';--dx:'+(an>0?'44px':'-44px'):'')+'"><b>'+esc(w[0])+'</b>'+(flip?'<span>'+esc(w[1])+'</span>':'')+'</button></div><button class="b" data-m="set" style="width:100%">목록으로</button>';savePos(false)}
 var anim=0,sx=null,sy=0,swAt=0;
 function posKey(){return 'mwrs|'+location.pathname+'|'+key}
 function savePos(clear){try{if(clear||!seq.length)localStorage.removeItem(posKey());else localStorage.setItem(posKey(),JSON.stringify({o:seq.map(function(w){return w[0]}),i:i}))}catch(e){}}
