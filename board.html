@@ -728,6 +728,33 @@ function stuOpen(s){SUN.forEach(function(f){try{f()}catch(e){}});SUN=[];SU={s:s,
 function stuWeek(key,x){var its=(x&&x.items)||[],ws=wkStart(),req=0,dn=0,last=0,two=key==='reg';
   its.forEach(function(it,i){var t1=x.done&&x.done[i],t2=x.done&&x.done[i+100];[t1,t2].forEach(function(t){if(t&&t>last)last=t});if(isOpt(it,key))return;req+=two?2:1;if(t1&&t1>=ws)dn++;if(two&&t2&&t2>=ws)dn++});
   return {req:req,dn:dn,last:last}}
+var CTLX={sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+function ctlYmd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function ctlDays(V,f,t){var out=[],a=f.split('-'),b=t.split('-'),d=new Date(+a[0],+a[1]-1,+a[2]),E=new Date(+b[0],+b[1]-1,+b[2]);
+for(;d<=E&&out.length<400;d.setDate(d.getDate()+1)){var k=ctlYmd(d);if((V.days||[]).some(function(x){return CTLX[x]===d.getDay()})&&k>=V.start&&k<=V.end&&!(V.off||[]).some(function(o){return o.d===k}))out.push(k)}return out}
+function ctlPlan(V,ds,w){var off=(V.off||[]).slice(),s=Object.assign({},V.s),tot=Object.assign({},V.tot||{}),sk=Object.assign({},V.sk||{});
+ds.forEach(function(d){off.push({d:d,w:w||'휴무',u:1});if(s[d]){sk[d]=s[d];(s[d].it||[]).forEach(function(it){if(tot[it.id]>0)tot[it.id]--});delete s[d]}});
+off.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return {'vac.off':off,'vac.s':s,'vac.tot':tot,'vac.sk':sk}}
+function ctlUnplan(V,d){var off=(V.off||[]).filter(function(o){return !(o.d===d&&o.u)}),s=Object.assign({},V.s),tot=Object.assign({},V.tot||{}),sk=Object.assign({},V.sk||{});
+if(sk[d]&&!s[d]){s[d]=sk[d];(s[d].it||[]).forEach(function(it){if(it.id in tot)tot[it.id]++});delete sk[d]}
+return {'vac.off':off,'vac.s':s,'vac.tot':tot,'vac.sk':sk}}
+function ctlApply(){var V=SU&&SU.reg&&SU.reg.vac,c=SU&&SU.ctl;if(!V||!c||!c.f||!c.t||c.busy)return;var ds=ctlDays(V,c.f,c.t);if(!ds.length)return;c.busy=1;
+updateDoc(doc(db,'vday',SU.s.id,'days','reg'),ctlPlan(V,ds,c.w)).then(function(){c.msg=ds.length+'일 쉬기 적용';c.f='';c.t='';c.w='';c.busy=0;stuDraw()}).catch(function(){c.msg='저장하지 못했습니다';c.busy=0;stuDraw()})}
+function ctlUndo(d){var V=SU&&SU.reg&&SU.reg.vac,c=SU&&SU.ctl;if(!V||!c||c.busy)return;c.busy=1;
+updateDoc(doc(db,'vday',SU.s.id,'days','reg'),ctlUnplan(V,d)).then(function(){c.msg='쉬기 취소';c.busy=0;stuDraw()}).catch(function(){c.msg='저장하지 못했습니다';c.busy=0;stuDraw()})}
+function ctlHtml(s){var r=SU&&SU.reg,V=r&&r.vac;if(!V||!V.s)return '';var c=SU.ctl=SU.ctl||{};
+function lb(d){var a=d.split('-'),x=new Date(+a[0],+a[1]-1,+a[2]);return (+a[1])+'/'+(+a[2])+'('+DAY[x.getDay()]+')'}
+var B='padding:7px 14px;border:1px solid #BCC7DA;border-radius:8px;background:#fff;font-weight:700;cursor:pointer',IN='padding:6px 8px;border:1px solid #BCC7DA;border-radius:8px;font-size:14px';
+var o='<div class="stc"><h3>관리</h3>';
+if(!c.open)return o+(c.msg?'<div class="sg" style="margin-bottom:6px">'+esc(c.msg)+'</div>':'')+'<button type="button" data-ctl="tog" style="'+B+'">쉬기 관리 열기</button></div>';
+var T=isoToday(),ds=(c.f&&c.t&&c.f<=c.t)?ctlDays(V,c.f,c.t):null;
+o+='<div class="sg" style="margin-bottom:6px">여행·병결 등으로 쉬는 기간. 그 날의 학습 몫은 면제되고 이행률에서도 빠집니다</div>'
++'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><input type="date" data-ctl="f" value="'+esc(c.f||'')+'" style="'+IN+'"><span>~</span><input type="date" data-ctl="t" value="'+esc(c.t||'')+'" style="'+IN+'"><input type="text" data-ctl="w" placeholder="사유 (여행, 병결)" value="'+esc(c.w||'')+'" style="'+IN+';width:150px"></div>';
+if(ds){o+=ds.length?'<div class="sg" style="margin-bottom:6px">쉬게 되는 날 '+ds.length+'일 · '+ds.map(lb).join(', ')+'</div><button type="button" data-ctl="go" style="'+B+';background:#1F2F5C;color:#fff">'+ds.length+'일 쉬기 적용</button>':'<div class="sg">이 기간에는 쉬게 할 등원일이 없습니다</div>'}
+if(c.msg)o+='<div class="sg" style="margin-top:6px">'+esc(c.msg)+'</div>';
+var up=(V.off||[]).filter(function(x){return x.d>=T});
+if(up.length)o+='<div class="sg" style="margin:10px 0 4px">앞으로 쉬는 날</div>'+up.map(function(x){return '<div class="wk"><span>'+lb(x.d)+' · '+esc(x.w||'휴무')+'</span><span>'+(x.u?'<button type="button" data-ctl="un" data-d="'+esc(x.d)+'" style="padding:3px 10px;border:1px solid #BCC7DA;border-radius:8px;background:#fff;cursor:pointer">취소</button>':'')+'</span></div>'}).join('');
+return o+'<div style="margin-top:8px"><button type="button" data-ctl="tog" style="'+B+'">닫기</button></div></div>'}
 function rateHtml(s){var r=SU&&SU.reg,V=r&&r.vac;if(!V||!V.s)return '';var T=isoToday(),D=r.done||{},HC=r.hc||{},TT=V.tot||{};
 var AR=[['mw','실전모의고사 단어','일차'],['dv','더블보카 시험','회'],['mm','미니모의고사','회'],['ls','듣기','회'],['mock','실전모의고사','회'],['chum','천일문S 첨삭','회']];
 var c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},e={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},late=[];
@@ -785,9 +812,11 @@ function stuDraw(){var box=$('stbox');if(!box)return;
   var L={reg:'평일 수업',fri:'금요일',mkp:'보충'},wk='',any=0,lastAll=0;
   ['reg','fri','mkp'].forEach(function(k){var x=SU.docs[k];if(!x||!(x.items||[]).length)return;if(VAC)return;var w=stuWeek(k,x);if(!w.req)return;any=1;if(w.last>lastAll)lastAll=w.last;wk+='<div class="wk'+(k==='reg'&&w.dn===0?' z':'')+'"><span>'+L[k]+'</span><span><b>'+w.dn+' / '+w.req+'</b>'+(w.last?' · 마지막 '+hd(w.last,1):'')+'</span></div>'});
   if(any){var dd=lastAll?Math.floor((dayStart()-new Date(lastAll).setHours(0,0,0,0))/86400000):null;o+='<div class="stc"><h3>이번 주 진행</h3>'+wk+(lastAll?'<div class="sg" style="margin-top:6px">마지막 활동 '+hd(lastAll,1)+(dd>0?' · '+dd+'일 전':' · 오늘')+'</div>':'')+'</div>'}
-  o+=rateHtml(s)+myHtml(s)+mirHtml(s);
+  o+=rateHtml(s)+ctlHtml(s)+myHtml(s)+mirHtml(s);
   if(/중3/.test(s.cls||''))o+=wnHtml(s);box.innerHTML=o}
 $('stbox').addEventListener('click',function(ev){var t=ev.target.closest('[data-ed]');if(!t||!SU)return;SU.ed=t.getAttribute('data-ed')==='1';$('stbox').innerHTML='';stuDraw()});
+$('stbox').addEventListener('click',function(ev){var b=ev.target.closest('[data-ctl]');if(!b||!SU)return;var a=b.getAttribute('data-ctl'),c=SU.ctl=SU.ctl||{};if(a==='tog'){c.open=!c.open;c.msg='';stuDraw()}else if(a==='go')ctlApply();else if(a==='un')ctlUndo(b.getAttribute('data-d'))});
+$('stbox').addEventListener('change',function(ev){var x=ev.target,a=x&&x.getAttribute&&x.getAttribute('data-ctl');if(!a||!SU)return;var c=SU.ctl=SU.ctl||{};if(a==='f'){c.f=x.value;if(!c.t||c.t<c.f)c.t=c.f;c.msg='';stuDraw()}else if(a==='t'){c.t=x.value;c.msg='';stuDraw()}else if(a==='w')c.w=x.value});
 $('stgo').onclick=stuGo;$('strf').onclick=function(){if(SU){delete WNR[SU.s.id];stuOpen(SU.s)}};$('stq').onchange=stuGo;$('stq').onkeydown=function(e){if(e.key==='Enter')stuGo()};
 function tick(){var d=new Date();$('clk').textContent=(d.getMonth()+1)+'/'+d.getDate()+'('+DAY[d.getDay()]+') '+hm(d.getTime());if(BOOT&&isAtt())try{renderFri()}catch(e){}}
 tick();setInterval(tick,30000);
