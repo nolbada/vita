@@ -722,21 +722,39 @@ function stuOpen(s){SUN.forEach(function(f){try{f()}catch(e){}});SUN=[];SU={s:s,
   SUN.push(onSnapshot(doc(db,'vboard',isoToday()+'|'+s.name),function(b){BDT[s.id]=bdParse(b);stuDraw()},function(){BDT[s.id]={};stuDraw()}));
   ['reg','fri','mkp'].forEach(function(d){getDoc(doc(db,'vday',s.id,'days',d)).then(function(sn){SU.docs[d]=sn.exists()?sn.data():null;stuDraw()}).catch(function(){SU.docs[d]=null})});
   SUN.push(onSnapshot(doc(db,'vday',s.id,'days','reg'),function(sn){if(SU&&SU.s.id===s.id){SU.reg=sn.exists()?sn.data():null;stuDraw()}},function(){}));
+  getDoc(doc(db,'vmm',s.id)).then(function(sn){if(SU&&SU.s.id===s.id){SU.vmm=sn.exists()?sn.data():null;stuDraw()}}).catch(function(){});
   wnGo(s);
   stuDraw()}
 function stuWeek(key,x){var its=(x&&x.items)||[],ws=wkStart(),req=0,dn=0,last=0,two=key==='reg';
   its.forEach(function(it,i){var t1=x.done&&x.done[i],t2=x.done&&x.done[i+100];[t1,t2].forEach(function(t){if(t&&t>last)last=t});if(isOpt(it,key))return;req+=two?2:1;if(t1&&t1>=ws)dn++;if(two&&t2&&t2>=ws)dn++});
   return {req:req,dn:dn,last:last}}
+function mirHtml(s){var d=SU&&SU.vmm;if(!d||!d.m)return '';var m;try{m=JSON.parse(d.m)}catch(e){return ''}
+var done=0,ex=[],star=0,rv=0,mm=[],k,v,q;
+for(k in m){try{v=JSON.parse(m[k])}catch(e){continue}
+if(/^dvc_done_/.test(k)){if(v&&v.length)done=v.length}
+else if(/^dvc_exam_/.test(k)){q=/^dvc_exam_(\d+)_/.exec(k);if(q&&v&&v.done)ex.push({d:+q[1],s:v.score,t:v.total})}
+else if(/^dvc_star_/.test(k)){star+=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:0)}
+else if(/^dvc_rv_/.test(k)){rv+=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:0)}
+else if(/^via_mm_h\d_/.test(k)){q=/^via_mm_h(\d)_(\d\d[ab])_/.exec(k);if(q&&v&&v.sub&&typeof v.sub.s==='number')mm.push({c:'고'+q[1]+' '+q[2],s:v.sub.s})}}
+ex.sort(function(a,b){return a.d-b.d});mm.sort(function(a,b){return a.c<b.c?-1:1});
+function row(a,b){return '<div class="wk"><span>'+a+'</span><span>'+b+'</span></div>'}
+var o='<div class="stc"><h3>앱 기록</h3>';
+if(done||ex.length||star||rv){o+='<div class="sg" style="margin-bottom:4px">더블보카 Core</div>'+row('끝낸 Day','<b>'+done+'개</b>')+row('시험 본 Day','<b>'+ex.length+'개</b>'+(ex.length?' · '+ex.map(function(e){return 'Day'+e.d+' '+(e.s==null?'':e.s+(e.t?'/'+e.t:''))}).join(', '):''))+(star?row('별표','<b>'+star+'개</b>'):'')+(rv?row('복습 기록','<b>'+rv+'개</b>'):'')}
+if(mm.length){o+='<div class="sg" style="margin:8px 0 4px">미니모고</div>'+row('제출','<b>'+mm.length+'회</b> · '+mm.map(function(e){return esc(e.c)+' '+e.s}).join(', '))}
+if(!(done||ex.length||star||rv||mm.length))o+='<div class="sg">아직 올라온 앱 기록 없음</div>';
+if(d.t)o+='<div class="sg" style="margin-top:6px">마지막 올라온 때 '+hd(d.t,1)+'</div>';
+return o+'</div>'}
 function myHtml(s){var r=SU&&SU.reg;if(!r||!(r.my||[]).length)return '';var x=r.myx||{},G={},O=[];
-r.my.forEach(function(raw,ix){var p=String(raw).split('||'),m=x[raw]||{},k=p[0].toLowerCase(),d=m.d||[],e={n:m.n!=null?m.n:d.length,w:m.w||0,last:d.length?d[d.length-1]:'',kp:!!m.kp,out:!!m.out,k:p[1]||m.m||'',mk:m.mk||{},mc:m.mc||{}};if(!G[k]){G[k]={w:p[0],es:[],ix:ix};O.push(G[k])}G[k].es.push(e)});
+r.my.forEach(function(raw,ix){var p=String(raw).split('||'),m=x[raw]||{},k=p[0].toLowerCase(),d=m.d||[],e={at:m.at||0,n:m.n!=null?m.n:d.length,w:m.w||0,last:d.length?d[d.length-1]:'',kp:!!m.kp,out:!!m.out,k:p[1]||m.m||'',mk:m.mk||{},mc:m.mc||{}};if(!G[k]){G[k]={w:p[0],es:[],ix:ix};O.push(G[k])}G[k].es.push(e)});
 O=O.filter(function(g){return g.es.some(function(e){return !e.out})});
+var allN=O.length,oldN=0,tw=(r.vac&&r.vac.tw)?new Date(r.vac.tw+'T00:00:00+09:00').getTime():0;if(tw>0){O=O.filter(function(g){return g.es.some(function(e){return !e.out&&e.at>=tw})});oldN=allN-O.length}
 O.forEach(function(g){g.n=0;g.c=0;g.last='';g.kp=false;g.mks=[];g.es.forEach(function(e){for(var kk in e.mk){if(e.mk[kk]>0){var mm=e.mc[kk]||0;g.mks.push((kk==='m'?'뜻 '+e.k:(kk.charAt(0)==='s'?'유 ':'반 ')+kk.slice(2))+(mm>1?' x'+mm:''))}}if(e.n>g.n)g.n=e.n;g.c+=e.w;if(e.last>g.last)g.last=e.last;if(e.kp)g.kp=true});g.k=g.es.map(function(e){return e.k}).join(' / ')});
 var zero=O.filter(function(g){return !g.n}).length,weak=O.filter(function(g){return g.mks.length}).length,kept=O.filter(function(g){return g.kp}).length,tot=0;O.forEach(function(g){tot+=g.c});
 var rm=+r.rm||0,rl='';(r.rml||[]).forEach(function(q){var d=String(q).split('|')[0];if(d>rl)rl=d});
 O.sort(function(p,q){return p.n-q.n||q.c-p.c||p.ix-q.ix});
 function md(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))}
 var nw='<span style="background:#FFE08A;color:#7A5200;border-radius:6px;padding:1px 7px;font-weight:700">새 단어</span>';
-return '<div class="stc"><h3>나만의 단어장</h3><div class="wk"><span>이번 주 단어</span><span><b>'+O.length+'개</b></span></div><div class="wk"><span>지금까지 쌓인 단어</span><span><b>'+(O.length+rm)+'개</b>'+(rl?' · 마지막 비우기 '+md(rl):'')+'</span></div><div class="wk'+(zero?' z':'')+'"><span>한 번도 안 본 단어</span><span><b>'+zero+'개</b></span></div><div class="wk"><span>지금 약한 부분이 있는 단어</span><span><b>'+weak+'개</b></span></div><div class="wk"><span>남긴 단어</span><span><b>'+kept+'개</b></span></div><div class="wk"><span>틀림 누적</span><span><b>'+tot+'회</b></span></div><div style="max-height:380px;overflow:auto;margin-top:6px">'+O.map(function(q){return '<div style="padding:7px 8px;border-bottom:1px solid #DDE3EE;background:'+(q.n?'#fff':'#FFF6CC')+'"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(q.w)+'</b> '+esc(q.k)+'</span><span class="sg" style="white-space:nowrap">'+(q.n?q.n+'회차'+(q.last?' · '+md(q.last):''):nw)+(q.c?' · 틀림 '+q.c:'')+(q.kp?' · 남김':'')+'</span></div>'+(q.mks.length?'<div class="sg">지금 약한 부분 · '+q.mks.map(esc).join(', ')+'</div>':'')+'</div>'}).join('')+'</div></div>'}
+return '<div class="stc"><h3>나만의 단어장</h3><div class="wk"><span>이번 주 단어</span><span><b>'+O.length+'개</b></span></div>'+(tw>0?'<div class="wk"><span>지난 단어</span><span><b>'+oldN+'개</b></span></div>':'')+'<div class="wk"><span>지금까지 쌓인 단어</span><span><b>'+(allN+rm)+'개</b>'+(rl?' · 마지막 비우기 '+md(rl):'')+'</span></div><div class="wk'+(zero?' z':'')+'"><span>한 번도 안 본 단어</span><span><b>'+zero+'개</b></span></div><div class="wk"><span>지금 약한 부분이 있는 단어</span><span><b>'+weak+'개</b></span></div><div class="wk"><span>남긴 단어</span><span><b>'+kept+'개</b></span></div><div class="wk"><span>틀림 누적</span><span><b>'+tot+'회</b></span></div><div style="max-height:380px;overflow:auto;margin-top:6px">'+O.map(function(q){return '<div style="padding:7px 8px;border-bottom:1px solid #DDE3EE;background:'+(q.n?'#fff':'#FFF6CC')+'"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(q.w)+'</b> '+esc(q.k)+'</span><span class="sg" style="white-space:nowrap">'+(q.n?q.n+'회차'+(q.last?' · '+md(q.last):''):nw)+(q.c?' · 틀림 '+q.c:'')+(q.kp?' · 남김':'')+'</span></div>'+(q.mks.length?'<div class="sg">지금 약한 부분 · '+q.mks.map(esc).join(', ')+'</div>':'')+'</div>'}).join('')+'</div></div>'}
 function stuDraw(){var box=$('stbox');if(!box)return;
   if(SU&&SU.ed){var fr=box.querySelector('iframe');if(fr&&fr.dataset.id===SU.s.id)return;box.innerHTML='<div class="stc" style="padding:0;overflow:hidden"><div style="padding:8px 12px;border-bottom:1px solid #DDE3EE"><button data-ed="0" style="padding:6px 14px;border:1px solid #BCC7DA;border-radius:8px;background:#fff;font-weight:700;cursor:pointer">요약으로</button></div><iframe data-id="'+esc(SU.s.id)+'" src="stuedit.html?s='+encodeURIComponent(SU.s.id)+'&fx=1&v='+Date.now()+'" style="width:100%;height:calc(100vh - 200px);min-height:520px;border:0;display:block"></iframe></div>';return}
   if(!SU){box.innerHTML='<div class="stc"><div class="ph">학생 이름을 입력하면 그 학생의 오늘 화면이 보입니다</div></div>';return}
@@ -750,7 +768,7 @@ function stuDraw(){var box=$('stbox');if(!box)return;
   var L={reg:'평일 수업',fri:'금요일',mkp:'보충'},wk='',any=0,lastAll=0;
   ['reg','fri','mkp'].forEach(function(k){var x=SU.docs[k];if(!x||!(x.items||[]).length)return;if(VAC)return;var w=stuWeek(k,x);if(!w.req)return;any=1;if(w.last>lastAll)lastAll=w.last;wk+='<div class="wk'+(k==='reg'&&w.dn===0?' z':'')+'"><span>'+L[k]+'</span><span><b>'+w.dn+' / '+w.req+'</b>'+(w.last?' · 마지막 '+hd(w.last,1):'')+'</span></div>'});
   if(any){var dd=lastAll?Math.floor((dayStart()-new Date(lastAll).setHours(0,0,0,0))/86400000):null;o+='<div class="stc"><h3>이번 주 진행</h3>'+wk+(lastAll?'<div class="sg" style="margin-top:6px">마지막 활동 '+hd(lastAll,1)+(dd>0?' · '+dd+'일 전':' · 오늘')+'</div>':'')+'</div>'}
-  o+=myHtml(s);
+  o+=myHtml(s)+mirHtml(s);
   if(/중3/.test(s.cls||''))o+=wnHtml(s);box.innerHTML=o}
 $('stbox').addEventListener('click',function(ev){var t=ev.target.closest('[data-ed]');if(!t||!SU)return;SU.ed=t.getAttribute('data-ed')==='1';$('stbox').innerHTML='';stuDraw()});
 $('stgo').onclick=stuGo;$('strf').onclick=function(){if(SU){delete WNR[SU.s.id];stuOpen(SU.s)}};$('stq').onchange=stuGo;$('stq').onkeydown=function(e){if(e.key==='Enter')stuGo()};
