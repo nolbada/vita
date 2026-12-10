@@ -78,6 +78,10 @@ a{text-decoration:none}
 .zH .zh{background:#FBEBC8;color:#7A5410}
 .zH .zb .fr{background:#fff;border-color:#EBD9AE}
 .zH .go{background:#C98A1B}
+.zR{border:2px solid #B9C7DC;background:#EEF3FA}
+.zR .zh{background:#D6E0F0;color:#2F4A72}
+.zR .zb .fr{background:#fff;border-color:#CBD6E8}
+.zR button.go{background:none!important;color:#2F5BD3!important;padding:8px 2px;border-radius:0;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .fr .tx{flex:1;min-width:0}
 .fr .tx b{display:block;font-size:14px}
@@ -234,6 +238,7 @@ function todayH(){
   }else if(o){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div>'+pileH()+'</div></div>';
   }
+  var LB=Object.assign({},V.lib||{});if(LB.ej&&!LB.ex)LB.ex='/via/eobeop-jedaero/add/';var hasRef=!!(LB.ea||LB.ej);if(hasRef){h+='<div class=\"zone zR\"><div class=\"zh\"><span>어법 참고자료</span><span></span></div><div class=\"zb\">';[['ea','어법제대로 분석','문장 어법 분석'],['ej','어법제대로 변형','변형문제 해설'],['ex','어법제대로 추가문제','추가문제 해설']].forEach(function(g){if(LB[g[0]])h+='<div class=\"fr\"><div class=\"tx\"><b>'+g[1]+'</b><small>'+g[2]+'</small></div><button class=\"go\" data-u=\"'+esc(LB[g[0]])+'\">링크 ›</button></div>'});h+='</div></div>'}
   var H=V.h[monOf(TODAY)];
   h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">';
   if(H)(H.it||[]).forEach(function(it){
@@ -242,7 +247,7 @@ function todayH(){
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).some(function(b){return !b.bonus})&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
-  var LB=Object.assign({},V.lib||{});if(LB.ej&&!LB.ex)LB.ex='/via/eobeop-jedaero/add/';if(LB.ea||LB.ej){[['ea','어법제대로 분석','문장 어법 분석'],['ej','어법제대로 변형','변형문제 해설'],['ex','어법제대로 추가문제','추가문제 해설']].forEach(function(g){if(LB[g[0]])h+='<div class="fr"><div class="tx"><b>'+g[1]+'</b><small>'+g[2]+'</small></div><button class="go" data-u="'+esc(LB[g[0]])+'">링크 ›</button></div>'});h+='</div></div>'}else{h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';}
+  if(hasRef){h+='</div></div>'}else{h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';}
   return h}
 var AR=[['mw','실전모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회']];
 function progH(){
