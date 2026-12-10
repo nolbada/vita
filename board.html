@@ -755,6 +755,7 @@ if(c.msg)o+='<div class="sg" style="margin-top:6px">'+esc(c.msg)+'</div>';
 var up=(V.off||[]).filter(function(x){return x.d>=T});
 if(up.length)o+='<div class="sg" style="margin:10px 0 4px">앞으로 쉬는 날</div>'+up.map(function(x){return '<div class="wk"><span>'+lb(x.d)+' · '+esc(x.w||'휴무')+'</span><span>'+(x.u?'<button type="button" data-ctl="un" data-d="'+esc(x.d)+'" style="padding:3px 10px;border:1px solid #BCC7DA;border-radius:8px;background:#fff;cursor:pointer">취소</button>':'')+'</span></div>'}).join('');
 return o+'<div style="margin-top:8px"><button type="button" data-ctl="tog" style="'+B+'">닫기</button></div></div>'}
+function rdue(wk,id,i){var a=wk.split('-'),n=id==='ls'?(i?6:4):i,x=new Date(+a[0],+a[1]-1,+a[2]+n);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
 function rateOf(r){var V=r&&r.vac;if(!V||!V.s)return {P:null,late:0};var T=isoToday(),D=r.done||{},HC=r.hc||{},TT=V.tot||{};
 var ID=['mw','dv','mm','ls','mock','chum'],c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},e={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},late=0;
 function mon(d){var a=d.split('-'),x=new Date(+a[0],+a[1]-1,+a[2]);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
@@ -762,7 +763,7 @@ function ck(wk,id){var a=(HC[wk]||{})[id];return Array.isArray(a)?a:[]}
 Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(it.id in c){if(D[1000+S.n*10+i])c[it.id]++;if(d<=T)e[it.id]++}})});
 Object.keys(V.h||{}).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
 if(a[i]){if(it.id==='mw')c.mw++;else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++}
-if(wk<=T&&!b.bonus){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++;if(wk<mon(T)&&!a[i])late++}})})});
+if(wk<=T&&!b.bonus){if(rdue(wk,it.id,i)<=T){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++}if(wk<mon(T)&&!a[i])late++}})})});
 var sd=0,se=0;ID.forEach(function(k){if(!TT[k]||!e[k])return;sd+=Math.min(c[k],e[k]);se+=e[k]});
 return {P:se?Math.round(sd/se*100):null,late:late}}
 var VA={at:0,rows:null,busy:0};
@@ -787,7 +788,7 @@ function ck(wk,id){var a=(HC[wk]||{})[id];return Array.isArray(a)?a:[]}
 Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(it.id in c){if(D[1000+S.n*10+i])c[it.id]++;if(d<=T)e[it.id]++}})});
 Object.keys(V.h||{}).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
 if(a[i]){if(it.id==='mw')c.mw++;else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++}
-if(wk<=T&&!b.bonus){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++;
+if(wk<=T&&!b.bonus){if(rdue(wk,it.id,i)<=T){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++}
 if(wk<mon(T)&&!a[i])late.push(it.n+' '+(it.id==='mw'?b.l+'일차':b.l))}})})});
 var rows='',sd=0,se=0;
 AR.forEach(function(a){var t=TT[a[0]]||0,ee=e[a[0]];if(!t||!ee)return;sd+=Math.min(c[a[0]],ee);se+=ee;var p=Math.round(Math.min(c[a[0]],ee)/ee*100);
