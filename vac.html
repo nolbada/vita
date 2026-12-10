@@ -180,6 +180,7 @@ function offOf(d){var r=null;(V.off||[]).forEach(function(o){if(o.d===d)r=o});re
 function weekDates(){var m=monOf(TODAY),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
 function defTab(){var w=weekDates();if(!w.length)return '';if(w.indexOf(TODAY)>-1)return TODAY;for(var i=0;i<w.length;i++)if(w[i]>=TODAY)return w[i];return w[w.length-1]}
 function chk(wk,id){var a=(R.hc[wk]||{})[id];return Array.isArray(a)?a:[]}
+function mmwT(){var w=R.mmw,K=w?Object.keys(w):[];if(!K.length)return '';K.sort(function(x,y){return ((w[y].last||{}).at||0)-((w[x].last||{}).at||0)});var q=w[K[0]]||{},f=q.first||q.last;return f?'단어테스트 '+K.length+'쪽 응시 · 최근 처음 점수 '+f.sc+' / '+f.n:''}
 function counts(){
   var c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0,words:0};
   Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(R.done[skey(S.n,i)]&&it.id in c)c[it.id]++})});
@@ -216,7 +217,7 @@ function todayH(){
   if(S){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span></span></div><div class="zb">';
     var PR=['dv','mm','mock','ss','chum','rv'];(S.it||[]).map(function(it,i){return [it,i]}).filter(function(q){return q[0].id!=='rv'}).sort(function(x,y){var a=PR.indexOf(x[0].id),b=PR.indexOf(y[0].id);return (a<0?9:a)-(b<0?9:b)||x[1]-y[1]}).forEach(function(q){var it=q[0],i=q[1],k=skey(S.n,i),on=!!R.done[k];
-      h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(on?' dn':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'</div>'});
+      h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(on?' dn':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||(it.id==='mm'?mmwT():''))+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'</div>'});
     h+=((S.it||[]).some(function(x){return x.id==='rv'})?pileW():pileH())+'</div></div>';
   }else if(o){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div>'+pileH()+'</div></div>';
