@@ -845,7 +845,7 @@ $('stbox').addEventListener('click',function(ev){var b=ev.target.closest('[data-
 $('stbox').addEventListener('change',function(ev){var x=ev.target,a=x&&x.getAttribute&&x.getAttribute('data-ctl');if(!a||!SU)return;var c=SU.ctl=SU.ctl||{};if(a==='f'){c.f=x.value;if(!c.t||c.t<c.f)c.t=c.f;c.msg='';stuDraw()}else if(a==='t'){c.t=x.value;c.msg='';stuDraw()}else if(a==='w')c.w=x.value});
 $('stbox').addEventListener('click',function(ev){var b=ev.target.closest('[data-vn]');if(!b)return;var n=b.getAttribute('data-vn');if(n==='__rf'){vacAll(true);return}$('stq').value=n;stuGo()});
 (function(){var r=$('strf');if(!r||$('stva'))return;var b=document.createElement('button');b.id='stva';b.type='button';b.textContent='방학형 전체';b.className=r.className;b.style.cssText=r.style.cssText;r.parentNode.insertBefore(b,r.nextSibling);b.onclick=function(){vacAll(false)}})();
-$('stgo').onclick=stuGo;$('strf').onclick=function(){if(SU){delete WNR[SU.s.id];stuOpen(SU.s)}};$('stq').onchange=stuGo;$('stq').onkeydown=function(e){if(e.key==='Enter')stuGo()};
+$('stgo').onclick=stuGo;$('strf').onclick=function(){if(SU){delete WNR[SU.s.id];stuOpen(SU.s)}};$('stq').onchange=stuGo;(function(q){var pv='';q.addEventListener('focus',function(){pv=q.value;q.value=''});q.addEventListener('blur',function(){if(!q.value&&pv)q.value=pv})})($('stq'));$('stq').onkeydown=function(e){if(e.key==='Enter')stuGo()};
 function tick(){var d=new Date();$('clk').textContent=(d.getMonth()+1)+'/'+d.getDate()+'('+DAY[d.getDay()]+') '+hm(d.getTime());if(BOOT&&isAtt())try{renderFri()}catch(e){}}
 tick();setInterval(tick,30000);
 async function boot(){
