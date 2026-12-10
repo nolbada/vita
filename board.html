@@ -804,12 +804,12 @@ if(/^dvc_done_/.test(k)){if(v&&v.length)done=v.length}
 else if(/^dvc_exam_/.test(k)){q=/^dvc_exam_(\d+)_/.exec(k);if(q&&v&&v.done)ex.push({d:+q[1],s:v.score,t:v.total})}
 else if(/^dvc_star_/.test(k)){star+=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:0)}
 else if(/^dvc_rv_/.test(k)){rv+=Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:0)}
-else if(/^via_mm_h\d_/.test(k)){q=/^via_mm_h(\d)_(\d\d[ab])_/.exec(k);if(q&&v&&v.sub&&typeof v.sub.s==='number')mm.push({c:'고'+q[1]+' '+q[2],s:v.sub.s})}}
-ex.sort(function(a,b){return a.d-b.d});mm.sort(function(a,b){return a.c<b.c?-1:1});
+else if(/^via_mm_h\d_/.test(k)){q=/^via_mm_h(\d)_(\d\d[ab])_/.exec(k);if(q&&v&&v.sub&&typeof v.sub.s==='number')mm.push({c:'고'+q[1]+' '+(+q[2].slice(0,2))+'회 '+(q[2].slice(2)==='a'?'01–06번':'07–12번'),k:q[1]+q[2],s:v.sub.s,n:(v.sub.a||[]).length||6,t:v.sub.t||0})}}
+ex.sort(function(a,b){return a.d-b.d});mm.sort(function(a,b){return a.k<b.k?-1:1});
 function row(a,b){return '<div class="wk"><span>'+a+'</span><span>'+b+'</span></div>'}
 var o='<div class="stc"><h3>앱 기록</h3>';
 if(done||ex.length||star||rv){o+='<div class="sg" style="margin-bottom:4px">더블보카 Core</div>'+row('끝낸 Day','<b>'+done+'개</b>')+row('시험 본 Day','<b>'+ex.length+'개</b>'+(ex.length?' · '+ex.map(function(e){return 'Day'+e.d+' '+(e.s==null?'':e.s+(e.t?'/'+e.t:''))}).join(', '):''))+(star?row('별표','<b>'+star+'개</b>'):'')+(rv?row('복습 기록','<b>'+rv+'개</b>'):'')}
-if(mm.length){o+='<div class="sg" style="margin:8px 0 4px">미니모고</div>'+row('제출','<b>'+mm.length+'회</b> · '+mm.map(function(e){return esc(e.c)+' '+e.s}).join(', '))}
+if(mm.length){o+='<div class="sg" style="margin:8px 0 4px">미니모고 문제 풀이</div>'+mm.map(function(e){return row(esc(e.c),'<b>'+e.s+' / '+e.n+'</b>'+(e.t?' · '+hd(e.t,1):''))}).join('')}
 if(!(done||ex.length||star||rv||mm.length))o+='<div class="sg">아직 올라온 앱 기록 없음</div>';
 if(d.t)o+='<div class="sg" style="margin-top:6px">마지막 올라온 때 '+hd(d.t,1)+'</div>';
 return o+'</div>'}
