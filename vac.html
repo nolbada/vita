@@ -249,9 +249,9 @@ function progH(){
 function gi(n,s,u){return u?'<button class="gi" data-u="'+esc(u)+'"><b>'+esc(n)+'</b><small>'+esc(s)+'</small></button>':'<div class="gi dis"><b>'+esc(n)+'</b><small>'+esc(s)+'</small></div>'}
 function wtH(){var W=R.wt,T=(R.myx||{})._tr||{},h='';if(!W||!W.q||!W.d)return '';['1','2'].forEach(function(n){var d=W.d[n];if(!d||d>TODAY||!(W.q[n]||[]).length)return;var r=T[W.w+'_'+n],t=WD[pd(d).getDay()]+' '+lab(d);h+=r?'<div class="it" style="display:flex;justify-content:space-between;padding:10px 12px;font-size:14px"><span>'+t+' 시험</span><b>'+r[0]+'/'+r[1]+'</b></div>':gi(t+' 답 맞추기','','/vita/mw.html?my=1&f=1&tc='+n)});return h?'<div class="gp" style="--gc:#6B7A90;--gb:#E8ECF2"><div class="gh">단어시험</div>'+h+'</div>':''}
 function libH(){var L=V.lib||{};
-  return '<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">단어</div>'+gi('실전모의고사 단어','고2 10회 · 타임어택 시험',L.mw||'/vita/mw.html?r=3&f=1')+gi('더블보카 Core','학습 · 연습 · 시험',L.dv||'/via/dvcore/')+gi('나만의 단어장','쌓인 단어 · 누적 복습',L.my||'')+'</div>'
-  +'<div class="gp" style="--gc:#D58A2B;--gb:#FCEFD6"><div class="gh">듣기</div>'+gi('시도교육청 듣기','클래스카드 · 1~24회',L.ls||'')+'</div>'
-  +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+gi('미니모의고사','고2 · 6문제',L.mm||'/via-high/h/minimock/h2/')+gi('실전모의고사','고2 · 70분',L.mock||'/via/mogo/real/')+'</div></div>'
+  return '<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">단어</div>'+gi('실전모의고사 단어',(V.g||'고2')+' '+(V.g==='고1'?12:10)+'회 · 타임어택 시험',L.mw||'/vita/mw.html?r=3&f=1')+gi('더블보카 Core','학습 · 연습 · 시험',L.dv||'/via/dvcore/')+gi('나만의 단어장','쌓인 단어 · 누적 복습',L.my||'')+'</div>'
+  +'<div class="gp" style="--gc:#D58A2B;--gb:#FCEFD6"><div class="gh">듣기</div>'+gi('시도교육청 듣기 고2','클래스카드 · 1~24회',L.ls||'')+'</div>'
+  +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+gi('미니모의고사',(V.g||'고2')+' · 6문제',L.mm||'/via-high/h/minimock/h2/')+gi('실전모의고사',(V.g||'고2')+' · 70분',L.mock||'/via/mogo/real/')+'</div></div>'
   +'<div class="gp" style="--gc:#3A9A86;--gb:#DDF2EC"><div class="gh">어법</div>'+(L.ea||L.ej||L.gc?gi('어법제대로 분석','문장 어법 분석',L.ea||'')+gi('어법제대로 변형','변형문제 해설',L.ej||'')+gi('그래머콕 개념노트','문법 개념 · 필요할 때 찾아보기',L.gc||''):gi('어법','연동 예정',''))+'</div>'
   +'<div class="gp" style="--gc:#CC5A7E;--gb:#FBE3EB"><div class="gh">천일문S</div>'+gi('천일문S 문장 학습','12챕터 · 해석 · 찾아본 단어장',L.ss||'/via/wn/')+gi('나의 첨삭 데이터','H로드맵 연결 · 첨삭 결과',L.chum||'/via/wn/chum/')+(L.dvt?gi('더블보카 첨삭','더블보카 Core 시험 · 선생님 첨삭 기록',L.dvt):'')+'</div>'+wtH()}
 
