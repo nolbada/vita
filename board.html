@@ -728,6 +728,23 @@ function stuOpen(s){SUN.forEach(function(f){try{f()}catch(e){}});SUN=[];SU={s:s,
 function stuWeek(key,x){var its=(x&&x.items)||[],ws=wkStart(),req=0,dn=0,last=0,two=key==='reg';
   its.forEach(function(it,i){var t1=x.done&&x.done[i],t2=x.done&&x.done[i+100];[t1,t2].forEach(function(t){if(t&&t>last)last=t});if(isOpt(it,key))return;req+=two?2:1;if(t1&&t1>=ws)dn++;if(two&&t2&&t2>=ws)dn++});
   return {req:req,dn:dn,last:last}}
+function rateHtml(s){var r=SU&&SU.reg,V=r&&r.vac;if(!V||!V.s)return '';var T=isoToday(),D=r.done||{},HC=r.hc||{},TT=V.tot||{};
+var AR=[['mw','실전모의고사 단어','일차'],['dv','더블보카 시험','회'],['mm','미니모의고사','회'],['ls','듣기','회'],['mock','실전모의고사','회'],['chum','천일문S 첨삭','회']];
+var c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},e={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},late=[];
+function mon(d){var a=d.split('-'),x=new Date(+a[0],+a[1]-1,+a[2]);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
+function ck(wk,id){var a=(HC[wk]||{})[id];return Array.isArray(a)?a:[]}
+Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(it.id in c){if(D[1000+S.n*10+i])c[it.id]++;if(d<=T)e[it.id]++}})});
+Object.keys(V.h||{}).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
+if(a[i]){if(it.id==='mw')c.mw++;else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++}
+if(wk<=T&&!b.bonus){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++;
+if(wk<mon(T)&&!a[i])late.push(it.n+' '+(it.id==='mw'?b.l+'일차':b.l))}})})});
+var rows='',sd=0,se=0;
+AR.forEach(function(a){var t=TT[a[0]]||0,ee=e[a[0]];if(!t||!ee)return;sd+=Math.min(c[a[0]],ee);se+=ee;var p=Math.round(Math.min(c[a[0]],ee)/ee*100);
+rows+='<div class="wk"><span>'+a[1]+'</span><span><b>'+p+'%</b> · '+Math.min(c[a[0]],ee)+' / '+ee+a[2]+'</span></div>'});
+if(!se)return '';var P=Math.round(sd/se*100),col=P>=90?'#2F5BD3':P>=70?'#C77B1E':'#C0392B',lb=P>=90?'양호':P>=70?'주의':'부족';
+var o='<div class="stc"><h3>이행률</h3><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px"><span style="font-size:30px;font-weight:800;color:'+col+'">'+P+'%</span><span style="font-weight:700;color:'+col+'">'+lb+'</span><span class="sg">오늘까지 해야 할 몫 기준</span></div>'+rows;
+if(late.length){o+='<div class="sg" style="margin:8px 0 4px">밀린 학습 '+late.length+'개</div>'+late.slice(0,6).map(function(x){return '<div class="wk"><span>'+esc(x)+'</span><span></span></div>'}).join('')}
+return o+'</div>'}
 function mirHtml(s){var d=SU&&SU.vmm;if(!d||!d.m)return '';var m;try{m=JSON.parse(d.m)}catch(e){return ''}
 var done=0,ex=[],star=0,rv=0,mm=[],k,v,q;
 for(k in m){try{v=JSON.parse(m[k])}catch(e){continue}
@@ -768,7 +785,7 @@ function stuDraw(){var box=$('stbox');if(!box)return;
   var L={reg:'평일 수업',fri:'금요일',mkp:'보충'},wk='',any=0,lastAll=0;
   ['reg','fri','mkp'].forEach(function(k){var x=SU.docs[k];if(!x||!(x.items||[]).length)return;if(VAC)return;var w=stuWeek(k,x);if(!w.req)return;any=1;if(w.last>lastAll)lastAll=w.last;wk+='<div class="wk'+(k==='reg'&&w.dn===0?' z':'')+'"><span>'+L[k]+'</span><span><b>'+w.dn+' / '+w.req+'</b>'+(w.last?' · 마지막 '+hd(w.last,1):'')+'</span></div>'});
   if(any){var dd=lastAll?Math.floor((dayStart()-new Date(lastAll).setHours(0,0,0,0))/86400000):null;o+='<div class="stc"><h3>이번 주 진행</h3>'+wk+(lastAll?'<div class="sg" style="margin-top:6px">마지막 활동 '+hd(lastAll,1)+(dd>0?' · '+dd+'일 전':' · 오늘')+'</div>':'')+'</div>'}
-  o+=myHtml(s)+mirHtml(s);
+  o+=rateHtml(s)+myHtml(s)+mirHtml(s);
   if(/중3/.test(s.cls||''))o+=wnHtml(s);box.innerHTML=o}
 $('stbox').addEventListener('click',function(ev){var t=ev.target.closest('[data-ed]');if(!t||!SU)return;SU.ed=t.getAttribute('data-ed')==='1';$('stbox').innerHTML='';stuDraw()});
 $('stgo').onclick=stuGo;$('strf').onclick=function(){if(SU){delete WNR[SU.s.id];stuOpen(SU.s)}};$('stq').onchange=stuGo;$('stq').onkeydown=function(e){if(e.key==='Enter')stuGo()};
