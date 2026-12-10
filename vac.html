@@ -149,7 +149,7 @@ var app=initializeApp(CFG,'vita'),auth=getAuth(app),dbS=getFirestore(app),app2=n
 function home(){if(started)return;started=true;location.replace('index.html')}
 onAuthStateChanged(auth,function(u){
   if(started)return;
-  if(u&&u.displayName){started=true;MODE='s';uid=u.uid;me=u.displayName;DB=dbS;boot();return}
+  if(u&&u.displayName&&!SID){started=true;MODE='s';uid=u.uid;me=u.displayName;DB=dbS;boot();return}
   if(!SID){setTimeout(home,300);return}
   app2=initializeApp(CFG,'vroom');auth2=getAuth(app2);
   onAuthStateChanged(auth2,function(t){if(started)return;if(t){started=true;MODE='t';uid=SID;DB=getFirestore(app2);boot()}else home()});
