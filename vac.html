@@ -151,8 +151,10 @@ onAuthStateChanged(auth,function(u){
   if(started)return;
   if(u&&u.displayName&&!SID){started=true;MODE='s';uid=u.uid;me=u.displayName;DB=dbS;boot();return}
   if(!SID){setTimeout(home,300);return}
-  app2=initializeApp(CFG,'vroom');auth2=getAuth(app2);
-  onAuthStateChanged(auth2,function(t){if(started)return;if(t){started=true;MODE='t';uid=SID;DB=getFirestore(app2);boot()}else home()});
+  app2=initializeApp(CFG,'hwfs');auth2=getAuth(app2);
+  onAuthStateChanged(auth2,function(t){if(started)return;if(t){started=true;MODE='t';uid=SID;DB=getFirestore(app2);boot();return}
+    var app3=initializeApp(CFG,'vroom'),auth3=getAuth(app3);
+    onAuthStateChanged(auth3,function(t3){if(started)return;if(t3){started=true;MODE='t';uid=SID;app2=app3;DB=getFirestore(app3);boot()}else home()})});
 });
 
 /* 나만의 단어장: 날짜 없는 단어에 담은 날(처음 확인한 시각)을 적는다. 처음 한 번은 기존 단어를 '예전'(0)으로 */
