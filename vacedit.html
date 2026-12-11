@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>학습 편집</title>
+<style>
+:root{--navy:#1F2F5C;--ink:#1D2433;--sub:#6B7689;--line:#DDE3EE;--bg:#F3F5FA;--acc:#2F5BD3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,'Noto Sans KR','Malgun Gothic',sans-serif}
+.top{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top b{font-size:16px}.top span{color:#B9C4DF;font-size:13px}
+.wrap{display:grid;grid-template-columns:230px 1fr;gap:12px;padding:12px;max-width:980px;margin:0 auto}
+.col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.gh{font-size:12px;font-weight:700;color:var(--sub);margin:8px 4px 4px}
+.sb{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;margin-bottom:4px;font:inherit;cursor:pointer}
+.sb.on{background:#E4EBFA;border-color:#9FB0D2;font-weight:700}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 4px 8px}
+.hero b{font-size:17px}.hero small{color:var(--sub)}
+.wk{display:flex;gap:6px;align-items:center;margin:0 4px 8px}
+.wk button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font:inherit;cursor:pointer}
+.wk span{font-weight:700;font-size:14px}
+.zone{border-radius:12px;margin-bottom:10px;overflow:hidden;border:2px solid #C9D3E6}
+.zh{display:flex;justify-content:space-between;padding:7px 12px;font-weight:700;font-size:13px}
+.zb{padding:8px 10px;background:#fff}
+.zA{border-color:#1F2F5C}.zA .zh{background:#1F2F5C;color:#fff}
+.zR{border:2px solid #B9C7DC;background:#EEF3FA}.zR .zh{background:#D6E0F0;color:#2F4A72}.zR .zb{background:#EEF3FA}
+.zH{border:2px dashed #C98A1B}.zH .zh{background:#FBEFD6;color:#8A5A0A}
+.grp{font-weight:700;font-size:13px;margin:6px 2px 4px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.it.step{border-style:dashed;background:#FBFBFD}
+.it b{display:block;font-size:14px}.it small{color:var(--sub);font-size:12px}
+.tg{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;flex:none}
+.tg.app{background:#E4EBFA;color:#2F5BD3}.tg.step{background:#EEF0F4;color:#5A6B7A}
+.nc{font-weight:700;color:#8A5A0A;background:#FBEFD6;border-radius:8px;padding:6px 10px;margin-bottom:6px}
+.empty{color:var(--sub);font-size:13px;padding:6px 4px}
+.msg{padding:30px;text-align:center;color:var(--sub)}
+.msg button{margin-top:10px;padding:9px 18px;border:1px solid #BCC7DA;border-radius:9px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><b>학습 편집</b><span id="who"></span></div>
+<div id="app"><div class="msg">불러오는 중</div></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+var app=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"},'hwfs');
+var auth=getAuth(app),db=getFirestore(app);
+var $=function(i){return document.getElementById(i)};
+var DAY=['일','월','화','수','목','금','토'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pad(n){return ('0'+n).slice(-2)}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parse(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function lb(s){var d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'('+DAY[d.getDay()]+')'}
+function kst(){return new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000)}
+function monOf(s){var d=parse(s),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d)}
+function addD(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+var ST=[],R={},SEL='',WK=monOf(iso(kst()));
+function pattern(V){var set={};Object.keys(V.s||{}).forEach(function(d){set[parse(d).getDay()]=1});var k=Object.keys(set).map(Number).sort().join('');return k==='136'?'월수토':k==='246'?'화목토':'기타'}
+function itemHtml(it,V){var linked=!!(it.u||(V.lib&&V.lib[it.id]));return '<div class="it'+(linked?'':' step')+'"><div><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div><span class="tg '+(linked?'app':'step')+'">'+(linked?'앱 연결':'스텝 · 자료 없음')+'</span></div>'}
+function draw(){
+  var L=ST.filter(function(s){return R[s.id]&&R[s.id].vac&&R[s.id].vac.s});
+  var G={};L.forEach(function(s){var g=pattern(R[s.id].vac);(G[g]=G[g]||[]).push(s)});
+  var h='<div class="wrap"><div class="col">';
+  ['월수토','화목토','기타'].forEach(function(g){if(!G[g])return;h+='<div class="gh">'+g+'</div>'+G[g].sort(function(a,b){return a.name<b.name?-1:1}).map(function(s){return '<button class="sb'+(s.id===SEL?' on':'')+'" data-s="'+s.id+'">'+esc(s.name)+'</button>'}).join('')});
+  h+='</div><div class="col">';
+  var s=L.filter(function(x){return x.id===SEL})[0];
+  if(!s)h+='<div class="msg">왼쪽에서 학생을 고르세요</div>';
+  else{
+    var V=R[s.id].vac,we=addD(WK,6),days=Object.keys(V.s).filter(function(d){return d>=WK&&d<=we}).sort();
+    var offs=(V.off||[]).filter(function(o){return o.d>=WK&&o.d<=we});
+    h+='<div class="hero"><b>'+esc(s.name)+'</b><small>'+pattern(V)+'</small></div>';
+    h+='<div class="wk"><button data-w="-7">‹</button><span>'+lb(WK)+' ~ '+lb(we)+'</span><button data-w="7">›</button></div>';
+    h+='<div class="zone zA"><div class="zh"><span>학원</span><span></span></div><div class="zb">';
+    var all=days.map(function(d){return {d:d,o:0}}).concat(offs.map(function(o){return {d:o.d,o:o}})).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
+    if(!all.length)h+='<div class="empty">이 주에는 등원일이 없습니다</div>';
+    all.forEach(function(x){
+      if(x.o){h+='<div class="grp">'+lb(x.d)+'</div><div class="nc">NO CLASS'+(x.o.w&&x.o.w!=='휴무'?' · '+esc(x.o.w):'')+'</div>';return}
+      var S=V.s[x.d];h+='<div class="grp">'+lb(x.d)+'</div>'+((S.it||[]).filter(function(i){return i.id!=='rv'}).map(function(i){return itemHtml(i,V)}).join('')||'<div class="empty">담긴 항목 없음</div>')});
+    h+='</div></div>';
+    var LB=V.lib||{},ref=[['ea','어법제대로 분석'],['ej','어법제대로 변형'],['ex','어법제대로 추가문제']].filter(function(r){return LB[r[0]]||(r[0]==='ex'&&LB.ej)});
+    if(ref.length)h+='<div class="zone zR"><div class="zh"><span>어법 참고자료</span><span></span></div><div class="zb">'+ref.map(function(r){return '<div class="it"><div><b>'+r[1]+'</b></div><span class="tg app">앱 연결</span></div>'}).join('')+'</div></div>';
+    var HW=(V.h&&V.h[WK]&&V.h[WK].it)||[];
+    h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">'+(HW.length?HW.map(function(i){return itemHtml(i,V)}).join(''):'<div class="empty">담긴 숙제가 없습니다</div>')+'</div></div>';
+  }
+  h+='</div></div>';$('app').innerHTML=h}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login]');if(!t)return;
+  if(t.dataset.login){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(){$('app').innerHTML='<div class="msg">로그인하지 못했습니다</div>'});return}
+  if(t.dataset.s){SEL=t.dataset.s;draw();return}
+  if(t.dataset.w){WK=addD(WK,+t.dataset.w);draw()}});
+onAuthStateChanged(auth,async function(u){
+  if(!u){$('app').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br><button data-login="1">로그인</button></div>';return}
+  $('who').textContent='읽기 전용';
+  try{
+    var m=await getDoc(doc(db,'hw_c','master'));ST=(JSON.parse(m.data().j).s||[]).filter(function(s){return /고|중3/.test((s.grade||'')+(s.cls||''))});
+    await Promise.all(ST.map(function(s){return getDoc(doc(db,'vday',s.id,'days','reg')).then(function(sn){if(sn.exists())R[s.id]=sn.data()}).catch(function(){})}));
+    draw()}catch(err){$('app').innerHTML='<div class="msg">불러오지 못했습니다</div>'}});
+</script>
+</body>
+</html>
