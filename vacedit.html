@@ -142,7 +142,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[
   if(t.dataset.w){WK=addD(WK,+t.dataset.w);draw()}});
 onAuthStateChanged(auth,async function(u){
   if(!u){$('app').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br><button data-login="1">로그인</button></div>';return}
-  $('who').textContent='읽기 전용';
+  $('who').textContent='학습 편집';
   try{
     var m=await getDoc(doc(db,'hw_c','master'));ST=(JSON.parse(m.data().j).s||[]).filter(function(s){return /고|중3/.test((s.grade||'')+(s.cls||''))});
     ST.unshift({id:'vedsample',name:'김샘플 (체험)'});await Promise.all(ST.map(function(s){return getDoc(doc(db,'vday',s.id,'days','reg')).then(function(sn){if(sn.exists())R[s.id]=sn.data()}).catch(function(){})}));
