@@ -83,14 +83,33 @@ async function editSeries(sid,rem,add){var ref=doc(db,'vday',sid,'days','reg'),r
   up['vac.s']=s;up['vac.tot']=tot;tx.update(ref,up)});var s2=await getDoc(ref);R[sid]=s2.data();return res}
 function pick(tp,label){var V=R[SEL].vac;if(REP){var rid=REP;REP='';MSG='';editSeries(SEL,rid,{tpl:tp,wd:null}).then(function(r){MSG=r.r?(r.a?r.a+'회를 '+label+' (으)로 바꿨습니다':'뺐습니다. 새 자료는 이미 그 날짜에 있어 따로 담지 않았습니다')+(r.a&&r.a<r.r?' (이미 있는 '+(r.r-r.a)+'회는 제외)':''):'오늘 이후에 바꿀 날짜가 없습니다';draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(VIEW==='mat'){var w={};wdOf(V).forEach(function(x){w[x]=1});ADD={tpl:tp,n:label,wd:w,start:TODAY,end:V.end};POP2=null}else{POP2={n:label,tpl:tp};ADD=null}draw()}
-function libItems(){var M={};ST.forEach(function(x){var V=R[x.id]&&R[x.id].vac;if(!V||!V.s)return;Object.keys(V.s).forEach(function(d){(V.s[d].it||[]).forEach(function(i){if(i.id==='mm'&&!/\/$/.test(i.u||''))return;var k=[i.id,i.n,i.t||'',i.u||''].join('|');if(!M[k])M[k]={id:i.id,n:i.n,t:i.t||'',u:i.u||''}})})});return Object.keys(M).map(function(k){return M[k]})}
-var FOLD=[['단어',['dv','dvr']],['미니모의고사',['mm']],['실전모의고사',['mock']],['해석',['ss','chum']],['나만의 단어장',['rv']]];
+var BASE=[
+{id:'dv',n:'더블보카 Core 시험',u:'/via/dvcore/'},
+{id:'dv',n:'더블보카 Pro 시험',u:'/via/dvpro/'},
+{id:'dvr',n:'더블보카 Core 시험 틀린 것 다시 쓰기',u:'https://nolbada.github.io/vita/dvt.html'},
+{id:'daily',n:'데일리보카 H',u:'/via/daily/h/'},
+{id:'daily',n:'데일리보카 M',u:'/via/daily/m/'},
+{id:'daily',n:'데일리보카 B',u:'/via/daily/b/'},
+{id:'vl',n:'보카링크',u:'/via/vocalink/'},
+{id:'mm',n:'미니모고 단어테스트 · 문제풀기 · 분석',u:'/via-high/h/minimock/h1/'},
+{id:'mm',n:'미니모고 단어테스트 · 문제풀기 · 분석',u:'/via-high/h/minimock/h2/'},
+{id:'mm',n:'미니모고 단어테스트 · 문제풀기 · 분석',u:'/via-high/h/minimock/h3/'},
+{id:'mock',n:'실전모의고사 70분',t:'고1',u:'/via/mogo/real/g1/'},
+{id:'mock',n:'실전모의고사 70분',t:'고2',u:'/via/mogo/real/g2/'},
+{id:'mock',n:'실전모의고사 70분',t:'고3',u:'/via/mogo/real/g3/'},
+{id:'ss',n:'천일문S 해석',u:'/via/sj/'},
+{id:'chum',n:'천일문S 해석 & 첨삭 및 제출',t:'손해석 · 첨삭본 확인 · 다시 쓰기',u:'/via/wn/chum/'},
+{id:'ed',n:'데일리어법',u:'/via/eobeop-daily/'},
+{id:'es',n:'어법 문장분석',u:'/via/eobeop-sentence/'},
+{id:'gg',n:'문법 기출 풀기',u:'/via/giche-grammar/'}];
+function libItems(){var ids={};BASE.forEach(function(b){ids[b.id]=1});var M=BASE.map(function(b){return {id:b.id,n:b.n,t:b.t||'',u:b.u||''}}),seen={};ST.forEach(function(x){var V=R[x.id]&&R[x.id].vac;if(!V||!V.s)return;Object.keys(V.s).forEach(function(d){(V.s[d].it||[]).forEach(function(i){if(ids[i.id]||i.id==='rv')return;var k=[i.id,i.n,i.u||''].join('|');if(seen[k])return;seen[k]=1;M.push({id:i.id,n:i.n,t:i.t||'',u:i.u||''})})})});return M}
+var FOLD=[['단어',['dv','dvr','daily','vl']],['미니모의고사',['mm']],['실전모의고사',['mock']],['해석',['ss','chum']],['어법·문법',['ed','es','gg']]];
 function lbl(q){var g=/minimock\/h(\d)\//.exec(q.u||'');return q.n+(g?' · 고'+g[1]:'')+(q.t?' · '+q.t:'')}
-function libHtml(s){if(!s)return '';var V=R[s.id].vac,we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we}).sort();LIBC=libItems().sort(function(p,q){return lbl(p)<lbl(q)?-1:1});var h='<div class="col lib"><div class="gh">자료실</div>';
+function libHtml(s){if(!s)return '';var V=R[s.id].vac,we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we}).sort();LIBC=libItems();var h='<div class="col lib"><div class="gh">자료실</div>';
   if(ADD){h+='<div class="ic" style="margin-bottom:8px"><b style="color:var(--ink)">'+esc(ADD.n)+'</b> 요일'+wdOf(V).map(function(x){return '<button data-awd="'+x+'"'+(ADD.wd[x]?' style="font-weight:700;border-color:var(--ink)"':'')+'>'+DAY[x]+'</button>'}).join('')+'<input type="date" id="as" value="'+ADD.start+'"> ~ <input type="date" id="ae" value="'+ADD.end+'"><button data-aok="1">담기</button><button data-sx="1">취소</button></div>'}
   if(POP2)h+='<div class="ic" style="margin-bottom:8px"><b style="color:var(--ink)">'+esc(POP2.n)+'</b> 담을 날짜'+(ds.length?ds.map(function(x){return '<button data-addto="'+x+'">'+lb(x)+'</button>'}).join(''):' 이 주에 등원일이 없습니다')+'<button data-pc2="1">취소</button></div>';
   h+='<div class="ic" style="margin-bottom:8px"><input id="nsn" placeholder="새 스텝 이름 (자료 없는 할 일)" style="flex:1;min-width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit"><button data-ns="1">스텝 담기</button></div>';
-  FOLD.forEach(function(f){var items=LIBC.filter(function(q){return f[1].indexOf(q.id)>=0});if(!items.length)return;h+='<button class="sb" data-f="'+f[0]+'">'+f[0]+' <small>'+items.length+'</small></button>';if(OPENF[f[0]])items.forEach(function(q){h+='<div class="it"><div><b>'+esc(lbl(q))+'</b></div><span class="ic" style="width:auto"><button data-lib="'+LIBC.indexOf(q)+'">'+(REP?'교체':'담기')+'</button></span></div>'})});
+  FOLD.forEach(function(f){var items=LIBC.filter(function(q){return f[1].indexOf(q.id)>=0});if(!items.length)return;h+='<button class="sb" data-f="'+f[0]+'">'+f[0]+' <small>'+items.length+'</small></button>';if(OPENF[f[0]]!==false)items.forEach(function(q){h+='<div class="it"><div><b>'+esc(lbl(q))+'</b></div><span class="ic" style="width:auto"><button data-lib="'+LIBC.indexOf(q)+'">'+(REP?'교체':'담기')+'</button></span></div>'})});
   return h+'</div>'}
 async function addItem(id,d,tpl){var ref=doc(db,'vday',id,'days','reg');await runTransaction(db,async function(tx){var sn=await tx.get(ref),V=sn.data().vac,S=V.s&&V.s[d];if(!S)throw new Error('no date');var s=Object.assign({},V.s),tot=Object.assign({},V.tot||{});s[d]=Object.assign({},S,{it:(S.it||[]).concat([tpl])});if(tpl.id in tot)tot[tpl.id]++;tx.update(ref,{'vac.s':s,'vac.tot':tot})});var s2=await getDoc(ref);R[id]=s2.data()}
 function ctlRow(V,d,ix){var k=d+'|'+ix;if(POP&&POP.d===d&&POP.i===ix){if(POP.k==='mv'){var we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we&&x!==d}).sort();return '<div class="ic">옮길 날짜'+(ds.length?ds.map(function(x){return '<button data-mvto="'+x+'">'+lb(x)+'</button>'}).join(''):' 이 주에 다른 등원일이 없습니다')+'<button data-pc="1">취소</button></div>'}
@@ -154,7 +173,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[
   if(t.dataset.srmok){var rid2=t.dataset.srmok;SRM='';MSG='';editSeries(SEL,rid2,null).then(function(r){MSG=r.r?'오늘부터 '+r.r+'회를 뺐습니다':'오늘 이후에 뺄 항목이 없습니다';draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(t.dataset.mv||t.dataset.rm){var q=(t.dataset.mv||t.dataset.rm).split('|');POP={k:t.dataset.mv?'mv':'rm',d:q[0],i:+q[1]};draw();return}
   if(t.dataset.pc){POP=null;draw();return}
-  if(t.dataset.f){OPENF[t.dataset.f]=!OPENF[t.dataset.f];draw();return}
+  if(t.dataset.f){OPENF[t.dataset.f]=OPENF[t.dataset.f]===false;draw();return}
   if(t.dataset.lib){var q2=LIBC[+t.dataset.lib],tp0={id:q2.id,n:q2.n};if(q2.t)tp0.t=q2.t;if(q2.u)tp0.u=q2.u;pick(tp0,lbl(q2));return}
   if(t.dataset.ns){var nm=($('nsn').value||'').trim();if(!nm){MSG='스텝 이름을 적어 주세요';draw();return}MSG='';pick({id:'st'+Date.now().toString(36),n:nm},nm);return}
   if(t.dataset.pc2){POP2=null;draw();return}
