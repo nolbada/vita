@@ -78,6 +78,7 @@ function matHtml(V){var S=sers(V),h='<div class="zone zA"><div class="zh"><span>
     else h+='<div class="ic"><button data-srep="'+o.id+'">교체</button><button data-srm="'+o.id+'">빼기</button></div>'});
   if(!S.length)h+='<div class="empty">담긴 자료 없음</div>';
   return h+'</div></div>'}
+async function resetSample(){var ref=doc(db,'vday','vedsample','days','reg'),bs=doc(db,'vday','vedsample','days','base');await runTransaction(db,async function(tx){var b=await tx.get(bs);if(!b.exists())throw new Error('nobase');tx.update(ref,{vac:b.data().vac,done:deleteField()})});var s2=await getDoc(ref);R['vedsample']=s2.data()}
 async function editSeries(sid,rem,add){var ref=doc(db,'vday',sid,'days','reg'),res={r:0,a:0};await runTransaction(db,async function(tx){res={r:0,a:0};var sn=await tx.get(ref),dat=sn.data(),V=dat.vac,done=dat.done||{},s=Object.assign({},V.s),tot=Object.assign({},V.tot||{}),up={},rd=[],ds=Object.keys(s).sort();
   if(rem){ds.forEach(function(d){if(d<TODAY)return;var S=s[d],A=S.it||[],B=[],map={};A.forEach(function(it,j){if(it.id===rem){res.r++;return}map[j]=B.length;B.push(it)});if(B.length===A.length)return;rd.push(d);var nv={};Object.keys(map).forEach(function(j){var v=done[skey(S.n,+j)];if(v!==undefined)nv[skey(S.n,map[j])]=v});for(var j=0;j<A.length;j++){var k=skey(S.n,j);if(nv[k]!==undefined){if(done[k]!==nv[k])up['done.'+k]=nv[k]}else if(done[k]!==undefined)up['done.'+k]=deleteField()}s[d]=Object.assign({},S,{it:B})});if(rem in tot)tot[rem]=Math.max(0,tot[rem]-res.r)}
   if(add){var td=add.wd?ds.filter(function(d){return d>=add.start&&d<=add.end&&add.wd.indexOf(parse(d).getDay())>=0}):rd;td.forEach(function(d){var S=s[d],B=(S.it||[]).slice();if(B.some(function(x){return x.id===add.tpl.id}))return;B.push(add.tpl);s[d]=Object.assign({},S,{it:B});res.a++;if(add.tpl.id in tot)tot[add.tpl.id]++})}
@@ -146,7 +147,7 @@ function draw(){
   else{
     var V=R[s.id].vac,we=addD(WK,6),days=Object.keys(V.s).filter(function(d){return d>=WK&&d<=we}).sort();
     var offs=(V.off||[]).filter(function(o){return o.d>=WK&&o.d<=we});
-    h+=(MSG?'<div class="nc">'+esc(MSG)+'</div>':'')+'<div class="hero"><b>'+esc(s.name)+'</b><small>'+pattern(V)+'</small></div>';
+    h+=(MSG?'<div class="nc">'+esc(MSG)+'</div>':'')+'<div class="hero"><b>'+esc(s.name)+'</b><small>'+pattern(V)+'</small></div>'+(s.id==='vedsample'?'<div class="ic" style="margin:6px 0"><button data-rs="1">체험 처음 상태로</button></div>':'');
     h+='<div class="ic" style="margin:6px 0"><button data-vw="mat"'+(VIEW==='mat'?' style="font-weight:700;border-color:var(--ink)"':'')+'>자료별</button><button data-vw="day"'+(VIEW==='day'?' style="font-weight:700;border-color:var(--ink)"':'')+'>날짜별 세부 조정</button></div>';
     if(VIEW==='mat')h+=matHtml(V);else{h+='<div class="wk"><button data-w="-7">‹</button><span>'+lb(WK)+' ~ '+lb(we)+'</span><button data-w="7">›</button></div>';
     h+='<div class="zone zA"><div class="zh"><span>학원</span><span></span></div><div class="zb">';
@@ -162,8 +163,9 @@ function draw(){
     h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">'+(HW.length?HW.map(function(i){return itemHtml(i,V)}).join(''):'<div class="empty">담긴 숙제가 없습니다</div>')+'</div></div>';
   }
   h+='</div>'+libHtml(s)+'</div>';$('app').innerHTML=h}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall],[data-mv],[data-rm],[data-mvto],[data-rmok],[data-pc],[data-f],[data-lib],[data-ns],[data-addto],[data-pc2],[data-vw],[data-srm],[data-srmok],[data-srep],[data-sx],[data-awd],[data-aok]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall],[data-mv],[data-rm],[data-mvto],[data-rmok],[data-pc],[data-f],[data-lib],[data-ns],[data-addto],[data-pc2],[data-rs],[data-vw],[data-srm],[data-srmok],[data-srep],[data-sx],[data-awd],[data-aok]');if(!t)return;
   if(t.dataset.login){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(){$('app').innerHTML='<div class="msg">로그인하지 못했습니다</div>'});return}
+  if(t.dataset.rs){if(SEL!=='vedsample')return;REP='';SRM='';ADD=null;MSG='';resetSample().then(function(){MSG='김샘플을 처음 상태로 되돌렸습니다';draw()}).catch(function(){MSG='되돌리지 못했습니다';draw()});return}
   if(t.dataset.vw){VIEW=t.dataset.vw;REP='';SRM='';ADD=null;POP=null;POP2=null;draw();return}
   if(t.dataset.srm){SRM=t.dataset.srm;REP='';draw();return}
   if(t.dataset.srep){REP=t.dataset.srep;SRM='';ADD=null;draw();return}
