@@ -12,7 +12,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,'Noto Sans KR','Malgun Gothic',sans-serif}
 .top{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
 .top b{font-size:16px}.top span{color:#B9C4DF;font-size:13px}
-.wrap{display:grid;grid-template-columns:230px 1fr;gap:12px;padding:12px;max-width:980px;margin:0 auto}
+.wrap{display:grid;grid-template-columns:230px 1fr 290px;gap:12px;padding:12px;max-width:1300px;margin:0 auto}
+.lib{align-self:start}
 .col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
 .gh{font-size:12px;font-weight:700;color:var(--sub);margin:8px 4px 4px}
 .sb{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;margin-bottom:4px;font:inherit;cursor:pointer}
@@ -40,6 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,
 .gb{float:right;display:inline-flex;gap:4px}.gb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
 .msg{padding:30px;text-align:center;color:var(--sub)}
 .msg button{margin-top:10px;padding:9px 18px;border:1px solid #BCC7DA;border-radius:9px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:1100px){.wrap{grid-template-columns:230px 1fr}.lib{grid-column:1/-1}}
 @media(max-width:800px){.wrap{grid-template-columns:1fr}}
 </style>
 </head>
@@ -65,7 +67,16 @@ function addD(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
 var ST=[],R={},SEL='',WK=monOf(iso(kst()));
 function pattern(V){var set={};Object.keys(V.s||{}).forEach(function(d){set[parse(d).getDay()]=1});var k=Object.keys(set).map(Number).sort().join('');return k==='136'?'월수토':k==='246'?'화목토':'기타'}
 function itemHtml(it,V,d,ix){var linked=!!(it.u||(V.lib&&V.lib[it.id]));return '<div class="it'+(linked?'':' step')+'"><div><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div><span class="tg '+(linked?'app':'step')+'">'+(linked?'앱 연결':'스텝')+'</span>'+(d?ctlRow(V,d,ix):'')+'</div>'}
-var POP=null;
+var POP=null,POP2=null,OPENF={},LIBC=[];
+function libItems(){var M={};ST.forEach(function(x){var V=R[x.id]&&R[x.id].vac;if(!V||!V.s)return;Object.keys(V.s).forEach(function(d){(V.s[d].it||[]).forEach(function(i){if(i.id==='mm'&&!/\/$/.test(i.u||''))return;var k=[i.id,i.n,i.t||'',i.u||''].join('|');if(!M[k])M[k]={id:i.id,n:i.n,t:i.t||'',u:i.u||''}})})});return Object.keys(M).map(function(k){return M[k]})}
+var FOLD=[['단어',['dv','dvr']],['미니모의고사',['mm']],['실전모의고사',['mock']],['해석',['ss','chum']],['나만의 단어장',['rv']]];
+function lbl(q){var g=/minimock\/h(\d)\//.exec(q.u||'');return q.n+(g?' · 고'+g[1]:'')+(q.t?' · '+q.t:'')}
+function libHtml(s){if(!s)return '';var V=R[s.id].vac,we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we}).sort();LIBC=libItems().sort(function(p,q){return lbl(p)<lbl(q)?-1:1});var h='<div class="col lib"><div class="gh">자료실 · 학원 칸에 담기</div>';
+  if(POP2)h+='<div class="ic" style="margin-bottom:8px"><b style="color:var(--ink)">'+esc(POP2.n)+'</b> 담을 날짜'+(ds.length?ds.map(function(x){return '<button data-addto="'+x+'">'+lb(x)+'</button>'}).join(''):' 이 주에 등원일이 없습니다')+'<button data-pc2="1">취소</button></div>';
+  h+='<div class="ic" style="margin-bottom:8px"><input id="nsn" placeholder="새 스텝 이름 (자료 없는 할 일)" style="flex:1;min-width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit"><button data-ns="1">스텝 담기</button></div>';
+  FOLD.forEach(function(f){var items=LIBC.filter(function(q){return f[1].indexOf(q.id)>=0});if(!items.length)return;h+='<button class="sb" data-f="'+f[0]+'">'+f[0]+' <small>'+items.length+'</small></button>';if(OPENF[f[0]])items.forEach(function(q){h+='<div class="it"><div><b>'+esc(lbl(q))+'</b></div><span class="ic" style="width:auto"><button data-lib="'+LIBC.indexOf(q)+'">담기</button></span></div>'})});
+  return h+'</div>'}
+async function addItem(id,d,tpl){var ref=doc(db,'vday',id,'days','reg');await runTransaction(db,async function(tx){var sn=await tx.get(ref),V=sn.data().vac,S=V.s&&V.s[d];if(!S)throw new Error('no date');var s=Object.assign({},V.s),tot=Object.assign({},V.tot||{});s[d]=Object.assign({},S,{it:(S.it||[]).concat([tpl])});if(tpl.id in tot)tot[tpl.id]++;tx.update(ref,{'vac.s':s,'vac.tot':tot})});var s2=await getDoc(ref);R[id]=s2.data()}
 function ctlRow(V,d,ix){var k=d+'|'+ix;if(POP&&POP.d===d&&POP.i===ix){if(POP.k==='mv'){var we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we&&x!==d}).sort();return '<div class="ic">옮길 날짜'+(ds.length?ds.map(function(x){return '<button data-mvto="'+x+'">'+lb(x)+'</button>'}).join(''):' 이 주에 다른 등원일이 없습니다')+'<button data-pc="1">취소</button></div>'}
   return '<div class="ic">이 학생에게서 뺍니다. 완료 기록도 같이 사라집니다<button class="dg" data-rmok="1">빼기</button><button data-pc="1">취소</button></div>'}
   return '<div class="ic"><button data-mv="'+k+'">날짜 옮기기</button><button data-rm="'+k+'">빼기</button></div>'}
@@ -114,15 +125,20 @@ function draw(){
     var HW=(V.h&&V.h[WK]&&V.h[WK].it)||[];
     h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">'+(HW.length?HW.map(function(i){return itemHtml(i,V)}).join(''):'<div class="empty">담긴 숙제가 없습니다</div>')+'</div></div>';
   }
-  h+='</div></div>';$('app').innerHTML=h}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall],[data-mv],[data-rm],[data-mvto],[data-rmok],[data-pc]');if(!t)return;
+  h+='</div>'+libHtml(s)+'</div>';$('app').innerHTML=h}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall],[data-mv],[data-rm],[data-mvto],[data-rmok],[data-pc],[data-f],[data-lib],[data-ns],[data-addto],[data-pc2]');if(!t)return;
   if(t.dataset.login){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(){$('app').innerHTML='<div class="msg">로그인하지 못했습니다</div>'});return}
   if(t.dataset.mv||t.dataset.rm){var q=(t.dataset.mv||t.dataset.rm).split('|');POP={k:t.dataset.mv?'mv':'rm',d:q[0],i:+q[1]};draw();return}
   if(t.dataset.pc){POP=null;draw();return}
+  if(t.dataset.f){OPENF[t.dataset.f]=!OPENF[t.dataset.f];draw();return}
+  if(t.dataset.lib){var q2=LIBC[+t.dataset.lib];POP2={id:q2.id,n:lbl(q2),tpl:q2};draw();return}
+  if(t.dataset.ns){var nm=($('nsn').value||'').trim();if(!nm){MSG='스텝 이름을 적어 주세요';draw();return}POP2={n:nm,tpl:{id:'st'+Date.now().toString(36),n:nm}};MSG='';draw();return}
+  if(t.dataset.pc2){POP2=null;draw();return}
+  if(t.dataset.addto){var P2=POP2,dd3=t.dataset.addto,tp={id:P2.tpl.id,n:P2.tpl.n};if(P2.tpl.t)tp.t=P2.tpl.t;if(P2.tpl.u)tp.u=P2.tpl.u;POP2=null;MSG='';addItem(SEL,dd3,tp).then(function(){MSG=lb(dd3)+' 에 담았습니다';draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(t.dataset.mvto||t.dataset.rmok){var p=POP,to=t.dataset.mvto||'';POP=null;MSG='';editItem(SEL,p.d,p.i,to).then(function(){MSG=to?lb(p.d)+' → '+lb(to)+' 옮겼습니다':lb(p.d)+' 항목을 뺐습니다';draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(t.dataset.no||t.dataset.un){var on=!!t.dataset.no,dd=t.dataset.no||t.dataset.un;MSG='';setOff(SEL,dd,on).then(function(){MSG=lb(dd)+(on?' NO CLASS 적용':' NO CLASS 해제');draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(t.dataset.nall||t.dataset.uall){var dd2=t.dataset.nall||t.dataset.uall,on2=!!t.dataset.nall,key=(on2?'n':'u')+dd2;if(CONF!==key){CONF=key;draw();return}CONF='';var ids=idsFor(on2,dd2);MSG='처리 중';draw();var c=0;(async function(){for(var i=0;i<ids.length;i++){try{await setOff(ids[i],dd2,on2);c++}catch(e){}}MSG=lb(dd2)+' NO CLASS '+(on2?'적용 ':'해제 ')+c+'명'+(c<ids.length?' (실패 '+(ids.length-c)+')':'');draw()})();return}
-  if(t.dataset.s){SEL=t.dataset.s;CONF='';POP=null;draw();return}
+  if(t.dataset.s){SEL=t.dataset.s;CONF='';POP=null;POP2=null;draw();return}
   if(t.dataset.w){WK=addD(WK,+t.dataset.w);draw()}});
 onAuthStateChanged(auth,async function(u){
   if(!u){$('app').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br><button data-login="1">로그인</button></div>';return}
