@@ -810,7 +810,8 @@ function row(a,b){return '<div class="wk"><span>'+a+'</span><span>'+b+'</span></
 var o='<div class="stc"><h3>앱 기록</h3>';
 if(done||ex.length||star||rv){o+='<div class="sg" style="margin-bottom:4px">더블보카 Core</div>'+row('끝낸 Day','<b>'+done+'개</b>')+row('시험 본 Day','<b>'+ex.length+'개</b>'+(ex.length?' · '+ex.map(function(e){return 'Day'+e.d+' '+(e.s==null?'':e.s+(e.t?'/'+e.t:''))}).join(', '):''))+(star?row('별표','<b>'+star+'개</b>'):'')+(rv?row('복습 기록','<b>'+rv+'개</b>'):'')}
 if(mm.length){o+='<div class="sg" style="margin:8px 0 4px">미니모고 문제 풀이</div>'+mm.map(function(e){return row(esc(e.c),'<b>'+e.s+' / '+e.n+'</b>'+(e.t?' · '+hd(e.t,1):''))}).join('')}
-if(!(done||ex.length||star||rv||mm.length))o+='<div class="sg">아직 올라온 앱 기록 없음</div>';
+var mgs=(SU&&SU.mg)||[];if(mgs.length){o+='<div class="sg" style="margin:8px 0 4px">실전모의고사</div>'+mgs.map(function(e){return row(esc(e.m),'<b>'+esc(e.s)+'점</b> · '+esc(mgD(e.d)))}).join('')}
+if(!(done||ex.length||star||rv||mm.length||mgs.length))o+='<div class="sg">아직 올라온 앱 기록 없음</div>';
 if(d.t)o+='<div class="sg" style="margin-top:6px">마지막 올라온 때 '+hd(d.t,1)+'</div>';
 return o+'</div>'}
 function myHtml(s){var r=SU&&SU.reg;if(!r||!(r.my||[]).length)return '';var x=r.myx||{},G={},O=[];
@@ -836,7 +837,6 @@ function stuDraw(){var box=$('stbox');if(!box)return;
   var h=hwOf(s.id),ht='주간 숙제 기록 없음';if(h&&h.all){var p=[];if(h.O)p.push('O '+h.O);if(h.T)p.push('△ '+h.T);if(h.X)p.push('X '+h.X);ht='주간 숙제 '+p.join(' · ')}
   var meta=[s.cls?s.cls.replace(/^[MT]/,''):'',s.school||'',s.grade||''].filter(Boolean).join(' · ');
   var o='<div class="stc"><h2>'+esc(s.name)+chip+'</h2><div class="sg">'+esc(meta)+'</div>'+(f?'<div class="sg">오늘 '+(f.none?'시작 전':f.dn+' / '+f.rq)+(f.last?' · 마지막 '+hd(f.last,1):'')+'</div>':'')+sc+'<div class="sg" style="margin-top:6px">'+esc(ht)+'</div><div style="margin-top:10px"><button data-ed="1" style="padding:8px 16px;border:1px solid #1F2F5C;border-radius:8px;background:#1F2F5C;color:#fff;font-weight:700;cursor:pointer">열람·편집 화면 열기</button></div></div>';
-  if(SU.mg&&SU.mg.length)o+=mgCard(SU.mg);
   if(f&&f.rows.length){o+='<div class="stc"><h3>오늘의 학습</h3>'+f.rows.map(function(x){return '<div class="sr'+(x.d?' d':'')+(x.o?' o':'')+'"><div class="sk">'+(x.d?'&#10003;':'')+'</div><div><div class="sn">'+esc(x.n)+'</div><div class="sx">'+esc(x.t)+(x.ex?'\n'+x.ex.map(function(l){return esc(l)}).join('\n'):'')+'</div></div><div class="st2">'+(x.at?hd(x.at,1):'')+'</div></div>'}).join('')+'</div>'}
   else if(VAC)o+='<div class="stc" style="padding:0;overflow:hidden"><iframe data-vac="'+esc(s.id)+'" src="vac.html?s='+encodeURIComponent(s.id)+'" style="width:100%;height:900px;border:0;display:block"></iframe></div>';else o+='<div class="stc"><div class="ph">오늘 지정된 학습이 없습니다</div></div>';
   var L={reg:'평일 수업',fri:'금요일',mkp:'보충'},wk='',any=0,lastAll=0;
