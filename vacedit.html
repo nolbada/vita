@@ -29,13 +29,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,
 .zR{border:2px solid #B9C7DC;background:#EEF3FA}.zR .zh{background:#D6E0F0;color:#2F4A72}.zR .zb{background:#EEF3FA}
 .zH{border:2px dashed #C98A1B}.zH .zh{background:#FBEFD6;color:#8A5A0A}
 .grp{font-weight:700;font-size:13px;margin:6px 2px 4px}
-.it{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.it{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#fff}
 .it.step{border-style:dashed;background:#FBFBFD}
 .it b{display:block;font-size:14px}.it small{color:var(--sub);font-size:12px}
 .tg{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;flex:none}
 .tg.app{background:#E4EBFA;color:#2F5BD3}.tg.step{background:#EEF0F4;color:#5A6B7A}
 .nc{font-weight:700;color:#8A5A0A;background:#FBEFD6;border-radius:8px;padding:6px 10px;margin-bottom:6px}
 .empty{color:var(--sub);font-size:13px;padding:6px 4px}
+.ic{width:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--sub)}.ic button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;cursor:pointer}.ic button.dg{color:#B3261E;border-color:#E8B9B5}
 .gb{float:right;display:inline-flex;gap:4px}.gb button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
 .msg{padding:30px;text-align:center;color:var(--sub)}
 .msg button{margin-top:10px;padding:9px 18px;border:1px solid #BCC7DA;border-radius:9px;background:#fff;font:inherit;font-weight:700;cursor:pointer}
@@ -48,7 +49,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,runTransaction,deleteField} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var app=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"},'hwfs');
 var auth=getAuth(app),db=getFirestore(app);
 var $=function(i){return document.getElementById(i)};
@@ -63,7 +64,21 @@ function monOf(s){var d=parse(s),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);ret
 function addD(s,n){var d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
 var ST=[],R={},SEL='',WK=monOf(iso(kst()));
 function pattern(V){var set={};Object.keys(V.s||{}).forEach(function(d){set[parse(d).getDay()]=1});var k=Object.keys(set).map(Number).sort().join('');return k==='136'?'월수토':k==='246'?'화목토':'기타'}
-function itemHtml(it,V){var linked=!!(it.u||(V.lib&&V.lib[it.id]));return '<div class="it'+(linked?'':' step')+'"><div><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div><span class="tg '+(linked?'app':'step')+'">'+(linked?'앱 연결':'스텝 · 자료 없음')+'</span></div>'}
+function itemHtml(it,V,d,ix){var linked=!!(it.u||(V.lib&&V.lib[it.id]));return '<div class="it'+(linked?'':' step')+'"><div><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small></div><span class="tg '+(linked?'app':'step')+'">'+(linked?'앱 연결':'스텝')+'</span>'+(d?ctlRow(V,d,ix):'')+'</div>'}
+var POP=null;
+function ctlRow(V,d,ix){var k=d+'|'+ix;if(POP&&POP.d===d&&POP.i===ix){if(POP.k==='mv'){var we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we&&x!==d}).sort();return '<div class="ic">옮길 날짜'+(ds.length?ds.map(function(x){return '<button data-mvto="'+x+'">'+lb(x)+'</button>'}).join(''):' 이 주에 다른 등원일이 없습니다')+'<button data-pc="1">취소</button></div>'}
+  return '<div class="ic">이 학생에게서 뺍니다. 완료 기록도 같이 사라집니다<button class="dg" data-rmok="1">빼기</button><button data-pc="1">취소</button></div>'}
+  return '<div class="ic"><button data-mv="'+k+'">날짜 옮기기</button><button data-rm="'+k+'">빼기</button></div>'}
+function skey(n,i){return 1000+n*10+i}
+async function editItem(id,d,i,to){var ref=doc(db,'vday',id,'days','reg');await runTransaction(db,async function(tx){var sn=await tx.get(ref),dat=sn.data(),V=dat.vac,done=dat.done||{},S=V.s&&V.s[d];if(!S||!S.it||!S.it[i])throw new Error('gone');
+  var s=Object.assign({},V.s),tot=Object.assign({},V.tot||{}),it=S.it[i],n=S.n,A=S.it.slice(),up={},ch={};A.splice(i,1);s[d]=Object.assign({},S,{it:A});
+  function put(k,v){ch[k]=v}function del(k){ch[k]=null}
+  for(var j=i;j<S.it.length-1;j++){var nv=done[skey(n,j+1)];if(nv===undefined)del(skey(n,j));else put(skey(n,j),nv)}
+  del(skey(n,S.it.length-1));
+  if(to){var T=V.s[to];if(!T)throw new Error('no date');var B=(T.it||[]).slice(),jn=B.length;B.push(it);s[to]=Object.assign({},T,{it:B});var dv=done[skey(n,i)];if(dv!==undefined)put(skey(T.n,jn),dv)}
+  else if(it.id in tot&&tot[it.id]>0)tot[it.id]--;
+  up['vac.s']=s;up['vac.tot']=tot;Object.keys(ch).forEach(function(k){if(ch[k]===null){if(done[k]!==undefined)up['done.'+k]=deleteField()}else up['done.'+k]=ch[k]});
+  tx.update(ref,up)});var s2=await getDoc(ref);R[id]=s2.data()}
 function ctlPlan(V,ds,w){var off=(V.off||[]).slice(),s=Object.assign({},V.s),tot=Object.assign({},V.tot||{}),sk=Object.assign({},V.sk||{});
   ds.forEach(function(d){off.push({d:d,w:w||'휴무',u:1});if(s[d]){sk[d]=s[d];(s[d].it||[]).forEach(function(it){if(tot[it.id]>0)tot[it.id]--});delete s[d]}});
   off.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return {'vac.off':off,'vac.s':s,'vac.tot':tot,'vac.sk':sk}}
@@ -92,7 +107,7 @@ function draw(){
     if(!all.length)h+='<div class="empty">이 주에는 등원일이 없습니다</div>';
     all.forEach(function(x){
       if(x.o){h+='<div class="grp">'+lb(x.d)+(x.o.u?btn('un',x.d):'')+'</div><div class="nc">NO CLASS'+(x.o.w&&x.o.w!=='휴무'?' · '+esc(x.o.w):'')+'</div>';return}
-      var S=V.s[x.d];h+='<div class="grp">'+lb(x.d)+btn('no',x.d)+'</div>'+((S.it||[]).filter(function(i){return i.id!=='rv'}).map(function(i){return itemHtml(i,V)}).join('')||'<div class="empty">담긴 항목 없음</div>')});
+      var S=V.s[x.d];h+='<div class="grp">'+lb(x.d)+btn('no',x.d)+'</div>'+((S.it||[]).map(function(i,ix){return [i,ix]}).filter(function(q){return q[0].id!=='rv'}).map(function(q){return itemHtml(q[0],V,x.d,q[1])}).join('')||'<div class="empty">담긴 항목 없음</div>')});
     h+='</div></div>';
     var LB=V.lib||{},ref=[['ea','어법제대로 분석'],['ej','어법제대로 변형'],['ex','어법제대로 추가문제']].filter(function(r){return LB[r[0]]||(r[0]==='ex'&&LB.ej)});
     if(ref.length)h+='<div class="zone zR"><div class="zh"><span>어법 참고자료</span><span></span></div><div class="zb">'+ref.map(function(r){return '<div class="it"><div><b>'+r[1]+'</b></div><span class="tg app">앱 연결</span></div>'}).join('')+'</div></div>';
@@ -100,11 +115,14 @@ function draw(){
     h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">'+(HW.length?HW.map(function(i){return itemHtml(i,V)}).join(''):'<div class="empty">담긴 숙제가 없습니다</div>')+'</div></div>';
   }
   h+='</div></div>';$('app').innerHTML=h}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall],[data-mv],[data-rm],[data-mvto],[data-rmok],[data-pc]');if(!t)return;
   if(t.dataset.login){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(){$('app').innerHTML='<div class="msg">로그인하지 못했습니다</div>'});return}
+  if(t.dataset.mv||t.dataset.rm){var q=(t.dataset.mv||t.dataset.rm).split('|');POP={k:t.dataset.mv?'mv':'rm',d:q[0],i:+q[1]};draw();return}
+  if(t.dataset.pc){POP=null;draw();return}
+  if(t.dataset.mvto||t.dataset.rmok){var p=POP,to=t.dataset.mvto||'';POP=null;MSG='';editItem(SEL,p.d,p.i,to).then(function(){MSG=to?lb(p.d)+' → '+lb(to)+' 옮겼습니다':lb(p.d)+' 항목을 뺐습니다';draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(t.dataset.no||t.dataset.un){var on=!!t.dataset.no,dd=t.dataset.no||t.dataset.un;MSG='';setOff(SEL,dd,on).then(function(){MSG=lb(dd)+(on?' NO CLASS 적용':' NO CLASS 해제');draw()}).catch(function(){MSG='저장하지 못했습니다';draw()});return}
   if(t.dataset.nall||t.dataset.uall){var dd2=t.dataset.nall||t.dataset.uall,on2=!!t.dataset.nall,key=(on2?'n':'u')+dd2;if(CONF!==key){CONF=key;draw();return}CONF='';var ids=idsFor(on2,dd2);MSG='처리 중';draw();var c=0;(async function(){for(var i=0;i<ids.length;i++){try{await setOff(ids[i],dd2,on2);c++}catch(e){}}MSG=lb(dd2)+' NO CLASS '+(on2?'적용 ':'해제 ')+c+'명'+(c<ids.length?' (실패 '+(ids.length-c)+')':'');draw()})();return}
-  if(t.dataset.s){SEL=t.dataset.s;CONF='';draw();return}
+  if(t.dataset.s){SEL=t.dataset.s;CONF='';POP=null;draw();return}
   if(t.dataset.w){WK=addD(WK,+t.dataset.w);draw()}});
 onAuthStateChanged(auth,async function(u){
   if(!u){$('app').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br><button data-login="1">로그인</button></div>';return}
