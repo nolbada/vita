@@ -195,7 +195,7 @@ function MGOK(it){return !!(it&&it.id==='mock'&&R.mgd&&R.mgd[String(it.t||'').re
 async function mgFill(){R.mgd={};if(DEMO)return;try{var lim=addD(TODAY,2),nm={};Object.keys(V.s||{}).forEach(function(d){if(d>lim)return;(V.s[d].it||[]).forEach(function(it){if(it.id==='mock'&&it.t)nm[String(it.t).replace(/^실모\s*/,'')]=1})});var gs={};Object.keys(nm).forEach(function(n){var q=/^고(\d)\s+(\d+년\d+월)/.exec(n);if(q)(gs[q[1]]=gs[q[1]]||[]).push([n,q[2]])});for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));if(!d.exists())continue;var m=/var YM=(\{[^}]*\});/.exec(d.data().j||'');if(!m)continue;var ym=JSON.parse(m[1].replace(/'/g,'"'));for(var z of gs[g]){var c=Object.keys(ym).filter(function(k){return ym[k]===z[1]})[0];if(!c)continue;var x=await getDoc(doc(DB,'mg_in',uid+'_'+c));if(x.exists())R.mgd[z[0]]=1}}}catch(e){}}
 function skey(n,i){return 1000+n*10+i}
 function offOf(d){var r=null;(V.off||[]).forEach(function(o){if(o.d===d)r=o});return r}
-function weekDates(){var m=monOf(TODAY),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
+function CM(){return monOf(V&&V.start&&TODAY<V.start?V.start:TODAY)} function weekDates(){var m=CM(),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
 function defTab(){var w=weekDates();if(!w.length)return '';if(w.indexOf(TODAY)>-1)return TODAY;for(var i=0;i<w.length;i++)if(w[i]>=TODAY)return w[i];return w[w.length-1]}
 function chk(wk,id){var a=(R.hc[wk]||{})[id];return Array.isArray(a)?a:[]}
 function mmwT(){var w=R.mmw,K=w?Object.keys(w):[];if(!K.length)return '';K.sort(function(x,y){return ((w[y].last||{}).at||0)-((w[x].last||{}).at||0)});var q=w[K[0]]||{},f=q.first||q.last;return f?'단어테스트 '+K.length+'쪽 응시 · 최근 처음 점수 '+f.sc+' / '+f.n:''}
@@ -212,7 +212,7 @@ function expct(){
 function sessCount(){var n=0;Object.keys(V.s).forEach(function(d){if(d<=TODAY)n++});return n}
 
 function render(){
-  var wk=monOf(TODAY),wn=Math.floor((pd(wk)-pd(monOf(V.start)))/604800000)+1;
+  var wk=CM(),wn=Math.floor((pd(wk)-pd(monOf(V.start)))/604800000)+1;
   $('sub').textContent=(V.rn||'로드맵')+' · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작 · 이번 주 단어 '+wstat().live.toLocaleString('ko-KR');
   $('p1').innerHTML=heroH()+todayH();$('p2').innerHTML=progH();$('p3').innerHTML=libH();
 }
@@ -241,11 +241,11 @@ function todayH(){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div>'+pileH()+'</div></div>';
   }
   var LB=Object.assign({},V.lib||{});if(LB.ej&&!LB.ex)LB.ex='/via/eobeop-jedaero/add/';var hasRef=!!(LB.ea||LB.ej);if(hasRef){h+='<div class=\"zone zR\"><div class=\"zh\"><span>어법 참고자료</span><span></span></div><div class=\"zb\">';[['ea','어법제대로 분석','문장 어법 분석'],['ej','어법제대로 변형','변형문제 해설'],['ex','어법제대로 추가문제','추가문제 해설']].forEach(function(g){if(LB[g[0]])h+='<div class=\"fr\"><div class=\"tx\"><b>'+g[1]+'</b><small>'+g[2]+'</small></div><button class=\"go\" data-u=\"'+esc(LB[g[0]])+'\">링크 ›</button></div>'});h+='</div></div>'}
-  var H=V.h[monOf(TODAY)];
+  var H=V.h[CM()];
   h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">';
   if(H)(H.it||[]).forEach(function(it){
-    var a=chk(monOf(TODAY),it.id),cells='',nx=-1;
-    (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l);cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+monOf(TODAY)+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
+    var a=chk(CM(),it.id),cells='',nx=-1;
+    (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l);cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+CM()+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).some(function(b){return !b.bonus})&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
@@ -258,7 +258,7 @@ function progH(){
   AR.forEach(function(a){var t=T[a[0]]||0;if(!t)return;var d=Math.min(c[a[0]],t),p=Math.round(d/t*1000)/10,m=Math.min(100,Math.round((e[a[0]]||0)/t*1000)/10);
     h+='<div class="ar2"><div class="hd"><b>'+a[1]+'</b><span>'+Math.round(p)+'%</span></div><div class="bar"><i style="width:'+p+'%;--k:'+a[2]+'"></i><u style="left:'+m+'%"></u></div><small>'+t+a[3]+' 중 '+d+a[3]+(a[0]==='mm'?' · 하나 더 푼 것 포함':'')+'</small></div>'});
   if(!(V.lib&&(V.lib.ea||V.lib.ej)))h+='<div class="ar2 wait"><div class="hd"><b>어법</b><span style="color:var(--sub);font-size:13px">연동 후 표시</span></div></div>';
-  var late=[];Object.keys(V.h).sort().forEach(function(wk){if(wk>=monOf(TODAY))return;(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i]&&!b.bonus)late.push({it:it,b:b,l:it.n+' '+(it.id==='mw'?b.l+'일차':b.l)})})})});
+  var late=[];Object.keys(V.h).sort().forEach(function(wk){if(wk>=CM())return;(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i]&&!b.bonus)late.push({it:it,b:b,l:it.n+' '+(it.id==='mw'?b.l+'일차':b.l)})})})});
   if(late.length){h+='<div class="sec">밀린 학습</div>';late.slice(0,6).forEach(function(x){h+='<div class="late"><span>'+esc(x.l)+'</span>'+((x.b.u||x.it.u)?'<button data-u="'+esc(x.b.u||x.it.u)+'">이어서</button>':'')+'</div>'})}
   var ex=(V.off||[]).filter(function(o){return o.d>=TODAY});
   if(ex.length){h+='<div class="sec">앞으로 쉬는 날</div>';ex.forEach(function(o){h+='<div class="ex">'+labw(o.d)+' · '+esc(o.w||'휴무')+'</div>'})}
