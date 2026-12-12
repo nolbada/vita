@@ -49,7 +49,7 @@ body.sel #pane{display:flex}
     <div id="list"><div class="msg">불러오는 중</div></div>
     <div id="pane">
       <div class="pcol">
-        <div class="bar"><button id="back">목록</button><b id="nm"></b><button id="ck">보기만</button><button id="rf">새로고침</button></div>
+        <div class="bar"><button id="back">목록</button><b id="nm"></b><button id="cl">체험</button><button id="ck">보기만</button><button id="rf">새로고침</button></div>
         <iframe id="phone" title="학생 화면"></iframe>
       </div>
       <div id="ecol"><div class="bar"><b>학습 편집</b></div><iframe id="edit" title="학습 편집"></iframe></div>
@@ -59,7 +59,7 @@ body.sel #pane{display:flex}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,getDoc,doc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,getDoc,doc,updateDoc,deleteField} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
 var app=initializeApp(CFG,'hwfs'),auth=getAuth(app),db=getFirestore(app);
 var $=function(i){return document.getElementById(i)};
@@ -77,17 +77,25 @@ function show(){
   var id=decodeURIComponent((location.hash||'').slice(1));SEL=id;
   document.body.classList.toggle('sel',!!id);
   var s=ST.filter(function(x){return x.id===id})[0];
-  if(s){$('nm').textContent=s.name;var q='?s='+encodeURIComponent(id);
-    if($('phone').dataset.id!==id){$('phone').src='vac.html'+q;$('edit').src='vacedit.html'+q;$('phone').dataset.id=id;CK=false;$('ck').textContent='보기만'}}
+  if(id!=='vedsample')CL='';$('cl').style.display=id==='vedsample'?'none':'';if(s){$('nm').textContent=(id==='vedsample'&&CL)?CL+' 체험':s.name;var q='?s='+encodeURIComponent(id);
+    if($('phone').dataset.id!==id){$('phone').src='vac.html'+q;$('edit').src='vacedit.html'+q;$('phone').dataset.id=id;CK=!!AC;AC=false;$('ck').textContent=CK?'확인 처리 켬':'보기만'}}
   else{$('phone').removeAttribute('src');$('edit').removeAttribute('src');delete $('phone').dataset.id}
   drawList();
 }
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.dataset.id){location.hash='#'+encodeURIComponent(t.dataset.id)}
   else if(t.id==='back'){location.hash=''}
+  else if(t.id==='cl'){clone()}
   else if(t.id==='ck'){CK=!CK;t.textContent=CK?'확인 처리 켬':'보기만';guard()}
   else if(t.id==='rf'){var f=$('phone');if(f.src)f.src=f.src}});
-var CK=false;
+var CK=false,AC=false,CL='';
+async function clone(){var id=SEL;if(!id||id==='vedsample')return;var b=$('cl');b.textContent='복사 중';
+try{var sn=await getDoc(doc(db,'vday',id,'days','reg'));var x=sn.data()||{},u={t:Date.now()};
+['vac','done','hc','my','myx','rml','wt'].forEach(function(k){u[k]=x[k]===undefined?deleteField():x[k]});
+var s=ST.filter(function(z){return z.id===id})[0];if(u.vac&&u.vac.name!==undefined)u.vac=Object.assign({},u.vac,{name:s.name+' (체험)'});
+await updateDoc(doc(db,'vday','vedsample','days','reg'),u);CL=s.name;AC=true;b.textContent='체험';
+if(SEL==='vedsample'){$('phone').dataset.id='';show()}else location.hash='#vedsample'}
+catch(e){b.textContent='실패 다시';}}
 function guard(){try{var d=$('phone').contentDocument;if(!d||!d.body)return;if(!d.__g){d.__g=1;d.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-sk],[data-u]');if(!x)return;if(x.hasAttribute('data-sk')&&CK)return;e.stopPropagation();e.preventDefault()},true)}
 var n=[].slice.call(d.querySelectorAll('div,p,span')).filter(function(x){return !x.children.length&&/^선생님 보기/.test(x.textContent)})[0];if(n)n.style.display=CK?'':'none'}catch(e){}}
 $('phone').addEventListener('load',function(){guard();setTimeout(guard,600);setTimeout(guard,1800)});
