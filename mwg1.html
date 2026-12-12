@@ -62,7 +62,15 @@ function all(){var m={},r=[];D.forEach(function(s){s.c.forEach(function(c){if(!m
 function pool(n){if(n==='my')return MY.slice();if(/^d\d$/.test(n)){var r=[];(DY[+n[1]-1]||[]).forEach(function(x){r=r.concat(x.c)});return r}if(n==='all')return all();var s=D.filter(function(x){return x.n===n})[0];return s?s.c.slice():[]}
 function sh(a){a=a.slice();for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function home(){if(isMy){setpMy();return}key='';var h='<h1>'+EXT+'</h1><div class="s">'+EXT+' 단어</div><div class="g">';
+var ALLM=/[?&]all=1/.test(location.search)&&!isMy;
+function dyOf(D){var tot=D.reduce(function(a,x){return a+x.c.length},0),out=[[]],run=0,k=1;D.forEach(function(x,j){out[out.length-1].push(x);run+=x.c.length;while(k<5&&j<D.length-1&&Math.abs(run+D[j+1].c.length-tot*k/5)>Math.abs(run-tot*k/5)){out.push([]);k++}});return out}
+var HXO=String(rn);
+function hubAll(){key='';var gl=(String(EXT).split(' ')[1]||''),ks=Object.keys(ALL).sort(function(a,b){return a-b}),h='<h1>'+gl+' 실전 모의고사 단어</h1><div class="s">'+ks.length+'회분</div>';
+ks.forEach(function(n){var dy=dyOf(ALL[n]),tw=ALL[n].reduce(function(a,x){return a+x.c.length},0),on=HXO===n;h+='<button class="ch dd" data-hx="'+n+'" style="width:100%;margin-top:8px;background:'+(on?'#E3ECFB':'#fff')+'"><span>'+n+'회<small>'+(RNM[n]||'')+'</small></span><span>'+tw+'단어 '+(on?'▴':'▾')+'</span></button>';
+if(on){h+='<div style="padding:6px 0 4px 10px">';dy.forEach(function(d,j){var c=0;d.forEach(function(x){c+=x.c.length});var a='';if(d.length){var s1=d[0].n.split('~')[0],s2=d[d.length-1].n.split('~').pop();a=(s1==s2?s1:s1+'~'+s2)+'번'}var bt=null;try{bt=parseFloat(localStorage.getItem('mwb_'+n+'_d'+(j+1)))}catch(e){}h+='<button class="ch dd" data-hd="'+n+'|'+(j+1)+'" style="width:100%;margin-top:6px"><span>'+(j+1)+'일차<small>'+a+(bt>0?' · 최고 '+bt.toFixed(1)+'초':'')+'</small></span><span>'+c+'단어</span></button>'});h+='</div>'}});
+$('a').innerHTML=h+'<button class="b" data-m="back" style="width:100%;margin-top:14px">돌아가기</button>'}
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.hx){HXO=HXO===t.dataset.hx?'':t.dataset.hx;hubAll();return}if(t.dataset.hd){var p=t.dataset.hd.split('|');location.href=location.pathname+'?r='+p[0]+'&f=1&all=1&d='+p[1]}});
+function home(){if(isMy){setpMy();return}if(ALLM){hubAll();return}key='';var h='<h1>'+EXT+'</h1><div class="s">'+EXT+' 단어</div><div class="g">';
 var wd=new Date().getDay();DY.forEach(function(d,j){var c=0;d.forEach(function(x){c+=x.c.length});var a='';if(d.length){var s1=d[0].n.split('~')[0],s2=d[d.length-1].n.split('~').pop();a=(s1==s2?s1:s1+'~'+s2)+'번'}h+='<button class="ch dd" data-n="d'+(j+1)+'"><span>'+(j+1)+'일차'+(wd===j+1?' · 오늘':'')+'<small>'+a+'</small></span><span>'+c+'단어</span></button>'});
 h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</small></button>';
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
