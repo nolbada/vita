@@ -49,7 +49,7 @@ body.sel #pane{display:flex}
     <div id="list"><div class="msg">불러오는 중</div></div>
     <div id="pane">
       <div class="pcol">
-        <div class="bar"><button id="back">목록</button><b id="nm"></b><button id="rf">새로고침</button></div>
+        <div class="bar"><button id="back">목록</button><b id="nm"></b><button id="ck">보기만</button><button id="rf">새로고침</button></div>
         <iframe id="phone" title="학생 화면"></iframe>
       </div>
       <div id="ecol"><div class="bar"><b>학습 편집</b></div><iframe id="edit" title="학습 편집"></iframe></div>
@@ -78,14 +78,19 @@ function show(){
   document.body.classList.toggle('sel',!!id);
   var s=ST.filter(function(x){return x.id===id})[0];
   if(s){$('nm').textContent=s.name;var q='?s='+encodeURIComponent(id);
-    if($('phone').dataset.id!==id){$('phone').src='vac.html'+q;$('edit').src='vacedit.html'+q;$('phone').dataset.id=id}}
+    if($('phone').dataset.id!==id){$('phone').src='vac.html'+q;$('edit').src='vacedit.html'+q;$('phone').dataset.id=id;CK=false;$('ck').textContent='보기만'}}
   else{$('phone').removeAttribute('src');$('edit').removeAttribute('src');delete $('phone').dataset.id}
   drawList();
 }
 document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.dataset.id){location.hash='#'+encodeURIComponent(t.dataset.id)}
   else if(t.id==='back'){location.hash=''}
+  else if(t.id==='ck'){CK=!CK;t.textContent=CK?'확인 처리 켬':'보기만';guard()}
   else if(t.id==='rf'){var f=$('phone');if(f.src)f.src=f.src}});
+var CK=false;
+function guard(){try{var d=$('phone').contentDocument;if(!d||!d.body)return;if(!d.__g){d.__g=1;d.addEventListener('click',function(e){var x=e.target.closest&&e.target.closest('[data-sk],[data-u]');if(!x)return;if(x.hasAttribute('data-sk')&&CK)return;e.stopPropagation();e.preventDefault()},true)}
+var n=[].slice.call(d.querySelectorAll('div,p,span')).filter(function(x){return !x.children.length&&/^선생님 보기/.test(x.textContent)})[0];if(n)n.style.display=CK?'':'none'}catch(e){}}
+$('phone').addEventListener('load',function(){guard();setTimeout(guard,600);setTimeout(guard,1800)});
 $('edit').addEventListener('load',function(){try{var d=$('edit').contentDocument,s=d.createElement('style');s.id='ecss';s.textContent='.top{display:none}.wrap{padding:8px!important}.wrap>.col:first-child{display:none}@media(min-width:700px){.wrap{grid-template-columns:1fr 280px!important}}';d.head.appendChild(s)}catch(e){}});
 window.addEventListener('hashchange',show);
 onAuthStateChanged(auth,async function(u){
