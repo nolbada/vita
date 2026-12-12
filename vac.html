@@ -305,7 +305,7 @@ async function openLink(u){
   if(DEMO){location.href=u;return}
   try{sessionStorage.setItem('vita-in','1');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk')}catch(e){}
   var po='';try{po=(localStorage.getItem('dv-owner')||'').replace(/\s+/g,'')}catch(e){}
-  wnSet();await Promise.race([Promise.all([pullProg(po),cpv()]),new Promise(function(r){setTimeout(r,2500)})]);location.href=u}
+  wnSet();try{Promise.all([pullProg(po),cpv()]).catch(function(){})}catch(e){}await new Promise(function(r){setTimeout(r,300)});location.href=u}
 $('out').onclick=async function(){
   wnOff();try{sessionStorage.removeItem('vita-in');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk');localStorage.removeItem('vita-tab')}catch(e){}
   try{await signOut(auth)}catch(e){}await mout();
