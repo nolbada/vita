@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>학생 화면 모음</title>
+<style>
+:root{--navy:#1F2F5C;--ink:#1D2433;--sub:#6B7689;--line:#DDE3EE;--bg:#F3F5FA;--acc:#2F5BD3}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,'Noto Sans KR','Malgun Gothic',sans-serif}
+button{font:inherit;cursor:pointer}
+.app{display:flex;flex-direction:column;height:100%}
+.top{background:var(--navy);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex:none}
+.top b{font-size:16px}.top span{color:#B9C4DF;font-size:13px}
+.top .sp{flex:1}
+.body{flex:1;min-height:0;display:flex}
+#list{overflow:auto;padding:10px;width:100%;background:#fff}
+.gh{font-size:12px;font-weight:700;color:var(--sub);margin:12px 4px 4px}
+.sb{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;margin-bottom:6px}
+.sb small{color:var(--sub);font-size:12px}
+.sb.on{background:#E4EBFA;border-color:#9DB4EE}
+#pane{display:none;flex:1;min-width:0}
+#phone,#edit{border:0;background:#fff;width:100%;flex:1}
+.msg{padding:30px;text-align:center;color:var(--sub)}
+body.sel #list{display:none}
+body.sel #pane{display:flex}
+.pcol{flex:1;display:flex;flex-direction:column;min-width:0}
+#ecol{display:none}
+@media(min-width:900px){
+  #list{width:250px;flex:none;border-right:1px solid var(--line)}
+  #pane{display:flex}
+  body.sel #list{display:block}
+  .pcol{flex:none;width:410px;border-right:1px solid var(--line)}
+  #ecol{display:flex;flex:1;min-width:0;flex-direction:column}
+  #back{display:none}
+}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.bar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>학생 화면 모음</b><span id="who"></span><i class="sp"></i></div>
+  <div class="body">
+    <div id="list"><div class="msg">불러오는 중</div></div>
+    <div id="pane">
+      <div class="pcol">
+        <div class="bar"><button id="back">목록</button><b id="nm"></b><button id="rf">새로고침</button></div>
+        <iframe id="phone" title="학생 화면"></iframe>
+      </div>
+      <div id="ecol"><div class="bar"><b>학습 편집</b></div><iframe id="edit" title="학습 편집"></iframe></div>
+    </div>
+  </div>
+</div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,getDoc,doc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+var CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
+var app=initializeApp(CFG,'hwfs'),auth=getAuth(app),db=getFirestore(app);
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var ST=[],SEL='',WD={mon:'월',tue:'화',wed:'수',thu:'목',fri:'금',sat:'토',sun:'일'};
+function dayTxt(v){return (v.days||[]).map(function(d){return WD[d]||d}).join('')}
+function drawList(){
+  var g={};ST.forEach(function(s){var k=s.sample?'체험':(s.grade||'')||'기타';(g[k]=g[k]||[]).push(s)});
+  var keys=Object.keys(g).sort(function(a,b){return a==='체험'?-1:b==='체험'?1:a<b?-1:1}),h='';
+  keys.forEach(function(k){h+='<div class="gh">'+esc(k)+'</div>';g[k].sort(function(a,b){return a.name<b.name?-1:1}).forEach(function(s){
+    h+='<button class="sb'+(s.id===SEL?' on':'')+'" data-id="'+esc(s.id)+'"><span>'+esc(s.name)+'</span><small>'+esc(s.dt||'')+'</small></button>'})});
+  $('list').innerHTML=h||'<div class="msg">방학형 학생이 없습니다</div>';
+}
+function show(){
+  var id=decodeURIComponent((location.hash||'').slice(1));SEL=id;
+  document.body.classList.toggle('sel',!!id);
+  var s=ST.filter(function(x){return x.id===id})[0];
+  if(s){$('nm').textContent=s.name;var q='?s='+encodeURIComponent(id);
+    if($('phone').dataset.id!==id){$('phone').src='vac.html'+q;$('edit').src='vacedit.html'+q;$('phone').dataset.id=id}}
+  else{$('phone').removeAttribute('src');$('edit').removeAttribute('src');delete $('phone').dataset.id}
+  drawList();
+}
+document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.id){location.hash='#'+encodeURIComponent(t.dataset.id)}
+  else if(t.id==='back'){location.hash=''}
+  else if(t.id==='rf'){var f=$('phone');if(f.src)f.src=f.src}});
+window.addEventListener('hashchange',show);
+onAuthStateChanged(auth,async function(u){
+  if(!u){$('list').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br>VITA 보드에서 로그인한 뒤 새로고침해 주세요</div>';return}
+  try{
+    var m=await getDoc(doc(db,'hw_c','master'));var all=(JSON.parse(m.data().j).s||[]);
+    var rows=await Promise.all(all.map(function(s){return getDoc(doc(db,'vday',s.id,'days','reg')).then(function(sn){return sn.exists()&&sn.data().vac?{id:s.id,name:s.name,grade:s.grade||'',dt:dayTxt(sn.data().vac)}:null}).catch(function(){return null})}));
+    ST=rows.filter(Boolean);
+    var sm=await getDoc(doc(db,'vday','vedsample','days','reg')).catch(function(){return null});
+    if(sm&&sm.exists())ST.unshift({id:'vedsample',name:'김샘플',grade:'',sample:1,dt:'체험'});
+    show();
+  }catch(err){$('list').innerHTML='<div class="msg">불러오지 못했습니다</div>'}
+});
+</script>
+</body>
+</html>
