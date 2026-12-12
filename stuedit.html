@@ -113,6 +113,7 @@ input.s,#cq{width:100%;height:36px;border:1px solid #BCC7DA;border-radius:8px;pa
 <div id="lg" class="login"><h1>학생개별</h1><button id="gl">Google로 로그인</button><div class="err" id="le"></div></div>
 <div id="app" class="hide">
   <div class="bar1"><select id="ssel"></select><div class="tabs" id="tabs"></div><span class="seg"><button id="mv" class="on">열람</button><button id="me">편집</button></span></div>
+  <div class="bar2 hide" id="dbar"></div>
   <div class="bar2 hide" id="ebar"><button class="btn" id="undo">되돌리기</button><button class="btn" id="rall">이 탭 오늘 체크 지우기</button><button class="btn hide" id="sat"></button><button class="btn" id="apply">다른 학생에게 적용</button><span class="sp"></span><button class="btn main" id="send">학생에게 보내기</button></div>
   <div class="wrap2">
     <div class="col" id="left"></div>
@@ -401,7 +402,7 @@ function mapT(d){
 async function load(id){
   if(DATA[id])return DATA[id];
   var o={dirty:{}};
-  for(var i=0;i<TABS.length;i++){var k=TABS[i][0],sn=await getDoc(dayRef(id,k));o[k]=mapT(sn.exists()?sn.data():null)}
+  for(var i=0;i<TABS.length;i++){var k=TABS[i][0],sn=await getDoc(dayRef(id,k));o[k]=mapT(sn.exists()?sn.data():null);if(k==='reg')o.wd=(sn.exists()&&sn.data().wd)||null}
   DATA[id]=o;return o;
 }
 async function loadCfg(){
@@ -483,6 +484,7 @@ async function sendDoc(id,k){
   });
   var out={items:T.items.map(function(it){var x={n:it.n,t:it.t};if(it.u)x.u=it.u;if(it.c)x.c=it.c;if(it.r)x.r=it.r;var ar=itemArea(it);if(ar)x.a=ar;return x}),done:nd,fin:nf,start:old.start||0,t:Date.now()};
   if(k==='mkp')out.on=T.on;
+  if(k==='reg'&&DATA[id].wd)out.wd=DATA[id].wd;
   for(var q in old){if(!(q in out))out[q]=old[q]}
   await setDoc(r,out);
   T.items.forEach(function(it,ni){it.o=ni;it.f=!!nf[ni]});
@@ -565,8 +567,33 @@ function drawSel(){
   Object.keys(seen).forEach(function(c){h+='<optgroup label="'+esc(c)+'">'+seen[c].map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===SEL?' selected':'')+'>'+esc(s.name)+'</option>'}).join('')+'</optgroup>'});
   $('ssel').innerHTML=h;
 }
+var WDN=['월','화','수','목'];
+function wdOf(){var d=DATA[SEL],w=d&&d.wd;return {reg:(w&&w.reg)||'월',reg2:(w&&w.reg2)||'수'}}
+function tabLb(t){if(t[0]==='reg'&&DATA[SEL]){var w=wdOf();return '평일 '+w.reg+'·'+w.reg2}return t[1]}
+function drawDays(){
+  var el=$('dbar');if(!el)return;
+  if(!EDIT||!DATA[SEL]){el.classList.add('hide');return}
+  var w=wdOf(),D=DATA[SEL],fr=D.fri&&D.fri.items.length>0,sa=!!(D.mkp&&D.mkp.on);
+  var h='<b style="font-size:13px;margin-right:4px">수업 요일</b>';
+  ['월','화','수','목','금','토'].forEach(function(n){
+    var on=(n===w.reg||n===w.reg2)||(n==='금'&&fr)||(n==='토'&&sa);
+    h+='<button class="btn" data-dy="'+n+'" style="min-width:42px;'+(on?'background:var(--navy);border-color:var(--navy);color:#fff':'')+'">'+n+'</button>';
+  });
+  el.innerHTML=h;el.classList.remove('hide');
+}
+function dayPick(n){
+  var D=DATA[SEL];if(!D)return;
+  if(n==='금'){TAB='fri';INS=-1;watch();draw();return}
+  if(n==='토'){var T=D.mkp;if(!T)return;T.on=!T.on;DIRTY[SEL+'|mkp']=1;TAB='mkp';INS=-1;watch();draw();return}
+  var w=wdOf(),sel=[w.reg,w.reg2];
+  if(sel.indexOf(n)>=0)return;
+  sel.push(n);sel.shift();
+  sel.sort(function(a,b){return WDN.indexOf(a)-WDN.indexOf(b)});
+  D.wd={reg:sel[0],reg2:sel[1],fri:'금',mkp:'토'};
+  DIRTY[SEL+'|reg']=1;draw();
+}
 function drawTabs(){
-  $('tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===TAB?'on':'')+'">'+t[1]+(DIRTY[SEL+'|'+t[0]]?' <i class="dd"></i>':'')+'</button>'}).join('');
+  $('tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===TAB?'on':'')+'">'+tabLb(t)+(DIRTY[SEL+'|'+t[0]]?' <i class="dd"></i>':'')+'</button>'}).join('');
   $('mv').className=EDIT?'':'on';$('me').className=EDIT?'on':'';
 }
 function secOf(role){return role==='플러스'?'플러스 학습':role==='참고'?'참고자료':role==='페널티'?'페널티':''}
@@ -682,7 +709,7 @@ async function saveForm(){
   window.EFM=null;drawForm();drawCat();toast('자료실에 만들었습니다');
 }
 function draw(){
-  drawSel();drawTabs();
+  drawSel();drawTabs();drawDays();
   $('right').classList[EDIT?'remove':'add']('hide');
   $('ebar').classList[EDIT?'remove':'add']('hide');
   EDIT?drawEdit():drawView();
@@ -786,6 +813,7 @@ document.addEventListener('click',function(ev){
   if(t.tagName==='A')return;
   if(t.id==='mv'){EDIT=false;INS=-1;draw();return}
   if(t.id==='me'){if(!CFGOK){toast('목록을 불러오지 못해 편집할 수 없습니다');return}EDIT=true;draw();return}
+  if(d.dy){dayPick(d.dy);return}
   if(d.tab){TAB=d.tab;INS=-1;watch();draw();return}
   if(d.ins!==undefined){INS=INS===+d.ins?-1:+d.ins;draw();return}
   if(d.add){var p=d.add.split('|'),e=byN(+p[0]);if(e)opAdd(e,+p[1],null,INS>=0?INS:null);return}
