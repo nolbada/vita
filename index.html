@@ -125,10 +125,10 @@ input:focus{outline:2px solid var(--main);border-color:transparent}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,setPersistence,browserLocalPersistence,inMemoryPersistence,signInWithEmailAndPassword,updatePassword,signOut,onAuthStateChanged,initializeAuth,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,collection,getDocs,getDoc,doc,updateDoc,deleteField} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,initializeFirestore,collection,getDocs,getDoc,doc,updateDoc,deleteField} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var app=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"},'vita');
 var TAB=false;try{if(/[?&]tablet=1/.test(location.search))localStorage.setItem('vita-tablet','1');TAB=localStorage.getItem('vita-tablet')==='1'}catch(e){}
-var auth=getAuth(app),db=getFirestore(app);
+var auth=getAuth(app),db=initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
 /* 책(독해/단어 앱)과 같은 로그인으로 이어지게: 기본 앱 로그인도 같이 함 */
 var A2=null;function a2(){if(A2)return A2;var ap=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"});try{A2=getAuth(ap)}catch(e){A2=getAuth(ap)}return A2}
 async function mir(n,pw){try{var x=a2();await setPersistence(x,browserLocalPersistence);await signInWithEmailAndPassword(x,em(n),pw)}catch(e){}}
