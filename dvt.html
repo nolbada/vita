@@ -108,40 +108,39 @@ function show(){
   if(!KEY&&ks.length===1)KEY=ks[0];
   if(KEY&&T[KEY]){view(T[KEY]);return}
   $('ttl').textContent='더블보카 첨삭';$('sub').textContent='';
-  $('bd').innerHTML=ks.map(function(k){var t=T[k],r=calc(t);return '<button class="ls" data-k="'+esc(k)+'"><em>'+r.sc+'점</em><b>'+esc(t.n)+'</b><small>'+esc(t.dt||'')+'</small></button>'}).join('');
+  $('bd').innerHTML=ks.map(function(k){var t=T[k],r=calc(t);return '<button class="ls" data-k="'+esc(k)+'"><em>X '+r.no+'</em><b>'+esc(t.n)+'</b><small>'+esc(t.dt||'')+'</small></button>'}).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.ls'),function(b){b.onclick=function(){KEY=b.dataset.k;view(T[KEY])}});
 }
-function pts(a,k){if(a===''||a==null)return 0;if(a===k)return 1;if(k==='×')return -2;return -1}
-function calc(t){var sc=0,mx=0,p1=0,m1=0;
-  (t.p1||[]).forEach(function(q){var s=0;q.o.forEach(function(o){s+=pts(o.a,o.k);mx++;m1++});q._s=s;p1+=s});
-  var p2=0;(t.p2||[]).forEach(function(q){var s=q.a?(q.a===q.k?1:-1):0;q._s=s;p2+=s;mx++});
-  var p3=0;if(t.p3){var q=t.p3,s=q.a?(q.a===q.k?1:-1):0;q._s=s;p3=s;mx++}
-  return {sc:p1+p2+p3,mx:mx,p1:p1,p2:p2,p3:p3,m1:m1}}
+function calc(t){var ok=0,no=0;
+  (t.p1||[]).forEach(function(q){var s=0,n=0;q.o.forEach(function(o){if(o.a===o.k){ok++;s++}else no++;n++});q._s=s;q._n=n});
+  (t.p2||[]).forEach(function(q){var g=q.a===q.k;if(g)ok++;else no++;q._s=g?1:0;q._n=1});
+  if(t.p3){var q=t.p3,g=q.a===q.k;if(g)ok++;else no++;q._s=g?1:0;q._n=1}
+  return {ok:ok,no:no}}
 function mk(a,k){
-  if(a===''||a==null)return '<span class="a b">비움</span>';
+  if(a===''||a==null)return '<span class="a x">비움</span>';
   return a===k?'<span class="a o">'+esc(a)+'</span>':'<span class="a x">'+esc(a)+'</span>'}
 var CN=['','①','②','③','④','⑤'];
 function ckh(c){if(!c||!c.length)return '';return '<div class="cks">'+c.map(function(p){return '<div class="ck"><span class="en">'+esc(p[0])+'</span><span class="ko">'+esc(p[1])+'</span></div>'}).join('')+'</div>'}
 function view(t){
   var r=calc(t);$('ttl').textContent=t.n;$('sub').textContent=(t.nm?t.nm+' · ':'')+(t.dt||'');
   $('lst').classList.toggle('hide',Object.keys(T).length<2);
-  var h='<div class="sc"><big>'+r.sc+'<small>점</small></big><div class="pt">관계 판정 <em>'+r.p1+'</em> · 방향 <em>'+r.p2+'</em> · 요약문 <em>'+r.p3+'</em><br>만점 '+r.mx+'점</div></div>';
+  var h='<div class="sc"><big>X '+r.no+'<small>개</small></big><div class="pt">O <em>'+r.ok+'</em>개 · X <em>'+r.no+'</em>개<br>틀린 것(X)을 다시 써 보세요</div></div>';
   if((t.p1||[]).length){h+='<h2>Ⅰ 관계 판정</h2>';
     t.p1.forEach(function(q){
-      h+='<div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">'+esc(q.h)+'</span><span class="m">'+esc(q.hm||'')+'</span><span class="qs'+(q._s>0?' ok':'')+'">'+(q._s>0?'+':'')+q._s+'</span></div>';
+      h+='<div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">'+esc(q.h)+'</span><span class="m">'+esc(q.hm||'')+'</span><span class="qs'+(q._s===q._n?' ok':'')+'">'+(q._s===q._n?'O':'X '+(q._n-q._s))+'</span></div>';
       h+='<div class="th"><span>보기</span><span>내 답</span><span>정답</span><span>뜻</span></div>';
       q.o.forEach(function(o){var ok=o.a===o.k;
         h+='<div class="r '+(ok?'ok':'no')+'"><span class="e">'+esc(o.w)+'</span>'+mk(o.a,o.k)+'<span class="k">'+esc(o.k)+'</span><span class="t">'+esc(o.m)+'</span></div>'});
       h+='</div>'});}
   if((t.p2||[]).length){h+='<h2>Ⅱ 방향이 다른 하나</h2>';
     t.p2.forEach(function(q){
-      h+='<div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">정답 '+CN[q.k]+' '+esc(q.o[q.k-1].w)+'</span><span class="qs'+(q._s>0?' ok':'')+'">'+(q._s>0?'+':'')+q._s+'</span></div>';
+      h+='<div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">정답 '+CN[q.k]+' '+esc(q.o[q.k-1].w)+'</span><span class="qs'+(q._s===q._n?' ok':'')+'">'+(q._s===q._n?'O':'X '+(q._n-q._s))+'</span></div>';
       if(q.nt)h+='<div class="sm">'+esc(q.nt)+'</div>';
       q.o.forEach(function(o,i){var n=i+1,mine=q.a===n,right=q.k===n;
         h+='<div class="opt'+(right?' k':'')+(right&&mine?' ok':'')+'"><span class="c'+(mine?' mine':'')+(right?' right':'')+'">'+CN[n]+'</span><div><span class="e">'+esc(o.w)+'</span>'+(mine&&!right?'<span class="tg me">내 답</span>':'')+(right?'<span class="tg '+(mine?'ok':'an')+'">'+(mine?'맞음':'정답')+'</span>':'')+'<div class="t">'+esc(o.m)+'</div></div></div>'});
       if(!q.a)h+='<div class="sm">내 답 비움</div>';
       h+='</div>'});}
-  if(t.p3){var q=t.p3;h+='<h2>Ⅲ 요약문</h2><div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">정답 '+CN[q.k]+'</span><span class="qs'+(q._s>0?' ok':'')+'">'+(q._s>0?'+':'')+q._s+'</span></div>';
+  if(t.p3){var q=t.p3;h+='<h2>Ⅲ 요약문</h2><div class="q"><div class="qh"><span class="n">'+q.n+'</span><span class="w">정답 '+CN[q.k]+'</span><span class="qs'+(q._s===q._n?' ok':'')+'">'+(q._s===q._n?'O':'X '+(q._n-q._s))+'</span></div>';
     h+='<div class="ps">'+q.s.map(function(s,i){return '<details class="s"><summary><i>'+(i+1)+'</i>'+esc(s.e)+'</summary>'+ckh(s.c)+'<div class="k">'+esc(s.k)+'</div></details>'}).join('')+'</div>';
     h+='<div class="sum">'+esc(q.sum.e)+'</div>'+ckh(q.sum.c)+'<div class="sumk">'+esc(q.sum.k)+'</div>';
     q.o.forEach(function(o,i){var n=i+1,mine=q.a===n,right=q.k===n;
