@@ -51,7 +51,7 @@ a{text-decoration:none}
 .gr{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:13px}
 .gr span{opacity:.8}
 .gr b{font-size:13px;background:rgba(255,255,255,.14);padding:3px 10px;border-radius:10px;font-weight:600}
-.wnv{display:flex;align-items:center;gap:6px;margin:0 0 10px}.wnv b{flex:1;text-align:center;font-size:14px;color:var(--navy)}.wnv button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--navy)}.wnv button:disabled{opacity:.35}
+.wnv{display:flex;align-items:center;gap:6px;margin:0 0 10px;background:#E8ECF3;border-radius:16px;padding:8px 10px}.wnv .wc{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}.wnv b{font-size:14px;color:var(--navy)}.wnv small{font-size:11px;color:#6B7585}.wnv button{border:0;background:none;font-size:22px;line-height:1;padding:4px 14px;color:var(--navy)}.wnv .wh{font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:#fff}.wnv button:disabled{opacity:.3}
 .pv{display:flex;gap:6px;margin:0 0 10px}
 .pv button{flex:1;padding:10px 0;border-radius:18px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--sub)}
 .pv button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -198,8 +198,9 @@ function skey(n,i){return 1000+n*10+i}
 function offOf(d){var r=null;(V.off||[]).forEach(function(o){if(o.d===d)r=o});return r}
 var WOFF=0;function CMR(){return monOf(V&&V.start&&TODAY<V.start?V.start:TODAY)}function CM(){return addD(CMR(),7*WOFF)} function weekDates(){var m=CM(),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
 function wkNav(){var lo=Math.round((pd(monOf(V.start))-pd(CMR()))/604800000),hi=Math.round((pd(monOf(V.end))-pd(CMR()))/604800000),m=CM();
- return '<div class="wnv"><button data-wv="-1"'+(WOFF<=lo?' disabled':'')+'>‹ 지난 주</button><b>'+(WOFF?labw(m)+' 주':'이번 주')+'</b>'+(WOFF?'<button data-wv="0">이번 주로</button>':'')+'<button data-wv="1"'+(WOFF>=hi?' disabled':'')+'>다음 주 ›</button></div>'}
-function defTab(){var w=weekDates();if(!w.length)return '';if(w.indexOf(TODAY)>-1)return TODAY;for(var i=0;i<w.length;i++)if(w[i]>=TODAY)return w[i];return w[w.length-1]}
+ var e=addD(m,6);return '<div class="wnv"><button data-wv="-1"'+(WOFF<=lo?' disabled':'')+' aria-label="지난 주">‹</button><div class="wc"><b>'+labw(m)+' – '+labw(e)+'</b>'+(WOFF?'<button data-wv="0" class="wh">오늘로</button>':'')+'</div><button data-wv="1"'+(WOFF>=hi?' disabled':'')+' aria-label="다음 주">›</button></div>'}
+function FL(d){if(pd(d).getDay()===6)return 'SAT';var w=weekDates().filter(function(x){return pd(x).getDay()!==6}),i=w.indexOf(d);return 'D'+(i+1)}
+function defTab(){var w=weekDates();if(!w.length)return '';if(V.free){for(var i=0;i<w.length;i++){var S=V.s[w[i]];if(S&&(S.it||[]).some(function(it,j){return it.id!=='rv'&&!R.done[skey(S.n,j)]}))return w[i]}return w[w.length-1]}if(w.indexOf(TODAY)>-1)return TODAY;for(var i=0;i<w.length;i++)if(w[i]>=TODAY)return w[i];return w[w.length-1]}
 function chk(wk,id){var a=(R.hc[wk]||{})[id];return Array.isArray(a)?a:[]}
 function mmwT(){var w=R.mmw,K=w?Object.keys(w):[];if(!K.length)return '';K.sort(function(x,y){return ((w[y].last||{}).at||0)-((w[x].last||{}).at||0)});var q=w[K[0]]||{},f=q.first||q.last;return f?'단어테스트 '+K.length+'쪽 응시 · 최근 처음 점수 '+f.sc+' / '+f.n:''}
 function counts(){
@@ -216,7 +217,7 @@ function sessCount(){var n=0;Object.keys(V.s).forEach(function(d){if(d<=TODAY)n+
 
 function render(){
   var wk=CMR(),wn=Math.floor((pd(wk)-pd(monOf(V.start)))/604800000)+1;
-  $('sub').textContent=(V.rn||'로드맵')+' · '+Math.max(1,wn)+'주차 · '+labw(V.start)+' 시작 · 이번 주 단어 '+wstat().live.toLocaleString('ko-KR');
+  $('sub').textContent=(V.rn||'로드맵')+' · '+Math.max(1,wn)+'주차 · '+(V.free?'':labw(V.start)+' 시작 · ')+'이번 주 단어 '+wstat().live.toLocaleString('ko-KR');
   $('p1').innerHTML=heroH()+todayH();$('p2').innerHTML=progH();$('p3').innerHTML=libH();
 }
 function lastSat(){var d=new Date(Date.now()+9*3600000);return new Date(d.getTime()-((d.getUTCDay()+1)%7)*86400000).toISOString().slice(0,10)}
@@ -233,19 +234,19 @@ function pileH(){var w=wstat();return '<div class="pile" data-u="'+mwU()+'"><div
 function todayH(){
   var w=weekDates(),h='';
   if(!w.length)return '<div class="msg">이번 주는 등원이 없습니다</div>';
-  h+=wkNav()+'<div class="pv" id="pv">'+w.map(function(d){var o=offOf(d);return '<button data-d="'+d+'" class="'+(d===CURD?'on ':'')+(o?'off':'')+'">'+WD[pd(d).getDay()]+' '+lab(d)+'</button>'}).join('')+'</div>';
+  h+=wkNav()+'<div class="pv" id="pv">'+w.map(function(d){var o=offOf(d);return '<button data-d="'+d+'" class="'+(d===CURD?'on ':'')+(o?'off':'')+'">'+(V.free?FL(d):WD[pd(d).getDay()]+' '+lab(d))+'</button>'}).join('')+'</div>';
   var S=V.s[CURD],o=offOf(CURD);
   if(S){
-    h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span></span></div><div class="zb">';
+    h+='<div class="zone zA"><div class="zh"><span>학원 '+(V.free?FL(CURD):labw(CURD))+'</span><span></span></div><div class="zb">';
     var PR=['dv','mm','mock','ss','chum','rv'];(S.it||[]).map(function(it,i){return [it,i]}).filter(function(q){return q[0].id!=='rv'}).sort(function(x,y){var a=PR.indexOf(x[0].id),b=PR.indexOf(y[0].id);return (a<0?9:a)-(b<0?9:b)||x[1]-y[1]}).forEach(function(q){var it=q[0],i=q[1],k=skey(S.n,i),on=!!R.done[k]||MGOK(it);
       h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(on?' dn':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||(it.id==='mm'?mmwT():''))+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'</div>'});
     h+=((S.it||[]).some(function(x){return x.id==='rv'})?pileW():pileH())+'</div></div>';
   }else if(o){
-    h+='<div class="zone zA"><div class="zh"><span>학원 '+labw(CURD)+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div>'+pileH()+'</div></div>';
+    h+='<div class="zone zA"><div class="zh"><span>학원 '+(V.free?FL(CURD):labw(CURD))+'</span><span>휴무</span></div><div class="zb"><div class="ex">'+esc(o.w||'이날은 학원이 쉽니다')+'</div>'+pileH()+'</div></div>';
   }
   var LB=Object.assign({},V.lib||{});if(LB.ej&&!LB.ex)LB.ex='/via/eobeop-jedaero/add/';var hasRef=!!(LB.ea||LB.ej);if(hasRef){h+='<div class=\"zone zR\"><div class=\"zh\"><span>어법 참고자료</span><span></span></div><div class=\"zb\">';[['ea','어법제대로 분석','문장 어법 분석'],['ej','어법제대로 변형','변형문제 해설'],['ex','어법제대로 추가문제','추가문제 해설']].forEach(function(g){if(LB[g[0]])h+='<div class=\"fr\"><div class=\"tx\"><b>'+g[1]+'</b><small>'+g[2]+'</small></div><button class=\"go\" data-u=\"'+esc(LB[g[0]])+'\">링크 ›</button></div>'});h+='</div></div>'}
   var H=V.h[CM()];
-  h+='<div class="zone zH"><div class="zh"><span>'+(WOFF?labw(CM())+' 주 숙제':'이번 주 숙제')+'</span><span>순서·요일 자유</span></div><div class="zb">';
+  h+='<div class="zone zH"><div class="zh"><span>'+'주간 숙제'+'</span><span>순서·요일 자유</span></div><div class="zb">';
   if(H)(H.it||[]).forEach(function(it){
     var a=chk(CM(),it.id),cells='',nx=-1;
     (it.b||[]).forEach(function(b,i){if(nx<0&&!a[i]&&!b.bonus)nx=i;var lb=it.id==='mw'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l);cells+='<div class="ck'+(a[i]?' a':'')+'" data-wk="'+CM()+'" data-id="'+it.id+'" data-bi="'+i+'"><i></i><span>'+esc(lb)+'</span></div>'});
