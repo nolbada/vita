@@ -185,15 +185,21 @@ async function boot(){
   try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
   V=R.vac;
   if(!V){if(MODE==='s'){location.replace('index.html?std=1');return}$('p1').innerHTML='<div class="msg">이 학생은 방학형 계획이 없습니다</div>';return}
-  R.done=R.done||{};R.hc=R.hc||{};mgFill().then(function(){try{render()}catch(e){}});
+  R.done=R.done||{};R.hc=R.hc||{};mgFill().then(function(){try{sqRes()}catch(e){}try{render()}catch(e){}});
   if(MODE==='s'&&!DEMO)stampMy();
   if(DEMO){$('tbn').classList.remove('hide');$('tbn').textContent='체험 화면 · 가짜 학생 자료입니다. 누르는 기록은 저장되지 않습니다'}else if(MODE==='s')$('out').classList.remove('hide');else{$('tbn').classList.remove('hide');$('tbn').textContent='선생님 보기 · 학원 칸을 누르면 완료 표시가 됩니다'}
   $('who').textContent=(V.name||me)+(MODE==='s'?'님':'');
   CURD=defTab();
   render();
 }
+function sqRes(){if(!V||!V.sq||!V.sq.length)return;var Q=V.sq,cur=0;while(cur<Q.length&&R.mgd&&R.mgd[Q[cur].n])cur++;
+  var sl=[];Object.keys(V.s||{}).sort().forEach(function(d){(V.s[d].it||[]).forEach(function(it){if(it.sq&&it.id==='mock')sl.push(d)})});
+  var m0=monOf(TODAY),jc=sl.length,i;for(i=0;i<sl.length;i++){if(sl[i]>=m0){jc=i;break}}
+  function qa(d){var j=sl.indexOf(d);if(j<0)return null;var k=cur+(j-jc);k=k<0?0:(k>=Q.length?Q.length-1:k);return Q[k]}
+  Object.keys(V.s||{}).forEach(function(d){var q=qa(d);if(!q)return;(V.s[d].it||[]).forEach(function(it){if(!it.sq)return;if(it.id==='mock')it.t='실모 '+q.n;else if(it.id==='mws')it.u='/vita/mw.html?r='+q.r+'&f=1'})});
+  Object.keys(V.h||{}).forEach(function(mon){var q=qa(addD(mon,5));if(!q)return;(V.h[mon].it||[]).forEach(function(it){if(!it.sq||it.id!=='mw')return;it.t='실모 '+q.n+' · '+q.d.join(' · ')+'단어';it.u='/vita/mw.html?r='+q.r+'&f=1';it.b=q.d.map(function(x,k){return {l:String(k+1),nw:x,u:'/vita/mw.html?r='+q.r+'&d='+(k+1)+'&f=1&wk='+mon}})})})}
 function MGOK(it){return !!(it&&it.id==='mock'&&R.mgd&&R.mgd[String(it.t||'').replace(/^실모\s*/,'')])}
-async function mgFill(){R.mgd={};if(DEMO)return;try{var lim=addD(TODAY,2),nm={};Object.keys(V.s||{}).forEach(function(d){if(d>lim)return;(V.s[d].it||[]).forEach(function(it){if(it.id==='mock'&&it.t)nm[String(it.t).replace(/^실모\s*/,'')]=1})});var gs={};Object.keys(nm).forEach(function(n){var q=/^고(\d)\s+(\d+년\d+월)/.exec(n);if(q)(gs[q[1]]=gs[q[1]]||[]).push([n,q[2]])});for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));if(!d.exists())continue;var m=/var YM=(\{[^}]*\});/.exec(d.data().j||'');if(!m)continue;var ym=JSON.parse(m[1].replace(/'/g,'"'));for(var z of gs[g]){var c=Object.keys(ym).filter(function(k){return ym[k]===z[1]})[0];if(!c)continue;var x=await getDoc(doc(DB,'mg_in',uid+'_'+c));if(x.exists())R.mgd[z[0]]=1}}}catch(e){}}
+async function mgFill(){R.mgd={};if(DEMO)return;try{var lim=addD(TODAY,2),nm={};(V.sq||[]).forEach(function(q){nm[q.n]=1});Object.keys(V.s||{}).forEach(function(d){if(d>lim)return;(V.s[d].it||[]).forEach(function(it){if(it.id==='mock'&&it.t)nm[String(it.t).replace(/^실모\s*/,'')]=1})});var gs={};Object.keys(nm).forEach(function(n){var q=/^고(\d)\s+(\d+년\d+월)/.exec(n);if(q)(gs[q[1]]=gs[q[1]]||[]).push([n,q[2]])});for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));if(!d.exists())continue;var m=/var YM=(\{[^}]*\});/.exec(d.data().j||'');if(!m)continue;var ym=JSON.parse(m[1].replace(/'/g,'"'));for(var z of gs[g]){var c=Object.keys(ym).filter(function(k){return ym[k]===z[1]})[0];if(!c)continue;var x=await getDoc(doc(DB,'mg_in',uid+'_'+c));if(x.exists())R.mgd[z[0]]=1}}}catch(e){}}
 function skey(n,i){return 1000+n*10+i}
 function offOf(d){var r=null;(V.off||[]).forEach(function(o){if(o.d===d)r=o});return r}
 var WOFF=0;function CMR(){return monOf(V&&V.start&&TODAY<V.start?V.start:TODAY)}function CM(){return addD(CMR(),7*WOFF)} function weekDates(){var m=CM(),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
@@ -204,14 +210,14 @@ function defTab(){var w=weekDates();if(!w.length)return '';if(V.free){for(var i=
 function chk(wk,id){var a=(R.hc[wk]||{})[id];return Array.isArray(a)?a:[]}
 function mmwT(){var w=R.mmw,K=w?Object.keys(w):[];if(!K.length)return '';K.sort(function(x,y){return ((w[y].last||{}).at||0)-((w[x].last||{}).at||0)});var q=w[K[0]]||{},f=q.first||q.last;return f?'단어테스트 '+K.length+'쪽 응시 · 최근 처음 점수 '+f.sc+' / '+f.n:''}
 function counts(){
-  var c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0,words:0};
+  var c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0,ck:0,nw:0,tb:0,tc:0,words:0};
   Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if((R.done[skey(S.n,i)]||MGOK(it))&&it.id in c)c[it.id]++})});
-  Object.keys(V.h).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i])return;if(it.id==='mw'){c.mw++;c.words+=b.nw||0}else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++})})});
+  Object.keys(V.h).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i])return;if(it.id==='mw'){c.mw++;c.words+=b.nw||0}else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++;else if(it.id==='tb'||it.id==='tc')c[it.id]++})})});
   return c}
 function expct(){
-  var e={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0};
+  var e={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0,ck:0,nw:0,tb:0,tc:0};
   Object.keys(V.s).forEach(function(d){if(d<=TODAY)(V.s[d].it||[]).forEach(function(it){if(it.id in e)e[it.id]++})});
-  Object.keys(V.h).forEach(function(wk){if(wk<=TODAY)(V.h[wk].it||[]).forEach(function(it){var n=(it.b||[]).filter(function(b){return !b.bonus}).length;if(it.id==='mw')e.mw+=n;else if(it.id==='ls')e.ls+=n})});
+  Object.keys(V.h).forEach(function(wk){if(wk<=TODAY)(V.h[wk].it||[]).forEach(function(it){var n=(it.b||[]).filter(function(b){return !b.bonus}).length;if(it.id==='mw')e.mw+=n;else if(it.id==='ls')e.ls+=n;else if(it.id==='tb'||it.id==='tc')e[it.id]+=n})});
   return e}
 function sessCount(){var n=0;Object.keys(V.s).forEach(function(d){if(d<=TODAY)n++});return n}
 
@@ -225,7 +231,7 @@ function wstat(){var c=counts(),my=R.my||[],mx=R.myx||{},G={},t0=Date.parse(TODA
   my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{},sr=x.src||'',L=/^(mm|mt|M)$/.test(sr)?'M':/^(sj|S)$/.test(sr)?'S':(/^(dv|D)$/.test(sr)||(x.s&&x.s.length)||(x.a&&x.a.length))?'D':'T';var g=G[k]=G[k]||{out:false,rv:false,L:L,at:0,l:''};if(x.out)g.out=true;if((x.n||0)>0)g.rv=true;if(x.at>g.at)g.at=x.at;var d=x.d||[];if(d.length&&d[d.length-1]>g.l)g.l=d[d.length-1]});
   var TW=(V&&V.tw)?Date.parse(V.tw+'T00:00:00+09:00'):0,live=0,fresh=0,rem=0,td=0;Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;if(TW&&!(g.at>=TW))return;live++;sx[g.L]++;if(!g.rv)fresh++;if(!g.l||g.l<ls)rem++;if(g.at>=t0)td++});
   return {live:live,fresh:fresh,rem:rem,td:td,sx:sx,life:Object.keys(G).length+(R.rm||0),c:c}}
-function heroH(){var w=wstat(),P=[['실전모의고사 단어',w.sx.T,'#8FB1FF'],['더블보카',w.sx.D,'#FFFFFF'],['미니모의고사',w.sx.M,'#C9B5F2'],['천일문S',w.sx.S,'#F2B864']],t=Math.max(1,w.live);
+function heroH(){var w=wstat(),P=[['실전모의고사 단어',w.sx.T,'#8FB1FF'],['더블보카',w.sx.D,'#FFFFFF'],['미니모의고사',w.sx.M,'#C9B5F2'],['천일문S',w.sx.S,'#F2B864']];P=P.filter(function(p){return (V.hide||[]).indexOf(p[0])<0});var t=Math.max(1,w.live);
   return '<div class="hero"><small>이번 주 단어</small><div class="n"><b>'+w.live.toLocaleString('ko-KR')+'</b><span>개</span>'+(w.td?'<span class="pl">오늘 +'+w.td.toLocaleString('ko-KR')+'</span>':'')+'</div><div class="stack">'+P.map(function(p){return p[1]?'<i style="width:'+(p[1]*100/t)+'%;background:'+p[2]+'"></i>':''}).join('')+'</div><div class="lg">'+P.map(function(p){return '<em style="--k:'+p[2]+'">'+p[0]+' '+p[1].toLocaleString('ko-KR')+'</em>'}).join('')+'</div><div class="lg" style="margin-top:8px"><em style="--k:transparent">지금까지 쌓인 나만의 단어 '+w.life.toLocaleString('ko-KR')+'개</em></div></div>'
   }
 function mwU(){return V&&V.tw?'/vita/mwg1.html?my=1&amp;f=1&amp;tw='+V.tw:'/vita/mw.html?my=1&amp;f=1'}
@@ -238,7 +244,7 @@ function todayH(){
   var S=V.s[CURD],o=offOf(CURD);
   if(S){
     h+='<div class="zone zA"><div class="zh"><span>학원 '+(V.free?FL(CURD):labw(CURD))+'</span><span></span></div><div class="zb">';
-    var PR=['dv','mm','mock','ss','chum','rv'];(S.it||[]).map(function(it,i){return [it,i]}).filter(function(q){return q[0].id!=='rv'}).sort(function(x,y){var a=PR.indexOf(x[0].id),b=PR.indexOf(y[0].id);return (a<0?9:a)-(b<0?9:b)||x[1]-y[1]}).forEach(function(q){var it=q[0],i=q[1],k=skey(S.n,i),on=!!R.done[k]||MGOK(it);
+    var PR=['dv','nw','mm','mock','mws','ck','ss','chum','st','rv'];(S.it||[]).map(function(it,i){return [it,i]}).filter(function(q){return q[0].id!=='rv'}).sort(function(x,y){var a=PR.indexOf(x[0].id),b=PR.indexOf(y[0].id);return (a<0?9:a)-(b<0?9:b)||x[1]-y[1]}).forEach(function(q){var it=q[0],i=q[1],k=skey(S.n,i),on=!!R.done[k]||MGOK(it);
       h+='<div class="card tc'+(it.id==='mock'?' mock':'')+(on?' dn':'')+'" data-sk="'+k+'"><span class="chip">학원</span><div class="t"><b>'+esc(it.n)+'</b><small>'+esc(it.t||(it.id==='mm'?mmwT():''))+'</small></div>'+(it.u?'<button class="go" data-u="'+esc(it.u)+'">링크 ›</button>':'')+'</div>'});
     h+=((S.it||[]).some(function(x){return x.id==='rv'})?pileW():pileH())+'</div></div>';
   }else if(o){
@@ -255,7 +261,7 @@ function todayH(){
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
   if(hasRef){h+='</div></div>'}else{h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';}
   return h}
-var AR=[['mw','실전모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회']];
+var AR=[['mw','실전모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회'],['ck','청크 시험','#6A4BB5','회'],['nw','내신 단어시험','#1F2F5C','회'],['tb','교과서 본문 해석','#2F5BD3','일차'],['tc','청크 손해석','#6A4BB5','일차']];
 function progH(){
   var c=counts(),e=expct(),T=V.tot||{},n=sessCount(),tot=Object.keys(V.s).length,h='';
   h+='<div class="span"><div>'+labw(V.start)+' ~ '+labw(V.end)+'<br><b>등원 '+tot+'회 중 '+n+'회차</b></div><div style="text-align:right">실전모의고사 단어<br><b>'+c.words.toLocaleString('ko-KR')+'개</b></div></div>';
@@ -269,10 +275,11 @@ function progH(){
   return h}
 function gi(n,s,u){return u?'<button class="gi" data-u="'+esc(u)+'"><b>'+esc(n)+'</b><small>'+esc(s)+'</small></button>':'<div class="gi dis"><b>'+esc(n)+'</b><small>'+esc(s)+'</small></div>'}
 function wtH(){var W=R.wt,T=(R.myx||{})._tr||{},h='';if(!W||!W.q||!W.d)return '';['1','2'].forEach(function(n){var d=W.d[n];if(!d||d>TODAY||!(W.q[n]||[]).length)return;var r=T[W.w+'_'+n],t=WD[pd(d).getDay()]+' '+lab(d);h+=r?'<div class="it" style="display:flex;justify-content:space-between;padding:10px 12px;font-size:14px"><span>'+t+' 시험</span><b>'+r[0]+'/'+r[1]+'</b></div>':gi(t+' 답 맞추기','','/vita/mw.html?my=1&f=1&tc='+n)});return h?'<div class="gp" style="--gc:#6B7A90;--gb:#E8ECF2"><div class="gh">단어시험</div>'+h+'</div>':''}
+function lxG(){var P=encodeURIComponent(V.name||'');return '<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">교과서</div>'+gi('교과서 본문 해석','1~4과 · 과별 번호','ch.html?k=b&a=1&z=210&p='+P)+gi('청크 손해석','#1~#654 연번','ch.html?k=c&a=1&z=654&p='+P)+gi('별표 문장 복습','해석 틀린 문장 · 입으로 먼저 해석','ch.html?m=review&k=c&p='+P)+'</div>'}
 function libH(){var L=Object.assign({},V.lib||{});if(L.ej&&!L.ex)L.ex='/via/eobeop-jedaero/add/';
-  return '<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">단어</div>'+gi('실전모의고사 단어',(V.g||'고2')+' '+(V.g==='고1'?12:10)+'회 · 타임어택 시험',(L.mw||'/vita/mw.html?r=3&f=1')+'&all=1')+gi('더블보카 Core','학습 · 연습 · 시험',L.dv||'/via/dvcore/')+gi('나만의 단어장','쌓인 단어 · 누적 복습',L.my||'')+'</div>'
+  return (V.lx?lxG():'')+'<div class="gp" style="--gc:#4A78D8;--gb:#E3ECFB"><div class="gh">단어</div>'+gi('실전모의고사 단어',(V.g||'고2')+' '+(V.g==='고1'?12:10)+'회 · 타임어택 시험',(L.mw||'/vita/mw.html?r=3&f=1')+'&all=1')+(V.nodv?'':gi('더블보카 Core','학습 · 연습 · 시험',L.dv||'/via/dvcore/'))+gi('나만의 단어장','쌓인 단어 · 누적 복습',L.my||'')+'</div>'
   +'<div class="gp" style="--gc:#D58A2B;--gb:#FCEFD6"><div class="gh">듣기</div>'+gi('시도교육청 듣기 '+(V.lg||'고2'),'클래스카드 · 1~24회',L.ls||'')+'</div>'
-  +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+gi('미니모의고사',(V.g||'고2')+' · 6문제',L.mm||'/via-high/h/minimock/h2/')+gi('실전모의고사',(V.g||'고2')+' · 70분',L.mock||'/via/mogo/real/g'+(((V.g||'고2').match(/\d/)||[2])[0])+'/')+'</div></div>'
+  +'<div class="gp" style="--gc:#7D5FC4;--gb:#ECE5F8"><div class="gh">모의고사</div><div class="g2">'+(V.nomm?'':gi('미니모의고사',(V.g||'고2')+' · 6문제',L.mm||'/via-high/h/minimock/h2/'))+gi('실전모의고사',(V.g||'고2')+' · 70분',L.mock||'/via/mogo/real/g'+(((V.g||'고2').match(/\d/)||[2])[0])+'/')+'</div></div>'
   +'<div class="gp" style="--gc:#3A9A86;--gb:#DDF2EC"><div class="gh">어법</div>'+(L.ea||L.ej||L.gc?gi('어법제대로 분석','문장 어법 분석',L.ea||'')+gi('어법제대로 변형','변형문제 해설',L.ej||'')+(L.ex?gi('어법제대로 추가문제','추가문제 해설',L.ex):'')+gi('그래머콕 개념노트','문법 개념 · 필요할 때 찾아보기',L.gc||''):gi('어법','연동 예정',''))+'</div>'
   +'<div class="gp" style="--gc:#CC5A7E;--gb:#FBE3EB"><div class="gh">천일문S</div>'+gi('천일문S 문장 학습','12챕터 · 해석 · 찾아본 단어장',L.ss||'/via/wn/')+gi('나의 첨삭 데이터','H로드맵 연결 · 첨삭 결과',L.chum||'/via/wn/chum/')+(L.dvt?gi('더블보카 첨삭','더블보카 Core 시험 · 선생님 첨삭 기록',L.dvt):'')+'</div>'+wtH()}
 
