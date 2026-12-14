@@ -38,9 +38,9 @@
   function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
   (async function(){
     var A=await import(V+'firebase-app.js'),U=await import(V+'firebase-auth.js'),F=await import(V+'firebase-firestore.js');
-    var app=null;for(var i=0;i<120&&!app;i++){try{app=A.getApp()}catch(e){await sleep(500)}}
-    if(!app)return;
-    var auth=U.getAuth(app),db=F.getFirestore(app),started=false;
+    var CFG={apiKey:'AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA',authDomain:'h-roadmap.firebaseapp.com',projectId:'h-roadmap',appId:'1:575520405083:web:b9f40b64cb0ae3d1a9317e'},started=false;
+    /* 학생 로그인은 VITA 가 'vita' 앱에 둔다. 그 앱을 먼저 쓰고(이 페이지에 Firebase 가 없어도 된다), 페이지 기본 앱에 로그인이 있으면 그것도 본다. */
+    function use(app){var auth=U.getAuth(app),db=F.getFirestore(app);
     U.onAuthStateChanged(auth,function(u){
       if(!u||started)return;var n=who(u.email);if(!n)return;started=true;
       var C=Core(localStorage,u.uid,n),ref=F.doc(db,'vprog',u.uid),SS=window.sessionStorage;
@@ -54,5 +54,9 @@
         setTimeout(push,5000);
       }).catch(function(){});
     });
+    }
+    var a1;try{a1=A.getApp('vita')}catch(e){a1=A.initializeApp(CFG,'vita')}
+    use(a1);
+    var a0=null;try{a0=A.getApp()}catch(e){}if(a0&&a0!==a1)use(a0);
   })().catch(function(){});
 }catch(e){}})();
