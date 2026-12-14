@@ -313,6 +313,7 @@ async function pullProg(po){try{var L=localStorage,own=L.getItem('vita-own')||''
 function wnSet(){try{var L=localStorage,n=String(me||'').replace(/\s+/g,'');if(!n)return;var b=L.getItem('bd-name');if(b&&b.replace(/\s+/g,'')!==n){L.removeItem('bd-name');L.removeItem('bd-cls');L.removeItem('bd-t')}var o=(L.getItem('dv-owner')||L.getItem('wn_name')||'').replace(/\s+/g,'');if(o&&o!==n){Object.keys(L).filter(function(k){return k.indexOf('dv_got_')===0||k==='wn_q'||k==='wn_hq'}).forEach(function(k){L.removeItem(k)});try{sessionStorage.removeItem('dv-rst')}catch(e){}}L.setItem('dv-owner',n);L.setItem('wn_name',n);L.setItem('vita-wn',n);L.setItem('bd-name',n);L.setItem('bd-cls',String(R.cl||''));L.setItem('bd-t',String(Date.now()))}catch(e){}}
 function wnOff(){try{var L=localStorage,v=L.getItem('vita-wn');if(v&&L.getItem('wn_name')===v){var q=L.getItem('wn_q');if(!q||q==='[]'){L.removeItem('wn_name');L.removeItem('dv-owner')}}var bn=L.getItem('bd-name');if(v&&bn&&bn.replace(/\s+/g,'')===v){L.removeItem('bd-name');L.removeItem('bd-cls');L.removeItem('bd-t')}try{sessionStorage.removeItem('bl-who')}catch(e){}L.removeItem('vita-wn')}catch(e){}}
 async function openLink(u){
+  if(u&&MODE==='t'&&/^(ch|nw)\.html/.test(u)){location.href=u+(u.indexOf('?')<0?'?':'&')+'s='+encodeURIComponent(SID);return}
   if(!u||MODE!=='s')return;
   if(DEMO){location.href=u;return}
   try{sessionStorage.setItem('vita-in','1');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk')}catch(e){}

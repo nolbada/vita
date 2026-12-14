@@ -47,6 +47,8 @@ button{font-family:inherit;cursor:pointer}
 .msg{padding:44px 16px;text-align:center;color:#5A6B7A;font-size:15px;line-height:1.8}
 .bot{margin:22px 0 0}.bot button{width:100%;padding:14px 0;border-radius:12px;border:0;background:#1F2F5C;color:#fff;font-size:15px;font-weight:700}
 @media(max-width:480px){.ck{flex-direction:column;gap:2px}}
+#sv{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#7A1F1F;color:#fff;font-size:13px;text-align:center;display:none;z-index:9}
+.tag.on{background:#E3ECFB;color:#1F2F5C}
 </style>
 </head>
 <body>
@@ -58,25 +60,48 @@ button{font-family:inherit;cursor:pointer}
   <div class="bot"><button id="home2">오늘의 학습</button></div>
  </div>
 </div>
+<div id="sv"></div>
 <script src="ch-data.js"></script>
 <script>
 (function(){
-var qs=new URLSearchParams(location.search),KIND=qs.get('k')==='b'?'b':'c',A=+qs.get('a')||1,Z=+qs.get('z')||A,MODE=qs.get('m')==='review'?'review':'read',P=qs.get('p')||'';
-var LK='ch_star_'+P,ST={};try{ST=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
-function save(){try{localStorage.setItem(LK,JSON.stringify(ST))}catch(e){}}
-if(qs.get('seed')==='1'&&!Object.keys(ST).length){var now=Date.now();[CH.B[2],CH.B[7],CH.B[9],CH.C[1],CH.C[4],CH.C[8],CH.C[10]].forEach(function(x,i){ST[x.k]={f:now+i,on:1}});save()}
+var qs=new URLSearchParams(location.search);
+var G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
+var SID=qs.get('s')||'',RO=false,UID='',REF=null,F=null,D={},PEND=0,RETRY=false;
+function conn(){
+ return Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){
+  var A=M[0],U=M[1];F=M[2];
+  function ap(n){try{return A.getApp(n)}catch(e){return A.initializeApp(CFG,n)}}
+  function who(n){var a=ap(n),au=U.getAuth(a);return au.authStateReady().then(function(){return au.currentUser?a:null})}
+  if(!SID)return who('vita').then(function(a){if(!a){location.replace('index.html');return null}UID=au0(a);return a});
+  return who('hwfs').then(function(a){return a||who('vroom')}).then(function(a){if(!a)throw new Error('teacher');RO=true;UID=SID;return a});
+  function au0(a){return U.getAuth(a).currentUser.uid}
+ }).then(function(a){if(!a)return null;REF=F.doc(F.getFirestore(a),'vday',UID,'days','reg');return REF})}
+function load(){return conn().then(function(r){if(!r)return false;return F.getDoc(r).then(function(s){D=s.exists()?s.data():{};return true})})}
+function fresh(){return F.getDoc(REF).then(function(s){return s.exists()?s.data():{}},function(){return D})}
+function ind(){var e=document.getElementById('sv');if(!e)return;if(PEND>0&&RETRY){e.textContent='저장 안 됨 · 연결되면 다시 저장합니다';e.style.display='block'}else{e.style.display='none';if(!PEND)RETRY=false}}
+function wr(args){if(RO||!REF)return;PEND++;(function send(n){F.updateDoc.apply(null,[REF].concat(args)).then(function(){PEND--;ind()},function(){RETRY=true;ind();if(n<6)setTimeout(function(){send(n+1)},1500*(n+1));else{PEND--;ind()}})})(0)}
+function flush(cb){var t0=Date.now();(function w(){if(!PEND||Date.now()-t0>4000)cb();else setTimeout(w,100)})()}
+
+var KIND=qs.get('k')==='b'?'b':'c',A=+qs.get('a')||1,Z=+qs.get('z')||A,MODE=qs.get('m')==='review'?'review':'read',ST={};
 var $=function(i){return document.getElementById(i)};
 var KN={b:'교과서 본문 해석',c:'청크 손해석'};
-var ALL={b:CH.B,c:CH.C},BYK={};CH.B.concat(CH.C).forEach(function(x){BYK[x.k]=x});
+var ALL={b:CH.B,c:CH.C};
 function numLab(x){return x.l?x.l+'과 #'+x.n:'#'+x.n}
 function stars(kind){return ALL[kind].filter(function(x){return ST[x.k]&&ST[x.k].on}).sort(function(a,b){return ST[a.k].f-ST[b.k].f})}
 function rng(kind,a,z){var it=ALL[kind].slice(a-1,z);if(!it.length)return '';if(kind==='c')return it.length>1?'#'+it[0].n+'~#'+it[it.length-1].n:'#'+it[0].n;var o=[],cur=null;it.forEach(function(s){if(cur&&cur[0]===s.l&&s.n===cur[2]+1)cur[2]=s.n;else{cur=[s.l,s.n,s.n];o.push(cur)}});return o.map(function(c){return c[0]+'과 #'+c[1]+(c[2]>c[1]?'~'+c[2]:'')}).join(' · ')}
-function home(){location.href='vac.html'}
+var WD=['일','월','화','수','목','금','토'];
+function md(t){if(!t)return '';var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+') '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function home(){if(RO){location.href='vac.html?s='+encodeURIComponent(SID);return}flush(function(){location.href='vac.html'})}
 $('home').onclick=home;$('home2').onclick=home;
 function card(x){var s=ST[x.k]||{},on=s.on;
- return '<section class="it" data-k="'+x.k+'"><button class="no" type="button">'+x.n+'</button><div class="en" lang="en">'+x.en+'</div><div class="bd"><div class="sb"><button class="st'+(on?' on':'')+'" type="button">'+(on?'별표 표시됨':'별표')+'</button>'+(s.f&&!on?'<span class="tag">처음에 별표 쳤던 문장</span>':'')+'</div>'+x.bd+'</div></section>'}
+ var ctl=RO?(on?'<span class="tag on">별표 표시됨</span>':(s.f?'<span class="tag">처음에 별표 쳤던 문장</span>':'')):'<button class="st'+(on?' on':'')+'" type="button">'+(on?'별표 표시됨':'별표')+'</button>'+(s.f&&!on?'<span class="tag">처음에 별표 쳤던 문장</span>':'');
+ return '<section class="it" data-k="'+x.k+'"><button class="no" type="button">'+x.n+'</button><div class="en" lang="en">'+x.en+'</div><div class="bd"><div class="sb">'+ctl+'</div>'+x.bd+'</div></section>'}
 var RQ=[],RI=0,RF=false,RD=0;
 function renderRead(){var it=ALL[KIND].slice(A-1,Z),h='',L=0;it.forEach(function(x){if(KIND==='b'&&x.l!==L){L=x.l;h+='<div class="lh">'+L+'과</div>'}h+=card(x)});$('main').innerHTML=h}
+function renderTeacher(){var all=ALL[KIND].filter(function(x){return ST[x.k]&&(ST[x.k].on||ST[x.k].c)});
+ if(!all.length){$('main').innerHTML='<div class="msg">별표 기록이 없습니다</div>';return}
+ all.sort(function(a,b){return (ST[a.k].f||0)-(ST[b.k].f||0)});
+ $('main').innerHTML=all.map(function(x){var s=ST[x.k];return '<section class="it" data-k="'+x.k+'"><button class="no" type="button">'+x.n+'</button><div class="en" lang="en">'+x.en+'</div><div class="bd"><div class="sb"><span class="tag'+(s.on?' on':'')+'">'+(s.on?'별표 남아 있음':'정리함')+'</span><span class="tag">처음 '+md(s.f)+(s.c?' · 정리 '+md(s.c):'')+'</span></div>'+x.bd+'</div></section>'}).join('')}
 function renderReview(){
  var n=RQ.length;
  if(!n||RI>=n){var left=stars(KIND).length;$('main').innerHTML='<div class="msg">'+(left?'오늘 복습할 별표 문장을 모두 봤습니다<br>별표가 '+left+'개 남아 있습니다':(RD?'별표 문장을 모두 정리했습니다':'별표 친 문장이 없습니다'))+'</div>';return}
@@ -87,20 +112,27 @@ function renderReview(){
  $('main').innerHTML=h+'</div>'}
 function draw(){
  var b=stars('b').length,c=stars('c').length;
- $('tt').textContent=MODE==='review'?'별표 문장 복습':KN[KIND];
+ $('tt').textContent=MODE==='review'?(RO?'별표 문장':'별표 문장 복습'):KN[KIND];
  $('ts').textContent=MODE==='review'?(KIND==='b'?'교과서 본문 해석':'청크 손해석'):rng(KIND,A,Z);
  var sg=$('seg');sg.innerHTML=MODE==='review'?'<button data-m="b" class="'+(KIND==='b'?'on':'')+'">본문 '+b+'</button><button data-m="c" class="'+(KIND==='c'?'on':'')+'">청크 '+c+'</button>':'<button data-m="read" class="on">해설</button><button data-m="review">별표 복습 '+stars(KIND).length+'</button>';
- if(MODE==='review')renderReview();else renderRead()}
+ if(MODE==='review'){if(RO)renderTeacher();else renderReview()}else renderRead()}
+function starW(k,s){wr(['t',Date.now(),new F.FieldPath('cs',k,'on'),s.on,new F.FieldPath('cs',k,'f'),s.f].concat(s.c?[new F.FieldPath('cs',k,'c'),s.c]:[]))}
 document.addEventListener('click',function(e){var t=e.target;
+ if(!REF&&!RO)return;
  var sb=t.closest('#seg button');if(sb){var m=sb.getAttribute('data-m');if(m==='read'){MODE='read'}else if(m==='review'){MODE='review';RQ=stars(KIND);RI=0;RF=false;RD=0}else{KIND=m;RQ=stars(KIND);RI=0;RF=false;RD=0}draw();return}
  var no=t.closest('.no');if(no){no.parentNode.classList.toggle('on');return}
- var st=t.closest('.st');if(st){var k=st.closest('.it').getAttribute('data-k');var s=ST[k]||(ST[k]={f:Date.now(),on:0});s.on=s.on?0:1;if(s.on&&!s.f)s.f=Date.now();save();st.classList.toggle('on',!!s.on);st.textContent=s.on?'별표 표시됨':'별표';var tg=st.parentNode.querySelector('.tag');if(tg)tg.remove();var sg=$('seg').querySelectorAll('button');if(sg[1])sg[1].textContent='별표 복습 '+stars(KIND).length;return}
+ var st=t.closest('.st');if(st&&!RO){var k=st.closest('.it').getAttribute('data-k');var s=ST[k]||(ST[k]={f:Date.now(),on:0});s.on=s.on?0:1;if(s.on&&!s.f)s.f=Date.now();starW(k,s);st.classList.toggle('on',!!s.on);st.textContent=s.on?'별표 표시됨':'별표';var tg=st.parentNode.querySelector('.tag');if(tg)tg.remove();var sg=$('seg').querySelectorAll('button');if(sg[1])sg[1].textContent='별표 복습 '+stars(KIND).length;return}
+ if(RO)return;
  if(t.id==='flip'){RF=true;renderReview();return}
  if(t.id==='nope'){var q=RQ.splice(RI,1)[0];RQ.push(q);RF=false;if(RQ.length===1)RI=0;renderReview();return}
- if(t.id==='done'){var x=RQ[RI];ST[x.k].on=0;ST[x.k].c=Date.now();save();RQ.splice(RI,1);RD++;RF=false;draw();return}
+ if(t.id==='done'){var x=RQ[RI];ST[x.k].on=0;ST[x.k].c=Date.now();starW(x.k,ST[x.k]);RQ.splice(RI,1);RD++;RF=false;draw();return}
 });
-if(MODE==='review'){RQ=stars(KIND)}
-draw();
+function go(){
+ $('seg').innerHTML='';$('main').innerHTML='<div class="msg">불러오는 중</div>';
+ load().then(function(ok){if(!ok)return;ST=D.cs||(D.cs={});if(MODE==='review')RQ=stars(KIND);draw()}).catch(function(err){
+  $('main').innerHTML=(err&&err.message==='teacher')?'<div class="msg">선생님 로그인이 필요합니다</div>':'<div class="msg">불러오지 못했습니다<br><br><button class="b" id="retry" type="button" style="padding:12px 22px;border-radius:12px;border:1px solid #1F2F5C;background:#fff;color:#1F2F5C;font-size:15px;font-weight:700">다시 시도</button></div>';var r=$('retry');if(r)r.onclick=go})}
+go();
+
 })();
 </script>
 </body>

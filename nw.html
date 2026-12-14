@@ -30,6 +30,8 @@ button{font-family:inherit;cursor:pointer}
 .wl{margin-top:12px;border-top:1px solid #EEF1F6}
 .wl div{padding:9px 2px;border-bottom:1px solid #EEF1F6;font-size:15px}.wl b{display:block;color:#111}.wl span{color:#0b4f9e;font-size:14px;font-weight:600}
 .tg{font-size:12px;font-weight:700;color:#7A5410;background:#FFF3D6;border-radius:8px;padding:3px 9px;display:inline-block;margin-top:6px}
+#sv{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#7A1F1F;color:#fff;font-size:13px;text-align:center;display:none;z-index:9}
+.tag.on{background:#E3ECFB;color:#1F2F5C}
 </style>
 </head>
 <body>
@@ -37,27 +39,55 @@ button{font-family:inherit;cursor:pointer}
  <div class="top"><div><b>내신 단어시험</b><span id="ts"></span></div><button id="home">오늘의 학습</button></div>
  <div class="body"><div class="box" id="main"></div><button class="go s" id="home2">오늘의 학습</button></div>
 </div>
+<div id="sv"></div>
 <script src="nw-data.js"></script>
 <script>
 (function(){
-var qs=new URLSearchParams(location.search),T=+qs.get('t')||0,P=qs.get('p')||'';
-var W=NW.T[T]||[];
+var qs=new URLSearchParams(location.search);
+var G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
+var SID=qs.get('s')||'',RO=false,UID='',REF=null,F=null,D={},PEND=0,RETRY=false;
+function conn(){
+ return Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){
+  var A=M[0],U=M[1];F=M[2];
+  function ap(n){try{return A.getApp(n)}catch(e){return A.initializeApp(CFG,n)}}
+  function who(n){var a=ap(n),au=U.getAuth(a);return au.authStateReady().then(function(){return au.currentUser?a:null})}
+  if(!SID)return who('vita').then(function(a){if(!a){location.replace('index.html');return null}UID=au0(a);return a});
+  return who('hwfs').then(function(a){return a||who('vroom')}).then(function(a){if(!a)throw new Error('teacher');RO=true;UID=SID;return a});
+  function au0(a){return U.getAuth(a).currentUser.uid}
+ }).then(function(a){if(!a)return null;REF=F.doc(F.getFirestore(a),'vday',UID,'days','reg');return REF})}
+function load(){return conn().then(function(r){if(!r)return false;return F.getDoc(r).then(function(s){D=s.exists()?s.data():{};return true})})}
+function fresh(){return F.getDoc(REF).then(function(s){return s.exists()?s.data():{}},function(){return D})}
+function ind(){var e=document.getElementById('sv');if(!e)return;if(PEND>0&&RETRY){e.textContent='저장 안 됨 · 연결되면 다시 저장합니다';e.style.display='block'}else{e.style.display='none';if(!PEND)RETRY=false}}
+function wr(args){if(RO||!REF)return;PEND++;(function send(n){F.updateDoc.apply(null,[REF].concat(args)).then(function(){PEND--;ind()},function(){RETRY=true;ind();if(n<6)setTimeout(function(){send(n+1)},1500*(n+1));else{PEND--;ind()}})})(0)}
+function flush(cb){var t0=Date.now();(function w(){if(!PEND||Date.now()-t0>4000)cb();else setTimeout(w,100)})()}
+
+var T=+qs.get('t')||0,W=NW.T[T]||[],NWF={},NWC={};
 var $=function(i){return document.getElementById(i)};
-function home(){location.href='vac.html'}
+var WD=['일','월','화','수','목','금','토'];
+function md(t){if(!t)return '';var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'}
+function home(){if(RO){location.href='vac.html?s='+encodeURIComponent(SID);return}flush(function(){location.href='vac.html'})}
 $('home').onclick=home;$('home2').onclick=home;
-var FK='nw_first_'+P,MK='nw_my_'+P,FS={},MY=[];try{FS=JSON.parse(localStorage.getItem(FK)||'{}');MY=JSON.parse(localStorage.getItem(MK)||'[]')}catch(e){}
-var CARRY=[];function carry(){try{var my=JSON.parse(localStorage.getItem('nw_my_'+P)||'[]')}catch(e){my=[]}var have={};W.forEach(function(w){have[w.w]=1});CARRY=my.filter(function(x){return !have[x.w]}).slice(0,20).map(function(x){return {w:x.w,m:x.m,r:4}})}
+var CARRY=[];function carry(){var have={};W.forEach(function(w){have[w.w]=1});CARRY=Object.keys(NWC).filter(function(w){return !have[w]}).sort(function(a,b){return (NWC[a].at||0)-(NWC[b].at||0)}).slice(0,20).map(function(w){return {w:w,m:NWC[w].m,r:4}})}
 function pos(m){var q=/^\s*([a-z]+)\./i.exec(m);return q?q[1].toLowerCase():''}
 var POOL={};NW.ALL.forEach(function(w){(POOL[pos(w.m)]=POOL[pos(w.m)]||[]).push(w)});
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function opts(w){var p=POOL[pos(w.m)]||NW.ALL,o=[w.m],g=0;while(o.length<4&&g++<400){var c=rnd(p).m;if(o.indexOf(c)<0&&c!==w.m)o.push(c)}return shuf(o)}
-var Q=[],I=0,WR=[],TMR=null,TS=0,LIM=3000,ROUND=1;
+var Q=[],I=0,WR=[],TMR=null,LIM=3000,ROUND=1;
 function start(list){Q=shuf(list);I=0;WR=[];ask()}
 function intro(){
  carry();var N1=W.filter(function(w){return w.r===1}).length,N2=W.filter(function(w){return w.r===2}).length,N3=W.filter(function(w){return w.r===3}).length;$('ts').textContent='새 단어 '+N1+' · 2회독 '+N2+' · 3회독 '+N3+(CARRY.length?' · 다시 틀림 '+CARRY.length:'');
- var f=FS[T];
+ var f=NWF[T];
  $('main').innerHTML=W.length?'<div class="big">'+(W.length+CARRY.length)+'개</div><div class="sub">한 문제 3초</div>'+(f?'<div style="text-align:center"><span class="tg">처음 점수 '+f.sc+' / '+f.n+'</span></div>':'')+'<button class="go" id="st" type="button">시작</button>':'<div class="sub" style="padding:30px 0">이날은 시험이 없습니다</div>'}
+function teacher(){
+ var ks=Object.keys(NWF).sort(function(a,b){return a-b}),cs=Object.keys(NWC).sort(function(a,b){return (NWC[a].at||0)-(NWC[b].at||0)});
+ $('ts').textContent='선생님 보기';
+ var h='<div class="sub">처음 본 시험 기록</div>';
+ if(!ks.length)h+='<div class="sub" style="padding:18px 0">아직 본 시험이 없습니다</div>';
+ else h+='<div class="wl">'+ks.map(function(k){var r=NWF[k];return '<div><b>'+k+'회 · '+r.sc+' / '+r.n+'</b><span>'+md(r.at)+((r.wr&&r.wr.length)?' · 틀린 단어: '+r.wr.join(', '):' · 모두 맞힘')+'</span></div>'}).join('')+'</div>';
+ h+='<div class="sub" style="margin-top:18px">다시 틀린 단어(다음 시험에 합쳐짐) '+cs.length+'개</div>';
+ if(cs.length)h+='<div class="wl">'+cs.map(function(w){return '<div><b lang="en">'+w+'</b><span>'+NWC[w].m+'</span></div>'}).join('')+'</div>';
+ $('main').innerHTML=h}
 function ask(){
  if(I>=Q.length){return end()}
  var w=Q[I],o=opts(w);
@@ -68,21 +98,35 @@ var LOCK=false;
 function mark(sel){
  if(LOCK)return;LOCK=true;clearTimeout(TMR);var w=Q[I],bs=document.querySelectorAll('.ch'),ok=sel===w.m;
  bs.forEach(function(b){var m=b.getAttribute('data-m');if(m===w.m)b.classList.add('ok');else if(m===sel)b.classList.add('no')});
- if(!ok)WR.push(w);else if(w.r===4){try{var my=JSON.parse(localStorage.getItem(MK)||'[]');MY=my.filter(function(x){return x.w!==w.w});localStorage.setItem(MK,JSON.stringify(MY))}catch(e){}}
+ if(!ok)WR.push(w);else if(w.r===4&&NWC[w.w]){delete NWC[w.w];wr(['t',Date.now(),new F.FieldPath('nwc',w.w),F.deleteField()])}
  setTimeout(function(){LOCK=false;I++;ask()},ok?450:1300)}
 function end(){
- var n=Q.length,sc=n-WR.length;MY=(function(){try{return JSON.parse(localStorage.getItem(MK)||'[]')}catch(e){return MY}})();
- if(ROUND===1&&!FS[T]){FS[T]={sc:sc,n:n};try{localStorage.setItem(FK,JSON.stringify(FS))}catch(e){}}
- WR.forEach(function(w){if(!MY.some(function(x){return x.w===w.w}))MY.push({w:w.w,m:w.m,s:'N'+T})});try{localStorage.setItem(MK,JSON.stringify(MY))}catch(e){}
+ var n=Q.length,sc=n-WR.length,now=Date.now();
+ var wl=[],seen={};WR.forEach(function(w){if(!seen[w.w]){seen[w.w]=1;wl.push(w)}});
  var h='<div class="sub">'+(ROUND===1?'결과':'틀린 단어 다시')+'</div><div class="sc">'+sc+' / '+n+'</div>';
  if(WR.length){h+='<div class="sub">틀린 단어 '+WR.length+'개는 나만의 단어장에 담겼습니다</div><div class="wl">'+WR.map(function(w){return '<div><b lang="en">'+w.w+'</b><span>'+w.m+'</span></div>'}).join('')+'</div><button class="go" id="again" type="button">틀린 단어만 다시</button>'}
  else h+='<div class="sub">모두 맞혔습니다</div>';
- $('main').innerHTML=h}
+ $('main').innerHTML=h;
+ fresh().then(function(d){
+  var args=['t',now],my=d.myx||{},nwf=d.nwf||{};
+  if(ROUND===1&&!nwf[T]){NWF[T]={sc:sc,n:n,at:now,wr:wl.map(function(w){return w.w})};args.push(new F.FieldPath('nwf',String(T)),NWF[T])}
+  else if(nwf[T])NWF[T]=nwf[T];
+  var raws=[];
+  wl.forEach(function(w){var raw=w.w+'||'+w.m;raws.push(raw);if(!my[raw]||my[raw].at==null){args.push(new F.FieldPath('myx',raw,'src'),'T',new F.FieldPath('myx',raw,'at'),now)}
+   var o={m:w.m,s:(NWC[w.w]&&NWC[w.w].s)||('N'+T),at:now};NWC[w.w]=o;args.push(new F.FieldPath('nwc',w.w),o)});
+  if(raws.length)args.push('my',F.arrayUnion.apply(null,raws));
+  if(args.length>2)wr(args)})}
 document.addEventListener('click',function(e){var t=e.target;
+ if(RO||!REF)return;
  if(t.id==='st'){ROUND=1;start(W.concat(CARRY));return}
  if(t.id==='again'){ROUND++;start(WR);return}
  var c=t.closest('.ch');if(c&&!LOCK){mark(c.getAttribute('data-m'))}});
-intro();
+function go(){
+ $('main').innerHTML='<div class="sub" style="padding:30px 0">불러오는 중</div>';
+ load().then(function(ok){if(!ok)return;NWF=D.nwf||{};NWC=D.nwc||{};if(RO)teacher();else intro()}).catch(function(err){
+  $('main').innerHTML=(err&&err.message==='teacher')?'<div class="sub" style="padding:30px 0">선생님 로그인이 필요합니다</div>':'<div class="sub" style="padding:30px 0">불러오지 못했습니다</div><button class="go" id="retry" type="button">다시 시도</button>';var r=$('retry');if(r)r.onclick=go})}
+go();
+
 })();
 </script>
 </body>
