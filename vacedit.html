@@ -116,9 +116,11 @@ var BASE=[
 {id:'chum',n:'천일문S 해석 & 첨삭 및 제출',t:'손해석 · 첨삭본 확인 · 다시 쓰기',u:'/via/wn/chum/'},
 {id:'ed',n:'데일리어법',u:'/via/eobeop-daily/'},
 {id:'es',n:'어법 문장분석',u:'/via/eobeop-sentence/'},
-{id:'gg',n:'문법 기출 풀기',u:'/via/giche-grammar/'}];
+{id:'gg',n:'문법 기출 풀기',u:'/via/giche-grammar/'},
+{id:'eg',n:'어법뽀개기 시험&해설 쓰기',t:'고1',u:'https://nolbada.github.io/via/H1,2_eobeop-gichul/g1-haeseol.html'},
+{id:'eg',n:'어법뽀개기 시험&해설 쓰기',t:'고2',u:'https://nolbada.github.io/via/H1,2_eobeop-gichul/g2-haeseol.html'}];
 function libItems(){var ids={};BASE.forEach(function(b){ids[b.id]=1});var M=BASE.map(function(b){return {id:b.id,n:b.n,t:b.t||'',u:b.u||''}}),seen={};ST.forEach(function(x){var V=R[x.id]&&R[x.id].vac;if(!V||!V.s)return;Object.keys(V.s).forEach(function(d){(V.s[d].it||[]).forEach(function(i){if(ids[i.id]||i.id==='rv')return;var k=[i.id,i.n,i.u||''].join('|');if(seen[k])return;seen[k]=1;M.push({id:i.id,n:i.n,t:i.t||'',u:i.u||''})})})});return M}
-var FOLD=[['단어',['dv','dvr','daily','vl']],['미니모의고사',['mm']],['실전모의고사',['mock']],['해석',['ss','chum']],['어법·문법',['ed','es','gg']]];
+var FOLD=[['단어',['dv','dvr','daily','vl']],['미니모의고사',['mm']],['실전모의고사',['mock']],['해석',['ss','chum']],['어법·문법',['ed','es','gg','eg']]];
 function lbl(q){var g=/minimock\/h(\d)\//.exec(q.u||'');return q.n+(g?' · 고'+g[1]:'')+(q.t?' · '+q.t:'')}
 function libHtml(s){if(!s)return '';var V=R[s.id].vac,we=addD(WK,6),ds=Object.keys(V.s).filter(function(x){return x>=WK&&x<=we}).sort();LIBC=libItems();var h='<div class="col lib"><div class="gh">자료실</div>';
   if(POP2)h+='<div class="ic" style="margin-bottom:8px"><b style="color:var(--ink)">'+esc(POP2.n)+'</b> 담을 날짜'+(ds.length?ds.map(function(x){return '<button data-addto="'+x+'">'+lb(x)+'</button>'}).join(''):' 이 주에 등원일이 없습니다')+'<button data-pc2="1">취소</button></div>';
