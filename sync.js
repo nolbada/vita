@@ -6,6 +6,10 @@
   var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
   var PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\||bdc_|bp2n-|l7iv_|verb_study_|gk-m[12]\||(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit))/;
   function who(email){var m=/^n([0-9a-f]+)@vita\.local$/.exec(String(email||''));if(!m||m[1].length%2)return '';try{var h=m[1],b=new Uint8Array(h.length/2);for(var i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(b).replace(/\s+/g,'')}catch(e){return ''}}
+  /* 서버 기록과 합치기: 서버에만 있는 기록은 살리고, 둘 다 있으면 합쳐서(숫자는 큰 값) 기록이 줄지 않게 한다 */
+  function mg(a,b){var A,B;try{A=JSON.parse(a)}catch(e){return b}try{B=JSON.parse(b)}catch(e){return a}var o={},ks={},k;for(k in A)ks[k]=1;for(k in B)ks[k]=1;Object.keys(ks).sort().forEach(function(k){o[k]=(k in A)?((k in B)?mv(A[k],B[k]):A[k]):B[k]});return JSON.stringify(o)}
+  function mv(x,y){if(x===y)return y;var p,q;try{p=JSON.parse(x);q=JSON.parse(y)}catch(e){return String(x).length>String(y).length?x:y}return JSON.stringify(md(p,q))}
+  function md(p,q){if(typeof p==='number'&&typeof q==='number')return Math.max(p,q);if(p&&q&&typeof p==='object'&&typeof q==='object'){if(Array.isArray(p)||Array.isArray(q))return(Array.isArray(p)&&Array.isArray(q)&&p.length>q.length)?p:q;var r={},k;for(k in p)r[k]=p[k];for(k in q)r[k]=(k in p)?md(p[k],q[k]):q[k];return r}return q}
   function Core(L,uid,n){
     function isK(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:')===0}
     function mine(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:'+n+':')===0}
@@ -18,7 +22,7 @@
       if(own!==uid){
         var ow=String(L.getItem('dv-owner')||L.getItem('wn_name')||'').replace(/\s+/g,'');
         L.setItem('vita-own',uid);
-        if(own===''&&ow&&ow===n){L.setItem('vita-lt','0');return false}
+        if(own===''&&ow&&ow===n){L.setItem('vita-lt','0');if(s&&s.m){try{put(mg(s.m,snap()))}catch(e){}}return false}
         var had=all(isK).length>0;L.setItem('vita-lt','0');
         if(s&&s.m){load(s,true);return true}
         all(isK).forEach(function(k){L.removeItem(k)});return had;
@@ -26,11 +30,12 @@
       if(s&&s.m&&(s.t||0)>(+L.getItem('vita-lt')||0)){load(s,false);return true}
       return false;
     }
-    function snap(){var o={};all(mine).forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q});return JSON.stringify(o)}
+    function put(m){try{var o=JSON.parse(m);Object.keys(o).forEach(function(k){if(isK(k)&&L.getItem(k)!==o[k])L.setItem(k,o[k])})}catch(e){}}
+    function snap(){var o={};all(mine).sort().forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q});return JSON.stringify(o)}
     /* 올릴 내용이 있으면 {m,t} , 없으면 null */
     function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||s.length>240000)return null;return {m:s,t:Date.now()}}
     function sent(o){lastP=o.m;L.setItem('vita-lt',String(o.t))}
-    return {pull:pull,out:out,sent:sent,snap:snap};
+    return {pull:pull,out:out,sent:sent,snap:snap,merge:mg,put:put};
   }
   window.__vdirCore=Core;
   if(window.__vdirTest)return;
@@ -47,7 +52,7 @@
       F.getDoc(ref).then(function(sn){
         var s=sn.exists()?sn.data():null;
         if(C.pull(s)){try{if(SS.getItem('vdir-rl')!==u.uid){SS.setItem('vdir-rl',u.uid);location.reload();return}}catch(e){}}
-        function push(){var o=C.out();if(!o)return;F.setDoc(ref,o).then(function(){C.sent(o)}).catch(function(){})}
+        function push(){var o=C.out();if(!o)return;F.getDoc(ref).then(function(sn){var o2=o;try{if(sn.exists()&&sn.data().m){var m=C.merge(sn.data().m,o.m);if(m!==o.m){C.put(m);o2={m:m,t:o.t}}}}catch(e){}return F.setDoc(ref,o2).then(function(){C.sent(o2)})}).catch(function(){})}
         setInterval(push,60000);
         window.addEventListener('pagehide',push);
         document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push()});
