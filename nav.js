@@ -31,6 +31,10 @@
   function mark(){if(sent||!at)return Promise.resolve();sent=true;return write(0)}
   var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/,PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\||bdc_|bp2n-|l7iv_|verb_study_|gk-m[12]\||(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit))/,lastP='';
   function snap(){var o={},L=localStorage,SH='';try{var w0=String(L.getItem('vita-wn')||'').replace(/\s+/g,'');if(w0)SH='__sh:'+w0+':'}catch(e){}try{Object.keys(L).forEach(function(k){if(PK.test(k)||PP.test(k)||(SH&&k.indexOf(SH)===0)){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q}})}catch(e){}return JSON.stringify(o)}
+  /* 서버 기록과 합치기: 서버에만 있는 기록은 살리고, 둘 다 있으면 합쳐서(숫자는 큰 값) 기록이 줄지 않게 한다 */
+  function mg(a,b){var A,B;try{A=JSON.parse(a)}catch(e){return b}try{B=JSON.parse(b)}catch(e){return a}var o={},ks={},k;for(k in A)ks[k]=1;for(k in B)ks[k]=1;Object.keys(ks).sort().forEach(function(k){o[k]=(k in A)?((k in B)?mv(A[k],B[k]):A[k]):B[k]});return JSON.stringify(o)}
+  function mv(x,y){if(x===y)return y;var p,q;try{p=JSON.parse(x);q=JSON.parse(y)}catch(e){return String(x).length>String(y).length?x:y}return JSON.stringify(md(p,q))}
+  function md(p,q){if(typeof p==='number'&&typeof q==='number')return Math.max(p,q);if(p&&q&&typeof p==='object'&&typeof q==='object'){if(Array.isArray(p)||Array.isArray(q))return(Array.isArray(p)&&Array.isArray(q)&&p.length>q.length)?p:q;var r={},k;for(k in p)r[k]=p[k];for(k in q)r[k]=(k in p)?md(p[k],q[k]):q[k];return r}return q}
   /* 이어풀기 저장: 활동에서 나갈 때, 화면이 가려질 때, 5분마다(바뀐 경우만) 학생 계정(vprog/<학생ID>)에 올린다. 불러오기는 학생 홈이 활동을 열기 직전에 한다. */
   function push(){
     if(!at)return Promise.resolve();
@@ -39,7 +43,7 @@
       var u=c.auth.currentUser;if(!u)return;
       try{if(localStorage.getItem('vita-own')!==u.uid)return}catch(e){return}
       var t=Date.now();
-      return c.F.setDoc(c.F.doc(c.db,'vprog',u.uid),{m:s,t:t}).then(function(){lastP=s;try{localStorage.setItem('vita-lt',String(t))}catch(e){}});
+      var rf=c.F.doc(c.db,'vprog',u.uid);return c.F.getDoc(rf).then(function(sn){var m=s;try{if(sn.exists()&&sn.data().m)m=mg(sn.data().m,s)}catch(e){}return c.F.setDoc(rf,{m:m,t:t}).then(function(){lastP=s;try{if(m===s)localStorage.setItem('vita-lt',String(t))}catch(e){}})});
     }).catch(function(){fb=null});
   }
   function nav(){try{(W.top||W).location.href='/vita/'}catch(e){location.href='/vita/'}}
