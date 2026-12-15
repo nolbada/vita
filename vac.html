@@ -314,6 +314,7 @@ function wnSet(){try{var L=localStorage,n=String(me||'').replace(/\s+/g,'');if(!
 function wnOff(){try{var L=localStorage,v=L.getItem('vita-wn');if(v&&L.getItem('wn_name')===v){var q=L.getItem('wn_q');if(!q||q==='[]'){L.removeItem('wn_name');L.removeItem('dv-owner')}}var bn=L.getItem('bd-name');if(v&&bn&&bn.replace(/\s+/g,'')===v){L.removeItem('bd-name');L.removeItem('bd-cls');L.removeItem('bd-t')}try{sessionStorage.removeItem('bl-who')}catch(e){}L.removeItem('vita-wn')}catch(e){}}
 async function openLink(u){
   if(u&&MODE==='t'&&/^(ch|nw)\.html/.test(u)){location.href=u+(u.indexOf('?')<0?'?':'&')+'s='+encodeURIComponent(SID);return}
+  if(u&&MODE==='t'){window.open(u,'_blank','noopener');return}
   if(!u||MODE!=='s')return;
   if(DEMO){location.href=u;return}
   try{sessionStorage.setItem('vita-in','1');sessionStorage.removeItem('vita-at');sessionStorage.removeItem('vita-mk')}catch(e){}
