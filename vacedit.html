@@ -246,8 +246,8 @@ async function bulkRun(){
       if(f.length>1){L.push('  '+nm+' : 같은 이름이 '+f.length+'명이라 건너뜀');tot.miss++;continue}
       var s=f[0];if(!(R[s.id]&&R[s.id].vac&&R[s.id].vac.s)){L.push('  '+nm+' : 학습 일정이 아직 없음');tot.none++;continue}
       var tp=[];if(g.lv==='m')tp.push(eb);else{tp.push(ek);if(BK.hi){var eg=BASE.filter(function(b){return b.id==='eg'&&b.t==='고2'})[0];if(eg)tp.push(eg)}}
-      var V=R[s.id].vac,msg=[];
-      try{for(var ti=0;ti<tp.length;ti++){var b=tp[ti],t2={id:b.id,n:b.n};if(b.t)t2.t=b.t;if(b.u)t2.u=b.u;var r=await editSeries(s.id,null,{tpl:t2,wd:g.wd,start:st,end:V.end||'9999-12-31'});msg.push(b.n+(b.t?' '+b.t:'')+' '+r.a+'회')}
+      var V=R[s.id].vac,msg=[],wdU=g.wd.filter(function(x){return Object.keys(V.s||{}).some(function(d){return parse(d).getDay()===x})});if(!wdU.length)wdU=wdOf(V).filter(function(x){return x!==6&&x!==0});if(!wdU.length)wdU=wdOf(V);
+      try{for(var ti=0;ti<tp.length;ti++){var b=tp[ti],t2={id:b.id,n:b.n};if(b.t)t2.t=b.t;if(b.u)t2.u=b.u;var r=await editSeries(s.id,null,{tpl:t2,wd:wdU,start:st,end:V.end||'9999-12-31'});msg.push(b.n+(b.t?' '+b.t:'')+' '+r.a+'회')}
         L.push('  '+nm+' : '+msg.join(', '));tot.ok++}catch(e){L.push('  '+nm+' : 저장 실패');tot.fail++}
     }
     BK.log=L.slice();draw()}
