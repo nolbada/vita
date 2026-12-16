@@ -1,0 +1,56 @@
+/* 관리보드 부품: 방학형 (고등·중3 방학형 학생). 껍데기(hub.html)는 이 파일의 모양만 압니다. */
+var WD=['일','월','화','수','목','금','토'];
+var DN={mon:'월',tue:'화',wed:'수',thu:'목',fri:'금',sat:'토',sun:'일'};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ds(d)}
+function monOf(s){return addD(s,-((pd(s).getDay()+6)%7))}
+var TODAY=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+function lastSat(){var d=new Date(Date.now()+9*3600000);return new Date(d.getTime()-((d.getUTCDay()+1)%7)*86400000).toISOString().slice(0,10)}
+function skey(n,i){return 1000+n*10+i}
+function fd(d){if(!d)return '기록 없음';if(d===TODAY)return '오늘';var a=d.split('-'),x=new Date(+a[0],+a[1]-1,+a[2]);return (+a[1])+'/'+(+a[2])+'('+WD[x.getDay()]+')'}
+function z(n){return '<span class="n'+(n?'':' z')+'">'+n+'</span>'}
+/* 학생 한 명의 집계 (vac.html과 같은 기준) */
+function calc(st,R){
+  var V=R.vac,done=R.done||{},hc=R.hc||{};
+  var CMR=monOf(V.start&&TODAY<V.start?V.start:TODAY),ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5},wk=[];
+  (V.days||[]).forEach(function(k){var d=addD(CMR,ix[k]);if(d>=V.start&&d<=V.end)wk.push(d)});
+  var tot=0,dn=0,late=0;
+  wk.forEach(function(d){var S=V.s[d];if(!S)return;(S.it||[]).forEach(function(it,i){if(it.id==='rv'||it.id==='mock')return;tot++;if(done[skey(S.n,i)])dn++;else if(d<TODAY)late++})});
+  var lateH=0;
+  Object.keys(V.h||{}).sort().forEach(function(w){if(w>=CMR)return;(V.h[w].it||[]).forEach(function(it){var a=(hc[w]||{})[it.id];a=Array.isArray(a)?a:[];(it.b||[]).forEach(function(b,i){if(b.bonus)return;if(!a[i])lateH++})})});
+  var my=R.my||[],mx=R.myx||{},G={},t0=Date.parse(TODAY+'T00:00:00+09:00'),ls=lastSat();
+  my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{};var g=G[k]=G[k]||{out:false,at:0,l:''};if(x.out)g.out=true;if(x.at>g.at)g.at=x.at;var d=x.d||[];if(d.length&&d[d.length-1]>g.l)g.l=d[d.length-1]});
+  var TW=V.tw?Date.parse(V.tw+'T00:00:00+09:00'):0,live=0,td=0;
+  Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;if(TW&&!(g.at>=TW))return;live++;if(g.at>=t0)td++});
+  var last=R.t?new Date(+R.t+9*3600000).toISOString().slice(0,10):null;
+  return {u:st.id,n:st.name,g:st.grade||'',sc:st.school||'',d:(V.days||[]).map(function(x){return DN[x]||x}).join(''),
+    tot:tot,dn:dn,late:late,lateH:lateH,live:live,td:td,life:Object.keys(G).length+(R.rm||0),last:last}}
+export default {
+  id:'vac',label:'방학형',
+  grid:'22px 1.5fr 1.5fr .8fr .8fr 1fr .9fr 1fr',
+  cols:[
+    {h:'이번 주 학원 칸',l:'학원 칸',cell:function(r){return '<span class="n">'+r.dn+' / '+r.tot+'</span><div class="pg"><i style="width:'+(r.tot?r.dn*100/r.tot:0)+'%"></i></div>'}},
+    {h:'밀린 학원 칸',cell:function(r){return z(r.late)}},
+    {h:'밀린 숙제',cell:function(r){return r.lateH>=5?'<span class="n w">'+r.lateH+'</span>':z(r.lateH)}},
+    {h:'이번 주 단어',cell:function(r){return '<span class="n">'+r.live.toLocaleString('ko-KR')+'</span>'+(r.td?' <span class="pl">오늘 +'+r.td+'</span>':'')}},
+    {h:'누적 단어',cell:function(r){return '<span class="n">'+r.life.toLocaleString('ko-KR')+'</span>'}},
+    {h:'마지막 사용',full:1,cell:function(r){return fd(r.last)}}
+  ],
+  sorts:[
+    ['late','밀림 많은 순',function(x,y){return (y.late+y.lateH)-(x.late+x.lateH)||x.n.localeCompare(y.n,'ko')}],
+    ['live','이번 주 단어 많은 순',function(x,y){return y.live-x.live}],
+    ['last','오래 안 쓴 순',function(x,y){return (x.last||'').localeCompare(y.last||'')||x.n.localeCompare(y.n,'ko')}],
+    ['n','이름순',function(x,y){return x.n.localeCompare(y.n,'ko')}]
+  ],
+  dot:function(r){var t=r.late+r.lateH;return t>=9?'var(--red)':t>=4?'var(--amb)':'var(--ok)'},
+  sub:function(r){return (r.sc+' '+r.g).trim()+' · '+r.d},
+  legend:'밀린 학원 칸: 오늘 이전 등원일의 미완료 칸 (모의고사 칸 제외)<br>밀린 숙제: 지난 주까지의 미체크 숙제 칸<br>점 색: 밀린 칸 합계 기준 (빨강 9개 이상 · 노랑 4~8개 · 회색 3개 이하)',
+  open:function(r){var q='?s='+encodeURIComponent(r.u);return {v:'vac.html'+q,e:'vacedit.html'+q}},
+  load:async function(c){
+    var m=await c.getDoc(c.doc(c.db,'hw_c','master'));var all=(JSON.parse(m.data().j).s||[]);
+    var out=await Promise.all(all.map(function(s){return c.getDoc(c.doc(c.db,'vday',s.id,'days','reg')).then(function(sn){
+      if(!sn.exists())return null;var R=sn.data();if(!R||!R.vac||!R.vac.s)return null;return calc(s,R)}).catch(function(){return null})}));
+    return out.filter(Boolean)}
+}
