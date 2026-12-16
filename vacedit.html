@@ -226,7 +226,7 @@ function bulkBar(){
   var h='<div style="max-width:1200px;margin:8px auto 0;padding:0 12px"><button data-bk="tg" style="border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer">'+(BK.open?'명단으로 한꺼번에 담기 닫기':'명단으로 한꺼번에 담기')+'</button>';
   if(BK.open){
     h+='<div style="margin-top:8px;padding:10px;border:2px solid #1F2F5C;border-radius:12px;background:#fff">';
-    h+='<div style="font-size:13px;color:var(--sub);margin-bottom:6px">중2·중3 반은 <b>어법2480제 기본1</b>, 고1,2 반은 <b>어법2480제 심화1</b>(+ 아래 칸을 체크하면 학년에 맞는 어법뽀개기)을 담습니다. 반 이름의 요일에만, 시작일부터 그 학생의 일정 끝까지 담고, 이미 담긴 날짜는 건너뜁니다.</div>';
+    h+='<div style="font-size:13px;color:var(--sub);margin-bottom:6px">중2·중3 반은 <b>어법2480제 기본1</b>, 고1,2 반은 <b>어법2480제 심화1</b>(+ 아래 칸을 체크하면 어법뽀개기 고2용 — 고1은 곧 고2가 되므로 모두 고2용)을 담습니다. 반 이름의 요일에만, 시작일부터 그 학생의 일정 끝까지 담고, 이미 담긴 날짜는 건너뜁니다.</div>';
     h+='<div class="ic" style="margin-bottom:6px"><label><input type="checkbox" data-bk="hi"'+(BK.hi?' checked':'')+'> 고1,2에게 어법뽀개기(기출)도 함께</label> 시작일 <input type="date" id="bks" value="'+(BK.st||TODAY)+'"></div>';
     BG.forEach(function(g){h+='<div style="display:inline-block;vertical-align:top;margin:4px 8px 4px 0;width:150px"><label style="font-weight:700;font-size:13px"><input type="checkbox" data-bk="on" data-k="'+g.k+'"'+(BK.on[g.k]?' checked':'')+'> '+g.t+'</label><textarea data-bk="nm" data-k="'+g.k+'" rows="8" style="width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 6px">'+esc(BK.nm[g.k])+'</textarea></div>'});
     h+='<div class="ic" style="margin-top:6px"><button data-bk="go"'+(BK.busy?' disabled':'')+' style="font-weight:700;border-color:var(--ink)">'+(BK.busy?'담는 중…':'체크한 반 전체 담기')+'</button></div>';
@@ -245,7 +245,7 @@ async function bulkRun(){
       if(!f.length){L.push('  '+nm+' : 학생 목록에 없음');tot.miss++;continue}
       if(f.length>1){L.push('  '+nm+' : 같은 이름이 '+f.length+'명이라 건너뜀');tot.miss++;continue}
       var s=f[0];if(!(R[s.id]&&R[s.id].vac&&R[s.id].vac.s)){L.push('  '+nm+' : 학습 일정이 아직 없음');tot.none++;continue}
-      var tp=[];if(g.lv==='m')tp.push(eb);else{tp.push(ek);if(BK.hi){var gr=/(\d)/.exec((s.grade||'')+(s.cls||'')),gn=gr?gr[1]:'';var eg=BASE.filter(function(b){return b.id==='eg'&&b.t==='고'+gn})[0];if(eg)tp.push(eg);else L.push('  '+nm+' : 학년을 몰라 어법뽀개기는 뺌')}}
+      var tp=[];if(g.lv==='m')tp.push(eb);else{tp.push(ek);if(BK.hi){var eg=BASE.filter(function(b){return b.id==='eg'&&b.t==='고2'})[0];if(eg)tp.push(eg)}}
       var V=R[s.id].vac,msg=[];
       try{for(var ti=0;ti<tp.length;ti++){var b=tp[ti],t2={id:b.id,n:b.n};if(b.t)t2.t=b.t;if(b.u)t2.u=b.u;var r=await editSeries(s.id,null,{tpl:t2,wd:g.wd,start:st,end:V.end||'9999-12-31'});msg.push(b.n+(b.t?' '+b.t:'')+' '+r.a+'회')}
         L.push('  '+nm+' : '+msg.join(', '));tot.ok++}catch(e){L.push('  '+nm+' : 저장 실패');tot.fail++}
