@@ -180,7 +180,7 @@ function draw(){
     var HW=(V.h&&V.h[WK]&&V.h[WK].it)||[];
     h+='<div class="zone zH"><div class="zh"><span>이번 주 숙제</span><span>순서·요일 자유</span></div><div class="zb">'+(HW.length?HW.map(function(i){return itemHtml(i,V)}).join(''):'<div class="empty">담긴 숙제가 없습니다</div>')+'</div></div>';
   }
-  h+='</div>'+libHtml(s)+'</div>';$('app').innerHTML=h}
+  h+='</div>'+libHtml(s)+'</div>';$('app').innerHTML=bulkBar()+h}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[data-w],[data-login],[data-no],[data-un],[data-nall],[data-uall],[data-mv],[data-rm],[data-mvto],[data-rmok],[data-pc],[data-f],[data-lib],[data-ns],[data-addto],[data-pc2],[data-rs],[data-srn],[data-rnok],[data-vw],[data-srm],[data-srmok],[data-srep],[data-sx],[data-awd],[data-aok],[data-mk],[data-pko],[data-pkx],[data-pkxok],[data-pkxc]');if(!t)return;
   if(t.dataset.login){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(){$('app').innerHTML='<div class="msg">로그인하지 못했습니다</div>'});return}
   if(t.dataset.rs){if(SEL!=='vedsample')return;REP='';SRM='';ADD=null;MSG='';resetSample().then(function(){MSG='김샘플을 처음 상태로 되돌렸습니다';draw()}).catch(function(){MSG='되돌리지 못했습니다';draw()});return}
@@ -210,11 +210,60 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-s],[
   if(t.dataset.nall||t.dataset.uall){var dd2=t.dataset.nall||t.dataset.uall,on2=!!t.dataset.nall,key=(on2?'n':'u')+dd2;if(CONF!==key){CONF=key;draw();return}CONF='';var ids=idsFor(on2,dd2);MSG='처리 중';draw();var c=0;(async function(){for(var i=0;i<ids.length;i++){try{await setOff(ids[i],dd2,on2);c++}catch(e){}}MSG=lb(dd2)+' NO CLASS '+(on2?'적용 ':'해제 ')+c+'명'+(c<ids.length?' (실패 '+(ids.length-c)+')':'');draw()})();return}
   if(t.dataset.s){SEL=t.dataset.s;CONF='';POP=null;POP2=null;RN='';REP='';SRM='';ADD=null;draw();return}
   if(t.dataset.w){WK=addD(WK,+t.dataset.w);draw()}});
+
+/* ===== 명단으로 한꺼번에 담기 ===== */
+var BK={open:false,on:{},nm:{},hi:true,st:'',busy:false,log:[]};
+var BG=[
+ {k:'m2a',t:'중2 월수 1부',wd:[1,3],lv:'m',n:'박재현\n김에서\n한라희\n진에진\n이하니\n이동원\n정민준'},
+ {k:'m2b',t:'중2 월수 2부',wd:[1,3],lv:'m',n:'최승후\n문준서\n이지호\n이상현\n기마율\n최신후'},
+ {k:'m2c',t:'중2 화목 1부',wd:[2,4],lv:'m',n:'이채원\n이호진\n공민준\n임채린\n박정윤\n이도은\n유정민'},
+ {k:'m3a',t:'중3 월수',wd:[1,3],lv:'m',n:'김도현\n김서진\n김린\n서승언\n장은율\n김지효'},
+ {k:'m3b',t:'중3 화목',wd:[2,4],lv:'m',n:'김민서\n김소희\n윤유란\n조혜린\n이지민\n정다원'},
+ {k:'h12a',t:'고1,2 월수',wd:[1,3],lv:'h',n:'김주하\n송준서\n김민형\n윤현수\n이지훈\n이시온\n전채은'},
+ {k:'h12b',t:'고1,2 화목',wd:[2,4],lv:'h',n:'김유건\n김설연\n조현식\n민동호\n이준서\n배민성\n김온유'}];
+BG.forEach(function(g){BK.on[g.k]=true;BK.nm[g.k]=g.n});
+function bulkBar(){
+  var h='<div style="max-width:1200px;margin:8px auto 0;padding:0 12px"><button data-bk="tg" style="border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer">'+(BK.open?'명단으로 한꺼번에 담기 닫기':'명단으로 한꺼번에 담기')+'</button>';
+  if(BK.open){
+    h+='<div style="margin-top:8px;padding:10px;border:2px solid #1F2F5C;border-radius:12px;background:#fff">';
+    h+='<div style="font-size:13px;color:var(--sub);margin-bottom:6px">중2·중3 반은 <b>어법2480제 기본1</b>, 고1,2 반은 <b>어법2480제 심화1</b>(+ 아래 칸을 체크하면 학년에 맞는 어법뽀개기)을 담습니다. 반 이름의 요일에만, 시작일부터 그 학생의 일정 끝까지 담고, 이미 담긴 날짜는 건너뜁니다.</div>';
+    h+='<div class="ic" style="margin-bottom:6px"><label><input type="checkbox" data-bk="hi"'+(BK.hi?' checked':'')+'> 고1,2에게 어법뽀개기(기출)도 함께</label> 시작일 <input type="date" id="bks" value="'+(BK.st||TODAY)+'"></div>';
+    BG.forEach(function(g){h+='<div style="display:inline-block;vertical-align:top;margin:4px 8px 4px 0;width:150px"><label style="font-weight:700;font-size:13px"><input type="checkbox" data-bk="on" data-k="'+g.k+'"'+(BK.on[g.k]?' checked':'')+'> '+g.t+'</label><textarea data-bk="nm" data-k="'+g.k+'" rows="8" style="width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:4px 6px">'+esc(BK.nm[g.k])+'</textarea></div>'});
+    h+='<div class="ic" style="margin-top:6px"><button data-bk="go"'+(BK.busy?' disabled':'')+' style="font-weight:700;border-color:var(--ink)">'+(BK.busy?'담는 중…':'체크한 반 전체 담기')+'</button></div>';
+    if(BK.log.length)h+='<div style="margin-top:8px;font-size:13px;line-height:1.6;max-height:260px;overflow:auto;background:#F7F9FC;border-radius:8px;padding:8px">'+BK.log.map(esc).join('<br>')+'</div>';
+    h+='</div>'}
+  return h+'</div>'}
+function nz(x){return (x||'').replace(/\s+/g,'')}
+async function bulkRun(){
+  BK.busy=true;BK.log=['처리를 시작합니다'];draw();
+  var st=($('bks')&&$('bks').value)||TODAY,L=[],tot={ok:0,miss:0,none:0,fail:0};
+  function find(name){var n=nz(name),r=ST.filter(function(s){return s.id!=='vedsample'&&nz(s.name)===n});return r}
+  var eb=BASE.filter(function(b){return b.id==='eb'})[0],ek=BASE.filter(function(b){return b.id==='ek'})[0];
+  for(var gi=0;gi<BG.length;gi++){var g=BG[gi];if(!BK.on[g.k])continue;
+    var names=(BK.nm[g.k]||'').split(/[\n,]+/).map(function(x){return x.trim()}).filter(Boolean);L.push('['+g.t+'] '+names.length+'명');
+    for(var ni=0;ni<names.length;ni++){var nm=names[ni],f=find(nm);
+      if(!f.length){L.push('  '+nm+' : 학생 목록에 없음');tot.miss++;continue}
+      if(f.length>1){L.push('  '+nm+' : 같은 이름이 '+f.length+'명이라 건너뜀');tot.miss++;continue}
+      var s=f[0];if(!(R[s.id]&&R[s.id].vac&&R[s.id].vac.s)){L.push('  '+nm+' : 학습 일정이 아직 없음');tot.none++;continue}
+      var tp=[];if(g.lv==='m')tp.push(eb);else{tp.push(ek);if(BK.hi){var gr=/(\d)/.exec((s.grade||'')+(s.cls||'')),gn=gr?gr[1]:'';var eg=BASE.filter(function(b){return b.id==='eg'&&b.t==='고'+gn})[0];if(eg)tp.push(eg);else L.push('  '+nm+' : 학년을 몰라 어법뽀개기는 뺌')}}
+      var V=R[s.id].vac,msg=[];
+      try{for(var ti=0;ti<tp.length;ti++){var b=tp[ti],t2={id:b.id,n:b.n};if(b.t)t2.t=b.t;if(b.u)t2.u=b.u;var r=await editSeries(s.id,null,{tpl:t2,wd:g.wd,start:st,end:V.end||'9999-12-31'});msg.push(b.n+(b.t?' '+b.t:'')+' '+r.a+'회')}
+        L.push('  '+nm+' : '+msg.join(', '));tot.ok++}catch(e){L.push('  '+nm+' : 저장 실패');tot.fail++}
+    }
+    BK.log=L.slice();draw()}
+  L.push('');L.push('끝났습니다. 담음 '+tot.ok+'명 / 목록에 없음 '+tot.miss+'명 / 일정 없음 '+tot.none+'명 / 실패 '+tot.fail+'명');
+  BK.busy=false;BK.log=L;draw()}
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.bk==='nm')BK.nm[t.dataset.k]=t.value});
+document.addEventListener('click',function(e){var t=e.target.closest('[data-bk]');if(!t)return;var a=t.dataset.bk;
+  if(a==='tg'){BK.open=!BK.open;draw();return}
+  if(a==='on'){BK.on[t.dataset.k]=t.checked;return}
+  if(a==='hi'){BK.hi=t.checked;return}
+  if(a==='go'){if(BK.busy)return;if($('bks'))BK.st=$('bks').value;bulkRun()}});
 onAuthStateChanged(auth,async function(u){
   if(!u){$('app').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br><button data-login="1">로그인</button></div>';return}
   $('who').textContent='학습 편집';
   try{
-    var m=await getDoc(doc(db,'hw_c','master'));ST=(JSON.parse(m.data().j).s||[]).filter(function(s){return /고|중3/.test((s.grade||'')+(s.cls||''))});
+    var m=await getDoc(doc(db,'hw_c','master'));ST=(JSON.parse(m.data().j).s||[]).filter(function(s){return /고|중[23]/.test((s.grade||'')+(s.cls||''))});
     ST.unshift({id:'vedsample',name:'김샘플 (체험)'});await Promise.all(ST.map(function(s){return getDoc(doc(db,'vday',s.id,'days','reg')).then(function(sn){if(sn.exists())R[s.id]=sn.data()}).catch(function(){})}));
     var qs=new URLSearchParams(location.search).get('s');if(qs&&R[qs]&&R[qs].vac)SEL=qs;draw()}catch(err){$('app').innerHTML='<div class="msg">불러오지 못했습니다</div>'}});
 </script>
