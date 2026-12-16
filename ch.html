@@ -118,6 +118,7 @@ function draw(){
  if(MODE==='review'){if(RO)renderTeacher();else renderReview()}else renderRead()}
 function starW(k,s){wr(['t',Date.now(),new F.FieldPath('cs',k,'on'),s.on,new F.FieldPath('cs',k,'f'),s.f].concat(s.c?[new F.FieldPath('cs',k,'c'),s.c]:[]))}
 document.addEventListener('click',function(e){var t=e.target;
+ var no0=t.closest('.no');if(no0){no0.parentNode.classList.toggle('on');return}
  if(!REF&&!RO)return;
  var sb=t.closest('#seg button');if(sb){var m=sb.getAttribute('data-m');if(m==='read'){MODE='read'}else if(m==='review'){MODE='review';RQ=stars(KIND);RI=0;RF=false;RD=0}else{KIND=m;RQ=stars(KIND);RI=0;RF=false;RD=0}draw();return}
  var no=t.closest('.no');if(no){no.parentNode.classList.toggle('on');return}
