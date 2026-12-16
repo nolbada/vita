@@ -119,8 +119,8 @@ var BASE=[
 {id:'gg',n:'문법 기출 풀기',u:'/via/giche-grammar/'},
 {id:'eg',n:'어법뽀개기 시험&해설 쓰기',t:'고1',u:'https://nolbada.github.io/via/H1,2_eobeop-gichul/g1-haeseol.html'},
 {id:'eg',n:'어법뽀개기 시험&해설 쓰기',t:'고2',u:'https://nolbada.github.io/via/H1,2_eobeop-gichul/g2-haeseol.html'},
-{id:'eb',n:'어법뽀개기 시험&해설 쓰기',t:'기본1 · 중2·3',u:'https://nolbada.github.io/via/eobeop2480/haeseol-app/b1/'},
-{id:'ek',n:'어법뽀개기 시험&해설 쓰기',t:'심화1 · 고1·2',u:'https://nolbada.github.io/via/eobeop2480/haeseol-app/s1/'}];
+{id:'eb',n:'어법2480제 기본1',t:'중2·3',u:'https://nolbada.github.io/via/eobeop2480/haeseol-app/b1/'},
+{id:'ek',n:'어법2480제 심화1',t:'고1·2',u:'https://nolbada.github.io/via/eobeop2480/haeseol-app/s1/'}];
 function libItems(){var ids={};BASE.forEach(function(b){ids[b.id]=1});var M=BASE.map(function(b){return {id:b.id,n:b.n,t:b.t||'',u:b.u||''}}),seen={};ST.forEach(function(x){var V=R[x.id]&&R[x.id].vac;if(!V||!V.s)return;Object.keys(V.s).forEach(function(d){(V.s[d].it||[]).forEach(function(i){if(ids[i.id]||i.id==='rv')return;var k=[i.id,i.n,i.u||''].join('|');if(seen[k])return;seen[k]=1;M.push({id:i.id,n:i.n,t:i.t||'',u:i.u||''})})})});return M}
 var FOLD=[['단어',['dv','dvr','daily','vl']],['미니모의고사',['mm']],['실전모의고사',['mock']],['해석',['ss','chum']],['어법·문법',['ed','es','gg','eg','eb','ek']]];
 function lbl(q){var g=/minimock\/h(\d)\//.exec(q.u||'');return q.n+(g?' · 고'+g[1]:'')+(q.t?' · '+q.t:'')}
