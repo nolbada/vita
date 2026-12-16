@@ -259,7 +259,7 @@ function todayH(){
     var u=(nx>-1&&it.b[nx].u)||it.u||'';
     var ad=(it.b||[]).some(function(b){return !b.bonus})&&(it.b||[]).every(function(b,i){return b.bonus||a[i]});
     h+='<div class="fr'+(ad?' dn':'')+'"><div class="tx"><b>'+esc(it.n)+'</b><small>'+esc(it.t||'')+'</small><div class="cells">'+cells+'</div></div>'+(u?'<button class="go" data-u="'+esc(u)+'">링크 ›</button>':'')+'</div>'});
-  if(hasRef){h+='</div></div>'}else{h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';}
+  if(hasRef||egTot('ek')||egTot('eb')||egTot('eg')){h+='</div></div>'}else{h+='<div class="fr wait"><div class="tx"><b>어법 숙제</b><small>연동 후 표시</small></div></div></div></div>';}
   return h}
 var AR=[['mw','실전모의고사 단어','#2F5BD3','일차'],['dv','더블보카 시험','#1F2F5C','회'],['mm','미니모의고사','#6A4BB5','회'],['ls','듣기','#C77B1E','회'],['mock','실전모의고사','#6A4BB5','회'],['chum','천일문S 해석 첨삭','#2F5BD3','회'],['ck','청크 시험','#6A4BB5','회'],['nw','내신 단어시험','#1F2F5C','회'],['tb','교과서 본문 해석','#2F5BD3','일차'],['tc','청크 손해석','#6A4BB5','일차'],['ek','어법2480제 심화1','#1F8A5B','회'],['eb','어법2480제 기본1','#1F8A5B','회'],['eg','어법뽀개기 시험&해설 쓰기','#1F8A5B','회']];
 function egTot(id){var n=0;Object.keys(V.s).forEach(function(d){(V.s[d].it||[]).forEach(function(it){if(it.id===id)n++})});return n}
