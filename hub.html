@@ -71,6 +71,7 @@ iframe{border:0;background:#fff;width:100%;height:100%}
   .rw .nm,.rw .m{grid-column:1/4}
   .lab{display:block}
 }
+#vw.one #pc{display:none!important}#vw.one #ec{display:block!important;flex:1}#vw.one .seg,#vw.one #ck,#vw.one #prf{display:none}
 </style>
 </head>
 <body>
@@ -105,7 +106,7 @@ function startAuth(){
   onAuthStateChanged(auth,function(u){if(!u){showLogin();return}enter()})}
 /*FB-END*/
 /* 껍데기: 로그인, 유형 탭, 표 틀, 학생 열기. 유형별 내용은 부품 파일이 맡는다. 새 유형은 MODS에 파일만 추가한다. */
-var MODS=['./hub-vac.js?v=1'];
+var MODS=['./hub-vac.js?v=1','./hub-elem.js?v=1'];
 var $=function(i){return document.getElementById(i)};
 var WD=['일','월','화','수','목','금','토'];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -156,8 +157,8 @@ function route(){
   var f=findRow(id);
   if(!f){$('vw').classList.add('hide');$('vl').classList.remove('hide');$('ph').removeAttribute('src');$('ed').removeAttribute('src');return}
   $('vl').classList.add('hide');$('vw').classList.remove('hide');$('snm').textContent=f.r.n;
-  var o=f.T.open(f.r);
-  if($('ph').dataset.id!==id){CK=false;$('ck').textContent='보기만';$('ph').src=o.v;if(o.e)$('ed').src=o.e;else $('ed').removeAttribute('src');$('ph').dataset.id=id}}
+  var o=f.T.open(f.r);$('vw').classList.toggle('one',!o.v);
+  if($('ph').dataset.id!==id){CK=false;$('ck').textContent='보기만';if(o.v)$('ph').src=o.v;else $('ph').removeAttribute('src');if(o.e)$('ed').src=o.e;else $('ed').removeAttribute('src');$('ph').dataset.id=id}}
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.dataset.u){location.hash='#s='+encodeURIComponent(t.dataset.u)}
