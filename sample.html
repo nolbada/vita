@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>샘플</title>
+<style>
+:root{--ink:#1a2233;--sub:#6b7480;--line:#dde3ee;--bg:#f4f6fa;--navy:#1F2F5C;--blue:#2F5BD0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer}
+#gate{display:flex;align-items:center;justify-content:center;min-height:100%;padding:24px}
+.box{width:100%;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 22px;text-align:center}
+.box h1{font-size:19px;color:var(--navy);margin-bottom:6px}
+.box p{font-size:14px;color:var(--sub);line-height:1.6;margin-bottom:16px}
+.pri{width:100%;padding:12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700}
+.pri:disabled{opacity:.5}
+.lnk{margin-top:12px;background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline}
+#app{display:none;min-height:100%}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 18px 10px}
+.hr{display:flex;align-items:center;gap:12px}
+.hr h1{font-size:18px;color:var(--navy)}
+#q{flex:1;max-width:320px;margin-left:auto;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg)}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#tabs button{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px;color:var(--ink)}
+#tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+main{padding:16px 18px 40px;max-width:1100px;margin:0 auto}
+.sec{margin-bottom:22px}
+.sec>h2{font-size:14px;color:var(--navy);margin:0 0 8px;letter-spacing:.2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{font-size:14px;font-weight:700;margin-bottom:9px;line-height:1.4}
+.bt{display:flex;flex-wrap:wrap;gap:6px}
+.bt button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#f8f9fc;font-size:14px;line-height:1.3;text-align:left}
+.bt button:hover,.bt button:active{background:#e9eefb;border-color:#b8c6ee}
+.none{padding:40px 0;text-align:center;color:var(--sub)}
+#vw{display:none;position:fixed;inset:0;z-index:20;background:#fff;flex-direction:column}
+#vw.on{display:flex}
+.vb{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;background:var(--navy);color:#fff;flex:none}
+.vb button{padding:7px 14px;border:1px solid rgba(255,255,255,.45);border-radius:8px;background:transparent;color:#fff;font-weight:700;font-size:14px}
+#vt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vf{flex:1;border:0;width:100%;background:#fff}
+</style>
+</head>
+<body>
+<div id="gate"><div class="box"><h1>샘플</h1><p id="gm">확인 중</p><button class="pri" id="gb" style="display:none">구글로 로그인</button><button class="lnk" id="go" style="display:none">로그아웃</button></div></div>
+<div id="app">
+<header><div class="hr"><h1>샘플</h1><input id="q" type="search" placeholder="검색" autocomplete="off"></div><div id="tabs"></div></header>
+<main id="mn"></main>
+</div>
+<div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="샘플"></iframe></div>
+<script src="sample-cat.js?v=1"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+/* 학생 앱과 같은 기본 앱·같은 로그인 저장소를 쓴다. 선생님 계정으로 로그인해 두면 앱들이 학생 로그인 없이 열린다. */
+var auth=getAuth(initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"}));
+var $=function(i){return document.getElementById(i)};
+var CAT=window.SAMPLE_CAT||[],TAB='',Q='',ORIGIN='https://nolbada.github.io/';
+function gate(m,btn,out){$('app').style.display='none';$('gate').style.display='flex';$('gm').textContent=m;$('gb').style.display=btn?'':'none';$('go').style.display=out?'':'none';$('gb').disabled=false}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function lab(l){return /^\d+$/.test(l)?l+'권':l}
+function tUrl(u){return u+(u.indexOf('?')<0?'?':'&')+'t=1'}
+function render(){
+  var q=Q.trim().toLowerCase(),h='',n=0;
+  CAT.forEach(function(s){
+    if(TAB&&s.s!==TAB)return;
+    var cards='';
+    s.groups.forEach(function(g){
+      var gm=!q||g.h.toLowerCase().indexOf(q)>=0||s.s.toLowerCase().indexOf(q)>=0;
+      var its=g.items.filter(function(i){return gm||lab(i.l).toLowerCase().indexOf(q)>=0});
+      if(!its.length)return;n++;
+      cards+='<div class="card"><h3>'+esc(g.h)+'</h3><div class="bt">'+its.map(function(i){return '<button data-u="'+esc(i.u)+'" data-t="'+esc(g.h+' · '+lab(i.l))+'">'+esc(lab(i.l))+'</button>'}).join('')+'</div></div>'});
+    if(cards)h+='<section class="sec"><h2>'+esc(s.s)+'</h2><div class="grid">'+cards+'</div></section>'});
+  $('mn').innerHTML=n?h:'<div class="none">결과 없음</div>'}
+function tabs(){$('tabs').innerHTML=['전체'].concat(CAT.map(function(s){return s.s})).map(function(t){var v=t==='전체'?'':t;return '<button data-s="'+esc(v)+'"'+(v===TAB?' class="on"':'')+'>'+esc(t)+'</button>'}).join('')}
+function open_(u,t){
+  if(u.indexOf(ORIGIN)!==0)return;
+  $('vt').textContent=t||'';$('vf').src=tUrl(u);$('vw').classList.add('on');$('vw').dataset.u=u;$('vw').dataset.t=t||'';
+  try{history.replaceState(null,'','#o='+encodeURIComponent(u)+'&n='+encodeURIComponent(t||''))}catch(e){}}
+function close_(){$('vw').classList.remove('on');$('vf').src='about:blank';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+$('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)open_(b.dataset.u,b.dataset.t)});
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b)return;TAB=b.dataset.s;tabs();render()});
+$('q').addEventListener('input',function(){Q=this.value;render()});
+$('vback').onclick=close_;
+$('vnew').onclick=function(){var u=$('vw').dataset.u;if(u)window.open(tUrl(u),'_blank','noopener')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('vw').classList.contains('on'))close_()});
+function fromHash(){var m=/[#&]o=([^&]*)/.exec(location.hash),n=/[#&]n=([^&]*)/.exec(location.hash);if(!m)return;try{open_(decodeURIComponent(m[1]),n?decodeURIComponent(n[1]):'')}catch(e){}}
+/* 선생님 계정인지 확인: 선생님만 읽는 명부 문서가 열리는지로 판단. 학생 계정(@vita.local)은 들이지 않는다. */
+async function teacher(u){
+  if(!u.email||/@vita\.local$/i.test(u.email))return false;
+  try{var tk=await u.getIdToken();var r=await fetch('https://firestore.googleapis.com/v1/projects/h-roadmap/databases/(default)/documents/hw_c/master?mask.fieldPaths=x',{headers:{Authorization:'Bearer '+tk}});return r.ok}catch(e){return false}}
+onAuthStateChanged(auth,async function(u){
+  if(!u){gate('선생님 계정으로 로그인해 주세요',true,false);return}
+  gate('확인 중',false,false);
+  if(!(await teacher(u))){gate('선생님 계정이 아닙니다',false,true);return}
+  $('gate').style.display='none';$('app').style.display='block';tabs();render();fromHash()});
+$('gb').onclick=async function(){
+  $('gb').disabled=true;var p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await signInWithPopup(auth,p)}catch(e){
+    var c=e&&e.code||'';
+    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'){try{await signInWithRedirect(auth,p);return}catch(e2){$('gm').textContent='로그인하지 못했습니다'}}
+    else if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){$('gm').textContent='로그인 창이 닫혔습니다. 다시 눌러 주세요'}
+    else $('gm').textContent='로그인하지 못했습니다'}
+  $('gb').disabled=false};
+$('go').onclick=function(){signOut(auth)};
+getRedirectResult(auth).catch(function(){$('gm').textContent='로그인하지 못했습니다'});
+</script>
+</body>
+</html>
