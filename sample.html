@@ -55,7 +55,7 @@ main{padding:16px 18px 40px;max-width:1100px;margin:0 auto}
 <script src="sample-cat.js?v=2"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getAuth,setPersistence,browserLocalPersistence,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 /* 학생 앱과 같은 기본 앱·같은 로그인 저장소를 쓴다. 선생님 계정으로 로그인해 두면 앱들이 학생 로그인 없이 열린다. */
 var auth=getAuth(initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"}));
 var $=function(i){return document.getElementById(i)};
@@ -93,6 +93,8 @@ function fromHash(){var m=/[#&]o=([^&]*)/.exec(location.hash),n=/[#&]n=([^&]*)/.
 async function teacher(u){
   if(!u.email||/@vita\.local$/i.test(u.email))return false;
   try{var tk=await u.getIdToken();var r=await fetch('https://firestore.googleapis.com/v1/projects/h-roadmap/databases/(default)/documents/hw_c/master?mask.fieldPaths=x',{headers:{Authorization:'Bearer '+tk}});return r.ok}catch(e){return false}}
+try{await setPersistence(auth,browserLocalPersistence)}catch(e){}
+try{await auth.authStateReady()}catch(e){}
 onAuthStateChanged(auth,async function(u){
   if(!u){gate('선생님 계정으로 로그인해 주세요',true,false);return}
   gate('확인 중',false,false);
