@@ -143,10 +143,11 @@ function end(){
   if(ROUND===1){var bv=nwb[T],nb=false;if(!(bv>0)||tot<bv){nb=bv>0;bv=Math.round(tot*10)/10;args.push(new F.FieldPath('nwb',String(T)),bv)}NWB[T]=bv;var be=$('bst');if(be)be.textContent='최고 기록 '+bv.toFixed(1)+'초'+(nb?' · 기록 갱신':'')}
   if(ROUND===1&&!nwf[T]){NWF[T]={sc:sc,n:n,sec:Math.round(tot*10)/10,at:now,wr:wl.map(function(w){return w.w})};args.push(new F.FieldPath('nwf',String(T)),NWF[T])}
   else if(nwf[T])NWF[T]=nwf[T];
-  var raws=[];
-  wl.forEach(function(w){var raw=w.w+'||'+w.m;raws.push(raw);if(!my[raw]||my[raw].at==null){args.push(new F.FieldPath('myx',raw,'src'),'T',new F.FieldPath('myx',raw,'at'),now)}
+  var raws=[],ma=['t',now];
+  wl.forEach(function(w){var raw=w.w+'||'+w.m;raws.push(raw);if(!my[raw]||my[raw].at==null){ma.push(new F.FieldPath('myx',raw,'src'),'T',new F.FieldPath('myx',raw,'at'),now)}
    var o={m:w.m,s:(NWC[w.w]&&NWC[w.w].s)||('N'+T),at:now};NWC[w.w]=o;args.push(new F.FieldPath('nwc',w.w),o)});
-  if(raws.length)args.push('my',F.arrayUnion.apply(null,raws));
+  if(raws.length)ma.push('my',F.arrayUnion.apply(null,raws));
+  if(ma.length>2)wr(ma);
   if(args.length>2)wr(args)})}
 document.addEventListener('click',function(e){var t=e.target;
  if(RO||!REF)return;
