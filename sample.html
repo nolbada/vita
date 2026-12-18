@@ -37,6 +37,7 @@ main{padding:16px 18px 40px;max-width:1100px;margin:0 auto}
 .bt button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#f8f9fc;font-size:14px;line-height:1.3;text-align:left}
 .bt button:hover,.bt button:active{background:#e9eefb;border-color:#b8c6ee}
 .none{padding:40px 0;text-align:center;color:var(--sub)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.tile{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:104px;padding:18px 16px;border:1px solid var(--line);border-top:6px solid #3A4BA0;border-radius:12px;background:#fff;text-align:left}.tile b{font-size:19px;color:var(--ink)}.tile i{font-style:normal;font-size:13px;color:var(--sub)}.tile:hover,.tile:active{background:#f3f5fd}
 #vw{display:none;position:fixed;inset:0;z-index:20;background:#fff;flex-direction:column}
 #vw.on{display:flex}
 .vb{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;background:var(--navy);color:#fff;flex:none}
@@ -52,38 +53,46 @@ main{padding:16px 18px 40px;max-width:1100px;margin:0 auto}
 <main id="mn"></main>
 </div>
 <div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="샘플"></iframe></div>
-<script src="sample-cat.js?v=2"></script>
+<script src="sample-cat.js?v=3"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,setPersistence,browserLocalPersistence,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 /* 학생 앱과 같은 기본 앱·같은 로그인 저장소를 쓴다. 선생님 계정으로 로그인해 두면 앱들이 학생 로그인 없이 열린다. */
 var auth=getAuth(initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"nolbada.github.io",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"}));
 var $=function(i){return document.getElementById(i)};
-var CAT=window.SAMPLE_CAT||[],TAB='',Q='',ORIGIN='https://nolbada.github.io/';
+var CAT=window.SAMPLE_TREE||[],TAB='',Q='',ORIGIN='https://nolbada.github.io/';
 function gate(m,btn,out){$('app').style.display='none';$('gate').style.display='flex';$('gm').textContent=m;$('gb').style.display=btn?'':'none';$('go').style.display=out?'':'none';$('gb').disabled=false}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function lab(l){return /^\d+$/.test(l)?l+'권':l}
 function tUrl(u){return u+(u.indexOf('?')<0?'?':'&')+'t=1'}
+var PATH=[];
+function nodeAt(p){var k=CAT,n=null;for(var i=0;i<p.length;i++){n=(k||[]).filter(function(x){return x.n===p[i]})[0];if(!n)return null;k=n.kids}return n}
+function cnt(n){var c=0;(n.groups||[]).forEach(function(g){c+=g.items.length});(n.kids||[]).forEach(function(k){c+=cnt(k)});return c}
+function cardsHtml(groups){return groups.map(function(g){return '<div class="card"><h3>'+esc(g.h)+'</h3><div class="bt">'+g.items.map(function(i){return '<button data-u="'+esc(i.u)+'" data-t="'+esc(g.h+' · '+lab(i.l))+'">'+esc(lab(i.l))+'</button>'}).join('')+'</div></div>'}).join('')}
+function flat(nodes,trail,out){nodes.forEach(function(n){var t=trail.concat(n.n);(n.groups||[]).forEach(function(g){out.push({t:t,g:g})});flat(n.kids||[],t,out)});return out}
+function crumbs(){var h='<button data-p="" class="'+(PATH.length?'':'on')+'">샘플</button>';PATH.forEach(function(x,i){h+='<button data-p="'+esc(JSON.stringify(PATH.slice(0,i+1)))+'" class="'+(i===PATH.length-1?'on':'')+'">'+esc(x)+'</button>'});$('tabs').innerHTML=h}
 function render(){
-  var q=Q.trim().toLowerCase(),h='',n=0;
-  CAT.forEach(function(s){
-    if(TAB&&s.s!==TAB)return;
-    var cards='';
-    s.groups.forEach(function(g){
-      var gm=!q||g.h.toLowerCase().indexOf(q)>=0||s.s.toLowerCase().indexOf(q)>=0;
-      var its=g.items.filter(function(i){return gm||lab(i.l).toLowerCase().indexOf(q)>=0});
-      if(!its.length)return;n++;
-      cards+='<div class="card"><h3>'+esc(g.h)+'</h3><div class="bt">'+its.map(function(i){return '<button data-u="'+esc(i.u)+'" data-t="'+esc(g.h+' · '+lab(i.l))+'">'+esc(lab(i.l))+'</button>'}).join('')+'</div></div>'});
-    if(cards)h+='<section class="sec"><h2>'+esc(s.s)+'</h2><div class="grid">'+cards+'</div></section>'});
-  $('mn').innerHTML=n?h:'<div class="none">결과 없음</div>'}
-function tabs(){$('tabs').innerHTML=['전체'].concat(CAT.map(function(s){return s.s})).map(function(t){var v=t==='전체'?'':t;return '<button data-s="'+esc(v)+'"'+(v===TAB?' class="on"':'')+'>'+esc(t)+'</button>'}).join('')}
+  var q=Q.trim().toLowerCase(),h='';
+  if(q){
+    crumbs();
+    var r=flat(CAT,[],[]).filter(function(x){var s=(x.t.join(' ')+' '+x.g.h).toLowerCase();return s.indexOf(q)>=0||x.g.items.some(function(i){return lab(i.l).toLowerCase().indexOf(q)>=0})});
+    r.forEach(function(x){var gm=(x.t.join(' ')+' '+x.g.h).toLowerCase().indexOf(q)>=0;var g={h:x.g.h,items:gm?x.g.items:x.g.items.filter(function(i){return lab(i.l).toLowerCase().indexOf(q)>=0})};h+='<section class="sec"><h2>'+esc(x.t.join(' / '))+'</h2><div class="grid">'+cardsHtml([g])+'</div></section>'});
+    $('mn').innerHTML=h||'<div class="none">결과 없음</div>';return}
+  crumbs();
+  var n=PATH.length?nodeAt(PATH):{kids:CAT};
+  if(!n){PATH=[];render();return}
+  if(n.kids&&n.kids.length){
+    $('mn').innerHTML='<div class="tiles">'+n.kids.map(function(k,i){return '<button class="tile" data-p="'+esc(JSON.stringify(PATH.concat(k.n)))+'"><b>'+esc(k.n)+'</b><i>'+cnt(k)+'개 링크</i></button>'}).join('')+'</div>';return}
+  $('mn').innerHTML=(n.groups&&n.groups.length)?'<div class="grid">'+cardsHtml(n.groups)+'</div>':'<div class="none">아직 올라온 자료가 없습니다</div>'}
+function tabs(){}
 function open_(u,t){
   if(u.indexOf(ORIGIN)!==0)return;
   $('vt').textContent=t||'';$('vf').src=tUrl(u);$('vw').classList.add('on');$('vw').dataset.u=u;$('vw').dataset.t=t||'';
   try{history.replaceState(null,'','#o='+encodeURIComponent(u)+'&n='+encodeURIComponent(t||''))}catch(e){}}
 function close_(){$('vw').classList.remove('on');$('vf').src='about:blank';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 $('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)open_(b.dataset.u,b.dataset.t)});
-$('tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b)return;TAB=b.dataset.s;tabs();render()});
+function goP(e){var b=e.target.closest('button[data-p]');if(!b)return;Q='';$('q').value='';try{PATH=b.dataset.p?JSON.parse(b.dataset.p):[]}catch(x){PATH=[]}render()}
+$('tabs').addEventListener('click',goP);$('mn').addEventListener('click',goP);
 $('q').addEventListener('input',function(){Q=this.value;render()});
 $('vback').onclick=close_;
 $('vnew').onclick=function(){var u=$('vw').dataset.u;if(u)window.open(tUrl(u),'_blank','noopener')};
@@ -99,7 +108,7 @@ onAuthStateChanged(auth,async function(u){
   if(!u){gate('선생님 계정으로 로그인해 주세요',true,false);return}
   gate('확인 중',false,false);
   if(!(await teacher(u))){gate('선생님 계정이 아닙니다',false,true);return}
-  $('gate').style.display='none';$('app').style.display='block';tabs();render();fromHash()});
+  $('gate').style.display='none';$('app').style.display='block';render();fromHash()});
 $('gb').onclick=async function(){
   $('gb').disabled=true;var p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await signInWithPopup(auth,p)}catch(e){
