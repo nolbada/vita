@@ -358,6 +358,8 @@ function hwDef(wk){
     {k:'m',n:'미니모의고사',u:L.mm||('/via-high/h/minimock/h'+g+'/'),min:2,un:'회분'},
     {k:'l',n:'클카 '+(V.lg||'고3')+' 시도교육청 듣기',u:L.ls||'',min:2,un:'회',step:1,lb:'1회 완료',hc:'ls'},
     {k:'e',n:'2480제 문제 풀고 정답 확인',u:eu,min:6,un:'쪽',step:2,lb:'2쪽 완료'}];
+  [['tc','구간'],['tb','구간']].reverse().forEach(function(p){var it=its.filter(function(x){return x.id===p[0]})[0];if(it&&(it.b||[]).length)D.unshift({k:'x'+p[0],n:it.n,u:'',min:it.b.length,un:p[1],step:1,lb:'1구간 완료',hc:p[0]})});
+  [['nwp','회'],['dvp','회']].forEach(function(p){var it=its.filter(function(x){return x.id===p[0]})[0];if(it&&(it.b||[]).length)D.push({k:'x'+p[0],n:it.n,u:'',min:it.b.length,un:p[1],step:1,lb:'1회 완료',hc:p[0]})});
   return D.filter(function(d){return rm.indexOf(d.k)<0}).map(function(d){
     if(mn[d.k])d.min=mn[d.k];
     if(d.hc){var it=its.filter(function(x){return x.id===d.hc})[0];if(it&&(it.b||[]).length){d.src=it;d.min=Math.min(d.min,(it.b||[]).filter(function(b){return !b.bonus}).length||d.min)}}
