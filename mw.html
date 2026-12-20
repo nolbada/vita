@@ -76,7 +76,7 @@ h+='<button class="ch all" data-n="all">전체<small>'+all().length+'단어</sma
 D.forEach(function(s){h+='<button class="ch" data-n="'+s.n+'">'+s.n+'번<small>'+s.c.length+'단어</small></button>'});
 $('a').innerHTML=h+'</div>'}
 var ORD=[],OUTG=[],FL={},AN={};
-function srcL(w){var x=w[2]||{},m={dv:'D',D:'D',sj:'S',S:'S',mm:'M',mt:'M',M:'M',T:'T'};if(m[x.src])return m[x.src];return ((x.s&&x.s.length)||(x.a&&x.a.length))?'D':''}
+function srcL(w){var x=w[2]||{},m={dv:'D',D:'D',sj:'S',S:'S',mm:'M',mt:'M',M:'M',T:'T',nw:'N',N:'N'};if(m[x.src])return m[x.src];return ((x.s&&x.s.length)||(x.a&&x.a.length))?'D':''}
 function tdy(){return new Date(Date.now()+9*3600000).toISOString().slice(0,10)}
 function md(d){return (+d.slice(5,7))+'/'+(+d.slice(8,10))}
 function dl(w){return (w[2]&&w[2].d)||[]}
