@@ -345,12 +345,13 @@ function nmap(s){var r=String(s||'');NMAP.forEach(function(x){if(x[0].test(r))r=
 function bits3(r){return (r&1)+((r>>1)&1)+((r>>2)&1)}
 function hwDef(wk){
   var H=((V.h||{})[wk])||{},its=H.it||[],o=V.hwo||{},rm=o.rm||[],mn=o.min||{},L=V.lib||{},g=((V.g||'고2').match(/\d/)||[2])[0];
+  var eu='';Object.keys(V.s||{}).sort().forEach(function(d){(V.s[d].it||[]).forEach(function(it){if(!eu&&(it.id==='ek'||it.id==='eb')&&it.u)eu=it.u})});
   var D=[
-    {k:'a',n:'지난 주 모의고사 분석',u:'',min:5,un:'지문',step:1,lb:'지문 하나 완료'},
+    {k:'a',n:'지난 주 모의고사 분석',u:L.mock||('/via/mogo/real/g'+g+'/'),min:5,un:'지문',step:1,lb:'지문 하나 완료'},
     {k:'w',n:'다음 주 실전 모의고사 단어',u:'',min:5,un:'일차',step:1,lb:'일차 하나 완료',hc:'mw'},
     {k:'m',n:'미니모의고사',u:L.mm||('/via-high/h/minimock/h'+g+'/'),min:2,un:'회분'},
     {k:'l',n:'클카 '+(V.lg||'고3')+' 시도교육청 듣기',u:L.ls||'',min:2,un:'회',step:1,lb:'1회 완료',hc:'ls'},
-    {k:'e',n:'2480제 문제 풀기',u:'',min:6,un:'쪽',step:2,lb:'2쪽 완료'}];
+    {k:'e',n:'2480제 문제 풀기',u:eu,min:6,un:'쪽',step:2,lb:'2쪽 완료'}];
   return D.filter(function(d){return rm.indexOf(d.k)<0}).map(function(d){
     if(mn[d.k])d.min=mn[d.k];
     if(d.hc){var it=its.filter(function(x){return x.id===d.hc})[0];if(it&&(it.b||[]).length){d.src=it;d.min=Math.min(d.min,(it.b||[]).filter(function(b){return !b.bonus}).length||d.min)}}
