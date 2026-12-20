@@ -82,7 +82,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 22px 18
 .ph a{color:var(--a);font-weight:700}
 .logo{height:36px;width:auto;flex:none}.clk{margin-left:auto}
 @media(max-width:900px){nav{order:3;flex:1 0 100%;gap:6px}nav a,nav button{flex:1;width:auto;min-width:0;font-size:13px;padding:11px 0}}
-@media(max-width:700px){.logo{height:30px}body{height:auto;min-height:100vh;min-height:100dvh}header{flex-wrap:wrap;padding:10px 14px}main{padding:12px 14px}.grid{grid-template-columns:repeat(2,1fr)!important;grid-template-rows:none!important;grid-auto-rows:118px}}
+@media(max-width:700px){nav button span{display:block}.logo{height:30px}body{height:auto;min-height:100vh;min-height:100dvh}header{flex-wrap:wrap;padding:10px 14px}main{padding:12px 14px}.grid{grid-template-columns:repeat(2,1fr)!important;grid-template-rows:none!important;grid-auto-rows:118px}}
 body[data-m=mon]{--bg:#EDF1F9;--ln:#C9D5EA}body[data-m=room]{--bg:#FBF1E9;--ln:#EBCDB9}body[data-m=hw]{--bg:#FAEEF3;--ln:#E8C6D6}body[data-m=cls]{--bg:#EAF4F8;--ln:#BCD7E1}body[data-m=info]{--bg:#F2EEF9;--ln:#D5C9EA}body[data-m=stu]{--bg:#FAF3E6;--ln:#E6D3AE}
 body{background:var(--bg);transition:background .25s}header{border-bottom:3px solid var(--a)}.st{border-color:var(--ln)}.pill{border-color:var(--ln)}.cg h3{color:var(--a)}.cl{background:var(--soft);color:var(--a);border-color:var(--ln)}.cl:active{background:var(--a);color:#fff}body[data-m=room] main,body[data-m=hw] main{padding:10px 14px 14px}body[data-m=room] .fr,body[data-m=hw] .fr{border-radius:14px;border:1px solid var(--ln)}
 body[data-m=mon]{--a:#0E7490;--soft:#E3F1F5;--bg:#F1F8FA;--ln:#D5E4EA}body[data-m=room]{--a:#9B1D3A;--soft:#FBEEF1;--bg:#FAF2F4;--ln:#E2B9C3}body[data-m=hw]{--a:#5B3E96;--soft:#EDE7F7;--bg:#F2EEF9;--ln:#D5C9EA}body[data-m=cls]{--a:#E8590C;--soft:#FFF1E6;--bg:#FFF8F1;--ln:#F3DFCF}body[data-m=info]{--a:#1D4ED8;--soft:#EEF3FF;--bg:#F3F6FD;--ln:#D3DAE8}
@@ -193,13 +193,13 @@ body[data-m=cls]{--a:#E8590C;--soft:#FFF1E6;--bg:#FFF8F1;--ln:#F3DFCF}nav .cls.o
 <header>
   <img class="logo" alt="비타민영어클리닉" src="data:image/png;base64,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">
   <nav>
-    <button class="rec" data-m="hw">숙제검사</button>
-    <button class="mon on" data-m="mon">모니터링</button>
-    <button class="stu" data-m="stu">학생개별</button>
-    <button class="room" data-m="room">학습지정</button>
-    <button class="cls" data-m="cls">수업자료</button>
+    <button class="rec" data-m="hw"><span>숙제</span><span>검사</span></button>
+    <button class="mon on" data-m="mon"><span>모니</span><span>터링</span></button>
+    <button class="stu" data-m="stu"><span>학생</span><span>개별</span></button>
+    <button class="room" data-m="room"><span>학습</span><span>지정</span></button>
+    <button class="cls" data-m="cls"><span>수업</span><span>자료</span></button>
     <button class="smp" data-m="smp">라인업</button>
-    <button class="info" data-m="info">관리보드</button>
+    <button class="info" data-m="info"><span>관리</span><span>보드</span></button>
   </nav>
   <div class="clk" id="clk"></div>
 </header>
