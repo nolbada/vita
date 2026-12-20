@@ -347,7 +347,7 @@ var OM=null,RNM={'19년3월':1,'20년3월':2,'21년3월':3,'22년3월':4,'23년3
 async function omrFill(){OM=null;if(DEMO)return;try{var gs={},g0=((V.g||'')+'').match(/\d/),g1=((V.lib&&V.lib.mock)||'').match(/g(\d)/);gs={1:1,2:1,3:1};var best=null;
 for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));if(!d.exists())continue;var j=d.data().j||'',me=/var EX=(\[[\s\S]*?\]);/.exec(j),my=/var YM=(\{[^}]*\});/.exec(j);if(!me||!my)continue;var EX=(new Function('return '+me[1]))(),YM=JSON.parse(my[1].replace(/'/g,'"'));
 for(var e of EX){var x=await getDoc(doc(DB,'mg_in',uid+'_'+e.c));if(!x.exists())continue;var f=x.data(),k=(f.d||'')+' '+(f.t||'');if(!best||k>best.k)best={k:k,g:g,c:e.c,r:e.r,EX:EX,YM:YM}}}
-if(!best)return;var nx=best.EX.filter(function(e){return e.r===best.r+1})[0],mw=nx&&RNM[best.YM[nx.c]];OM={g:best.g,c:best.c,nm:'고'+best.g+' '+best.YM[best.c],mw:mw||0}}catch(e){OM=null}}
+if(!best)return;var nx=best.EX.filter(function(e){return e.r===best.r+1})[0],mw=nx&&RNM[best.YM[nx.c]];OM={g:best.g,c:best.c,nm:'고'+best.g+' '+best.YM[best.c],mw:mw||0}}catch(e){OM=null;window.__omerr=String(e)}}
 function hwDef(wk){
   var H=((V.h||{})[wk])||{},its=H.it||[],o=V.hwo||{},rm=o.rm||[],mn=o.min||{},L=V.lib||{},g=((V.g||'고2').match(/\d/)||[2])[0];
   var eu='';Object.keys(V.s||{}).sort().forEach(function(d){(V.s[d].it||[]).forEach(function(it){if(!eu&&(it.id==='ek'||it.id==='eb')&&it.u)eu=it.u})});
