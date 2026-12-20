@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>샘플</title>
+<title>VITA 라인업</title>
 <style>
 :root{--ink:#1a2233;--sub:#6b7480;--line:#dde3ee;--bg:#f4f6fa;--navy:#1F2F5C;--blue:#2F5BD0}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -113,12 +113,12 @@ header{padding:10px 14px}.hr h1{font-size:17px}
 </style>
 </head>
 <body>
-<div id="gate"><div class="box"><h1>샘플</h1><p id="gm">확인 중</p><button class="pri" id="gb" style="display:none">구글로 로그인</button><button class="lnk" id="go" style="display:none">로그아웃</button></div></div>
+<div id="gate"><div class="box"><h1>VITA 라인업</h1><p id="gm">확인 중</p><button class="pri" id="gb" style="display:none">구글로 로그인</button><button class="lnk" id="go" style="display:none">로그아웃</button></div></div>
 <div id="app">
-<header><div class="hr"><h1>샘플</h1><input id="q" type="search" placeholder="검색" autocomplete="off"></div></header>
+<header><div class="hr"><h1>VITA 라인업</h1><input id="q" type="search" placeholder="검색" autocomplete="off"></div></header>
 <div class="lay"><nav id="rail"></nav><main id="mn"></main></div>
 </div>
-<div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="샘플"></iframe></div>
+<div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="VITA 라인업"></iframe></div>
 <script src="sample-cat.js?v=9"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
@@ -149,7 +149,7 @@ var IC={'모의고사':'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/>','
 function secName(n){return secOf(n)[0]}
 function bnHtml(k,cls){var g=(GR[k.n]||'#3F4A5E,#8795AB').split(',');return '<button class="bn '+cls+'" style="--g:linear-gradient(135deg,'+g[0]+','+g[1]+')" data-p="'+esc(JSON.stringify([k.n]))+'"><div class="top"><div class="ic"><svg viewBox="0 0 24 24">'+(IC[k.n]||'')+'</svg></div><div><div class="ey">'+esc(secName(k.n))+'</div><b>'+esc(k.n)+'</b><small>'+esc(INTRO[k.n]||'')+'</small>'+(cls==='fea'?'<div class="chp">'+k.kids.map(function(x){return '<span>'+esc(x.n.replace(/<[^>]*>/g,'').trim())+'</span>'}).join('')+'</div>':'')+'</div></div><div class="ft"><span class="ct">'+cnt(k)+'개</span><span class="ar">&rarr;</span></div></button>'}
 function homeHtml(){var tot=0;CAT.forEach(function(k){tot+=cnt(k)});
- var hero='<div class="hero"><div><h2>샘플</h2><p>모든 학습 앱을 한곳에서 눌러 열어 봅니다</p></div><div class="sts"><div class="st"><b>'+tot+'</b><span>앱 링크</span></div><div class="st"><b>'+CAT.filter(function(k){return cnt(k)>0}).length+'</b><span>라인</span></div></div></div>';
+ var hero='<div class="hero"><div><h2>VITA 라인업</h2><p>모든 학습 앱을 한눈에</p></div><div class="sts"><div class="st"><b>'+tot+'</b><span>앱 링크</span></div><div class="st"><b>'+CAT.filter(function(k){return cnt(k)>0}).length+'</b><span>영역</span></div></div></div>';
  var wide={'독해':1,'내신 중등':1},items=CAT.filter(function(k){return cnt(k)>0});
  return hero+'<div class="bento">'+items.map(function(k,i){return bnHtml(k,i===0?'fea':(wide[k.n]?'w2':''))}).join('')+'</div>'}
 function render(){
@@ -165,7 +165,7 @@ function render(){
   var n=nodeAt(PATH);
   while(n&&n.kids&&n.kids.length){PATH=PATH.concat(n.kids[0].n);n=nodeAt(PATH)}
   $('rail').innerHTML=railHtml();
-  h='<button class="bk" data-p="">← 전체 라인</button><div class="ttl"><b>'+esc(PATH[0])+'</b><span>'+cnt(nodeAt([PATH[0]]))+'개</span></div>';
+  h='<button class="bk" data-p="">← 전체</button><div class="ttl"><b>'+esc(PATH[0])+'</b><span>'+cnt(nodeAt([PATH[0]]))+'개</span></div>';
   for(var i=0;i<PATH.length-1;i++){
     var par=nodeAt(PATH.slice(0,i+1));
     h+='<div class="chips">'+par.kids.map(function(k){return '<button data-p="'+esc(JSON.stringify(PATH.slice(0,i+1).concat(k.n)))+'" class="'+(k.n===PATH[i+1]?'on':'')+'">'+esc(k.n)+'</button>'}).join('')+'</div>'}
