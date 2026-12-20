@@ -366,7 +366,7 @@ function hwLeft(wk){
   var sd=addD(wk,5),S=V.s[sd];if(S&&sd<TODAY)(S.it||[]).forEach(function(it,i){if(it.id!=='rv'&&!R.done[skey(S.n,i)]&&!MGOK(it))n++});
   return n}
 async function hwSet(k,v){
-  var wk=CM();R.hw=R.hw||{};R.hw[wk]=R.hw[wk]||{};var prev=R.hw[wk][k];R.hw[wk][k]=v;render();
+  var wk=CM();R.hw=R.hw||{};R.hw[wk]=R.hw[wk]||{};var prev=R.hw[wk][k];R.hw[wk][k]=v;render();if(DEMO)return;
   try{var u={t:Date.now()};u['hw.'+wk+'.'+k]=v;await wr(doc(DB,'vday',uid,'days','reg'),u)}
   catch(er){if(prev===undefined)delete R.hw[wk][k];else R.hw[wk][k]=prev;render();alert('저장하지 못했습니다')}}
 function wkTxt(){return WOFF<0?'지난 주':(WOFF>0?'다음 주':'이번 주')}
