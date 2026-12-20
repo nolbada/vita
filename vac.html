@@ -340,7 +340,7 @@ function libH(){var L=Object.assign({},V.lib||{});if(L.ej&&!L.ex)L.ex='/via/eobe
 
 
 var HWOPEN=false,HWSEL='';
-var NMAP=[[/어법\s*기출/,'어법뽀개기']];
+var NMAP=[[/어법\s*기출/,'어법뽀개기'],[/^실전\s*모의고사\s*\d+분.*/,'실전 모의고사 풀기'],[/^미니모고\s*단어테스트.*/,'미니모고 문제풀기 · 정답확인'],[/^실전\s*모의고사\s*단어.*/,'실전 모의고사 단어']];
 function nmap(s){var r=String(s||'');NMAP.forEach(function(x){if(x[0].test(r))r=x[1]});return r}
 function bits3(r){return (r&1)+((r>>1)&1)+((r>>2)&1)}
 var OM=null,RNM={'19년3월':1,'20년3월':2,'21년3월':3,'22년3월':4,'23년3월':5,'24년3월':6,'25년3월':7,'26년3월':8,'23년6월':9,'24년6월':10,'25년6월':11,'26년6월':12};
@@ -352,8 +352,8 @@ function hwDef(wk){
   var H=((V.h||{})[wk])||{},its=H.it||[],o=V.hwo||{},rm=o.rm||[],mn=o.min||{},L=V.lib||{},g=((V.g||'고2').match(/\d/)||[2])[0];
   var eu='';Object.keys(V.s||{}).sort().forEach(function(d){(V.s[d].it||[]).forEach(function(it){if(!eu&&(it.id==='ek'||it.id==='eb')&&it.u)eu=it.u})});
   var D=[
-    {k:'a',n:'지난 주 모의고사 분석',u:L.mock||('/via/mogo/real/g'+g+'/'),min:5,un:'지문',step:1,lb:'지문 하나 완료'},
-    {k:'w',n:'다음 주 실전 모의고사 단어',u:'',min:5,un:'일차',step:1,lb:'일차 하나 완료',hc:'mw'},
+    {k:'a',n:'실전 모의고사 분석',u:L.mock||('/via/mogo/real/g'+g+'/'),min:5,un:'지문',step:1,lb:'지문 하나 완료'},
+    {k:'w',n:'실전 모의고사 단어',u:'',min:5,un:'일차',step:1,lb:'일차 하나 완료',hc:'mw'},
     {k:'m',n:'미니모의고사',u:L.mm||('/via-high/h/minimock/h'+g+'/'),min:2,un:'회분'},
     {k:'l',n:'클카 '+(V.lg||'고3')+' 시도교육청 듣기',u:L.ls||'',min:2,un:'회',step:1,lb:'1회 완료',hc:'ls'},
     {k:'e',n:'2480제 문제 풀고 정답 확인',u:eu,min:6,un:'쪽',step:2,lb:'2쪽 완료'}];
@@ -361,7 +361,7 @@ function hwDef(wk){
     if(mn[d.k])d.min=mn[d.k];
     if(d.hc){var it=its.filter(function(x){return x.id===d.hc})[0];if(it&&(it.b||[]).length){d.src=it;d.min=Math.min(d.min,(it.b||[]).filter(function(b){return !b.bonus}).length||d.min)}}
     if(d.k==='m'){try{var mw=R.mmw||{},bk=null,bt=-1;Object.keys(mw).forEach(function(k){var m=/^(h\d)_(\d\d)([ab])$/.exec(k);if(!m)return;var at=((mw[k].last||{}).at)||0;if(at>bt){bt=at;bk=m}});if(bk){var ix=(+bk[2]-1)*2+(bk[3]==='b'?1:0)+1;if(ix<48){var nu=Math.floor(ix/2)+1,nf=(nu<10?'0':'')+nu+(ix%2?'b':'a');d.u='/via-high/h/minimock/'+bk[1]+'/'+nf+'.html';d.n='미니모의고사 · 다음 '+nu+'회 '+(ix%2?'07–12번':'01–06번')}}}catch(e){}}
-    if(OM){if(d.k==='a'){d.u='/via/mogo/real/g'+OM.g+'/?c='+OM.c;d.n='지난 주 모의고사 분석 · '+OM.nm}if(d.k==='w'&&OM.mw){var bb=[];for(var q=1;q<=5;q++)bb.push({l:String(q),u:'/vita/mw.html?r='+OM.mw+'&d='+q+'&f=1&wk='+wk});d.src={id:'mw',b:bb};d.min=5}}
+    if(OM){if(d.k==='a'){d.u='/via/mogo/real/g'+OM.g+'/?c='+OM.c;d.n='실전 모의고사 분석 · '+OM.nm}if(d.k==='w'&&OM.mw){var bb=[];for(var q=1;q<=5;q++)bb.push({l:String(q),u:'/vita/mw.html?r='+OM.mw+'&d='+q+'&f=1&wk='+wk});d.src={id:'mw',b:bb};d.min=5}}
     return d})}
 function hwVal(d,wk){
   var h=(R.hw||{})[wk]||{},v=0,f=0,met=false;
@@ -432,7 +432,7 @@ function acCard(){
     var PR=['dv','nw','mm','mock','mws','ck','ss','chum','st','rv'];
     (S.it||[]).map(function(it,i){return [it,i]}).filter(function(q){return q[0].id!=='rv'}).sort(function(x,y){var a=PR.indexOf(x[0].id),b=PR.indexOf(y[0].id);return (a<0?9:a)-(b<0?9:b)||x[1]-y[1]}).forEach(function(q){
       var it=q[0],i=q[1];if(it.id==='chum'&&FL(CURD)==='SAT')return;var k=skey(S.n,i),on=!!R.done[k]||MGOK(it),sb=it.t||(it.id==='mm'?mmwT():'');
-      h+='<div class="nr"><div class="nx"'+(it.u?' data-u="'+esc(it.u)+'"':'')+'><b>'+esc(nmap(it.n))+'</b>'+(sb?'<small>'+esc(sb)+'</small>':'')+'</div><div class="nck'+(on?' on':'')+'" data-sk="'+k+'">'+(on?'완료':'')+'</div>'+(it.u?'<span class="nar" data-u="'+esc(it.u)+'">›</span>':'')+'</div>'});
+      h+='<div class="nr"><div class="nx"'+(it.u?' data-u="'+esc(it.u)+'"':'')+'><b>'+esc(nmap(it.n))+'</b>'+(sb?'<small>'+esc(String(sb).replace(/^실모\s*/,'실전 모의고사 '))+'</small>':'')+'</div><div class="nck'+(on?' on':'')+'" data-sk="'+k+'">'+(on?'완료':'')+'</div>'+(it.u?'<span class="nar" data-u="'+esc(it.u)+'">›</span>':'')+'</div>'});
     if((S.it||[]).some(function(x){return x.id==='rv'}))h+='<div class="nr"><div class="nx" data-u="'+mwU()+'"><b>나만의 단어장 주간 총정리</b><small>총정리 남은 단어 '+wstat().rem.toLocaleString('ko-KR')+'개</small></div><span class="nar" data-u="'+mwU()+'">›</span></div>';
   }else if(o)h+='<div class="msg2">'+esc(o.w||'이날은 학원이 쉽니다')+'</div>';
   return h+'</div>'}
