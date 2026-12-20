@@ -150,7 +150,6 @@ details.ac[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 <div class="lay"><nav id="rail"></nav><main id="mn"></main></div>
 </div>
 <div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="VITA 라인업"></iframe></div>
-<script src="sample-cat.js?v=9"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,setPersistence,browserLocalPersistence,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -232,7 +231,7 @@ onAuthStateChanged(auth,async function(u){
   if(!u){gate('선생님 계정으로 로그인해 주세요',true,false);return}
   gate('확인 중',false,false);
   if(!(await teacher(u))){gate('선생님 계정이 아닙니다',false,true);return}
-  $('gate').style.display='none';$('app').style.display='block';render();fromHash()});
+  $('gate').style.display='none';$('app').style.display='block';try{var tk=await u.getIdToken();var rr=await fetch('https://firestore.googleapis.com/v1/projects/h-roadmap/databases/(default)/documents/bk/app-lineup-cat__0',{headers:{Authorization:'Bearer '+tk}});var jj=(await rr.json()).fields.j.stringValue;var mm='window.SAMPLE_TREE=';CAT=JSON.parse(jj.slice(jj.indexOf(mm)+mm.length,jj.lastIndexOf(';')))}catch(e){CAT=[]}render();fromHash()});
 $('gb').onclick=async function(){
   $('gb').disabled=true;var p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await signInWithPopup(auth,p)}catch(e){
