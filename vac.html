@@ -343,11 +343,12 @@ var HWOPEN=false,HWSEL='';
 var NMAP=[[/어법\s*기출/,'어법뽀개기'],[/^실전\s*모의고사\s*\d+분.*/,'실전 모의고사 풀기'],[/^미니모고\s*단어테스트.*/,'미니모고 문제풀기 · 정답확인'],[/^실전\s*모의고사\s*단어.*/,'실전 모의고사 단어']];
 function nmap(s){var r=String(s||'');NMAP.forEach(function(x){if(x[0].test(r))r=x[1]});return r}
 function bits3(r){return (r&1)+((r>>1)&1)+((r>>2)&1)}
+var RNG={'1':{'25년3월':1,'19년3월':2,'20년3월':3,'18년6월':4,'19년6월':5,'20년6월':6,'21년6월':7,'26년6월':8,'20년9월':9,'21년9월':10,'24년10월':11,'25년9월':12},'3':{'19년3월':1,'20년3월':2,'21년3월':3,'22년3월':4,'23년3월':5,'24년3월':6,'25년3월':7,'26년3월':8,'23년6월':9,'24년6월':10,'25년6월':11,'26년6월':12}};
 var OM=null,RNM={'19년3월':1,'20년3월':2,'21년3월':3,'22년3월':4,'23년3월':5,'24년3월':6,'25년3월':7,'26년3월':8,'23년6월':9,'24년6월':10,'25년6월':11,'26년6월':12};
 async function omrFill(){OM=null;window.__dbg={s:'start',uid:uid};if(DEMO)return;try{var gs={},g0=((V.g||'')+'').match(/\d/),g1=((V.lib&&V.lib.mock)||'').match(/g(\d)/);gs={1:1,2:1,3:1};var best=null;
 for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));window.__dbg['h'+g]=d.exists();if(!d.exists())continue;var j=d.data().j||'',me=/var EX=(\[[\s\S]*?\]);/.exec(j),my=/var YM=(\{[^}]*\});/.exec(j);if(!me||!my)continue;var EX=(new Function('return '+me[1]))(),YM=JSON.parse(my[1].replace(/'/g,'"'));
 for(var e of EX){var x=await getDoc(doc(DB,'mg_in',uid+'_'+e.c));if(!x.exists())continue;var f=x.data(),k=(f.d||'')+' '+(f.t||'');if(!best||k>best.k)best={k:k,g:g,c:e.c,r:e.r,EX:EX,YM:YM}}}
-window.__dbg.best=best?best.c:null;if(!best)return;var nx=best.EX.filter(function(e){return e.r===best.r+1})[0],mw=nx&&RNM[best.YM[nx.c]];OM={g:best.g,c:best.c,nm:'고'+best.g+' '+best.YM[best.c],mw:mw||0}}catch(e){OM=null;window.__omerr=String(e)}}
+window.__dbg.best=best?best.c:null;if(!best)return;var nx=best.EX.filter(function(e){return e.r===best.r+1})[0],mw=nx&&(RNG[best.g]||{})[best.YM[nx.c]];OM={g:best.g,mp:(best.g==='1'?'/vita/mwg1.html':best.g==='3'?'/vita/mwg3.html':'/vita/mw.html'),c:best.c,nm:'고'+best.g+' '+best.YM[best.c],mw:mw||0}}catch(e){OM=null;window.__omerr=String(e)}}
 function hwDef(wk){
   var H=((V.h||{})[wk])||{},its=H.it||[],o=V.hwo||{},rm=o.rm||[],mn=o.min||{},L=V.lib||{},g=((V.g||'고2').match(/\d/)||[2])[0];
   var eu='';Object.keys(V.s||{}).sort().forEach(function(d){(V.s[d].it||[]).forEach(function(it){if(!eu&&(it.id==='ek'||it.id==='eb')&&it.u)eu=it.u})});
@@ -361,7 +362,7 @@ function hwDef(wk){
     if(mn[d.k])d.min=mn[d.k];
     if(d.hc){var it=its.filter(function(x){return x.id===d.hc})[0];if(it&&(it.b||[]).length){d.src=it;d.min=Math.min(d.min,(it.b||[]).filter(function(b){return !b.bonus}).length||d.min)}}
     if(d.k==='m'){try{var mw=R.mmw||{},bk=null,bt=-1;Object.keys(mw).forEach(function(k){var m=/^(h\d)_(\d\d)([ab])$/.exec(k);if(!m)return;var at=((mw[k].last||{}).at)||0;if(at>bt){bt=at;bk=m}});if(bk){var ix=(+bk[2]-1)*2+(bk[3]==='b'?1:0)+1;if(ix<48){var nu=Math.floor(ix/2)+1,nf=(nu<10?'0':'')+nu+(ix%2?'b':'a');d.u='/via-high/h/minimock/'+bk[1]+'/'+nf+'.html';d.n='미니모의고사 · 다음 '+nu+'회 '+(ix%2?'07–12번':'01–06번')}}}catch(e){}}
-    if(OM){if(d.k==='a'){d.u='/via/mogo/real/g'+OM.g+'/?c='+OM.c;d.n='실전 모의고사 분석 · '+OM.nm}if(d.k==='w'&&OM.mw){var bb=[];for(var q=1;q<=5;q++)bb.push({l:String(q),u:'/vita/mw.html?r='+OM.mw+'&d='+q+'&f=1&wk='+wk});d.src={id:'mw',b:bb};d.min=5}}
+    if(OM){if(d.k==='a'){d.u='/via/mogo/real/g'+OM.g+'/?c='+OM.c;d.n='실전 모의고사 분석 · '+OM.nm}if(d.k==='w'&&OM.mw){var bb=[];for(var q=1;q<=5;q++)bb.push({l:String(q),u:OM.mp+'?r='+OM.mw+'&d='+q+'&f=1&wk='+wk});d.src={id:'mw',b:bb};d.min=5}}
     return d})}
 function hwVal(d,wk){
   var h=(R.hw||{})[wk]||{},v=0,f=0,met=false;
