@@ -111,7 +111,7 @@ function study(only){
 function star(w,btn){
  var r=raw(w),now=Date.now(),on=!KEPT[r];
  if(on){KEPT[r]=1;var mx=(D.myx||(D.myx={}));var a=['t',now,'my',F.arrayUnion(r),new F.FieldPath('myx',r,'st'),1];
-  if(!mx[r]||mx[r].at==null){a.push(new F.FieldPath('myx',r,'src'),'T',new F.FieldPath('myx',r,'at'),now);(mx[r]=mx[r]||{}).at=now}
+  if(!mx[r]||mx[r].at==null){a.push(new F.FieldPath('myx',r,'src'),'N',new F.FieldPath('myx',r,'at'),now);(mx[r]=mx[r]||{}).at=now}
   (mx[r]=mx[r]||{}).st=1;wr(a)}
  else{delete KEPT[r];if(D.myx&&D.myx[r])D.myx[r].st=0;wr(['t',now,new F.FieldPath('myx',r,'st'),0])}
  btn.textContent=on?'★':'☆';btn.classList.toggle('on',on)}
@@ -154,7 +154,7 @@ function end(){
   if(ROUND===1&&!nxf[T]){NWF[T]={sc:sc,n:n,sec:Math.round(tot*10)/10,at:now,wr:wl.map(function(w){return w.w})};args.push(new F.FieldPath('nxf',String(T)),NWF[T])}
   else if(nxf[T])NWF[T]=nxf[T];
   var raws=[],ma=['t',now];
-  wl.forEach(function(w){var raw=w.w+'||'+w.m;raws.push(raw);if(!my[raw]||my[raw].at==null){ma.push(new F.FieldPath('myx',raw,'src'),'T',new F.FieldPath('myx',raw,'at'),now)}
+  wl.forEach(function(w){var raw=w.w+'||'+w.m;raws.push(raw);if(!my[raw]||my[raw].at==null){ma.push(new F.FieldPath('myx',raw,'src'),'N',new F.FieldPath('myx',raw,'at'),now)}
    var o={m:w.m,s:(NWC[w.w]&&NWC[w.w].s)||('N'+T),at:now};NWC[w.w]=o;args.push(new F.FieldPath('nxc',w.w),o)});
   if(raws.length)ma.push('my',F.arrayUnion.apply(null,raws));
   if(ma.length>2)wr(ma);
