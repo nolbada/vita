@@ -44,16 +44,29 @@ main{padding:16px 18px 40px;max-width:1100px;margin:0 auto}
 .vb button{padding:7px 14px;border:1px solid rgba(255,255,255,.45);border-radius:8px;background:transparent;color:#fff;font-weight:700;font-size:14px}
 #vt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vf{flex:1;border:0;width:100%;background:#fff}
+.lay{display:flex;gap:16px;max-width:1180px;margin:0 auto;padding:16px 18px 40px}
+#rail{flex:none;width:190px;display:flex;flex-direction:column;gap:4px;position:sticky;top:64px;align-self:flex-start;max-height:calc(100vh - 80px);overflow:auto}
+#rail button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:15px;text-align:left}
+#rail button i{font-style:normal;font-size:12px;color:var(--sub)}
+#rail button.on{background:var(--navy);color:#fff}#rail button.on i{color:#cfd7ee}
+#rail button:hover:not(.on){background:#e9eefb}
+#rail .sp{height:1px;background:var(--line);margin:6px 4px;flex:none}
+#mn{flex:1;min-width:0;padding:0;max-width:none;margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}
+.chips button.on{background:#e9eefb;border-color:#9fb3ea;color:var(--navy);font-weight:700}
+.ttl{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:12px}
+@media(max-width:720px){.lay{flex-direction:column;padding:10px 12px 40px}#rail{width:auto;flex-direction:row;overflow-x:auto;position:static;max-height:none}#rail button{white-space:nowrap}#rail .sp{display:none}}
 </style>
 </head>
 <body>
 <div id="gate"><div class="box"><h1>샘플</h1><p id="gm">확인 중</p><button class="pri" id="gb" style="display:none">구글로 로그인</button><button class="lnk" id="go" style="display:none">로그아웃</button></div></div>
 <div id="app">
-<header><div class="hr"><h1>샘플</h1><input id="q" type="search" placeholder="검색" autocomplete="off"></div><div id="tabs"></div></header>
-<main id="mn"></main>
+<header><div class="hr"><h1>샘플</h1><input id="q" type="search" placeholder="검색" autocomplete="off"></div></header>
+<div class="lay"><nav id="rail"></nav><main id="mn"></main></div>
 </div>
 <div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="샘플"></iframe></div>
-<script src="sample-cat.js?v=8"></script>
+<script src="sample-cat.js?v=9"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,setPersistence,browserLocalPersistence,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -70,21 +83,25 @@ function nodeAt(p){var k=CAT,n=null;for(var i=0;i<p.length;i++){n=(k||[]).filter
 function cnt(n){var c=0;(n.groups||[]).forEach(function(g){c+=g.items.length});(n.kids||[]).forEach(function(k){c+=cnt(k)});return c}
 function cardsHtml(groups){return groups.map(function(g){return '<div class="card"><h3>'+esc(g.h)+'</h3><div class="bt">'+g.items.map(function(i){return '<button data-u="'+esc(i.u)+'" data-t="'+esc(g.h+' · '+lab(i.l))+'">'+esc(lab(i.l))+'</button>'}).join('')+'</div></div>'}).join('')}
 function flat(nodes,trail,out){nodes.forEach(function(n){var t=trail.concat(n.n);(n.groups||[]).forEach(function(g){out.push({t:t,g:g})});flat(n.kids||[],t,out)});return out}
-function crumbs(){var h='<button data-p="" class="'+(PATH.length?'':'on')+'">샘플</button>';PATH.forEach(function(x,i){h+='<button data-p="'+esc(JSON.stringify(PATH.slice(0,i+1)))+'" class="'+(i===PATH.length-1?'on':'')+'">'+esc(x)+'</button>'});$('tabs').innerHTML=h}
+function railHtml(){var o='';CAT.forEach(function(k,i){if(k.n.indexOf('내신')===0&&(i===0||CAT[i-1].n.indexOf('내신')!==0))o+='<div class="sp"></div>';o+='<button data-p="'+esc(JSON.stringify([k.n]))+'" class="'+(PATH[0]===k.n?'on':'')+'">'+esc(k.n)+'<i>'+cnt(k)+'</i></button>'});return o}
 function render(){
   var q=Q.trim().toLowerCase(),h='';
   if(q){
-    crumbs();
+    $('rail').innerHTML=railHtml();
     var r=flat(CAT,[],[]).filter(function(x){var s=(x.t.join(' ')+' '+x.g.h).toLowerCase();return s.indexOf(q)>=0||x.g.items.some(function(i){return lab(i.l).toLowerCase().indexOf(q)>=0})});
     r.forEach(function(x){var gm=(x.t.join(' ')+' '+x.g.h).toLowerCase().indexOf(q)>=0;var g={h:x.g.h,items:gm?x.g.items:x.g.items.filter(function(i){return lab(i.l).toLowerCase().indexOf(q)>=0})};h+='<section class="sec"><h2>'+esc(x.t.join(' / '))+'</h2><div class="grid">'+cardsHtml([g])+'</div></section>'});
     $('mn').innerHTML=h||'<div class="none">결과 없음</div>';return}
-  crumbs();
-  var n=PATH.length?nodeAt(PATH):{kids:CAT};
-  if(!n){PATH=[];render();return}
-  if(n.kids&&n.kids.length){
-    $('mn').innerHTML='<div class="tiles">'+n.kids.map(function(k,i){return '<button class="tile" data-p="'+esc(JSON.stringify(PATH.concat(k.n)))+'"><b>'+esc(k.n)+'</b><i>'+cnt(k)+'개 링크</i></button>'}).join('')+'</div>';return}
-  $('mn').innerHTML=(n.groups&&n.groups.length)?'<div class="grid">'+cardsHtml(n.groups)+'</div>':'<div class="none">아직 올라온 자료가 없습니다</div>'}
-function tabs(){}
+  if(!PATH.length||!nodeAt([PATH[0]]))PATH=[CAT[0].n];
+  var n=nodeAt(PATH);
+  while(n&&n.kids&&n.kids.length){PATH=PATH.concat(n.kids[0].n);n=nodeAt(PATH)}
+  $('rail').innerHTML=railHtml();
+  h='<div class="ttl">'+esc(PATH[0])+'</div>';
+  for(var i=0;i<PATH.length-1;i++){
+    var par=nodeAt(PATH.slice(0,i+1));
+    h+='<div class="chips">'+par.kids.map(function(k){return '<button data-p="'+esc(JSON.stringify(PATH.slice(0,i+1).concat(k.n)))+'" class="'+(k.n===PATH[i+1]?'on':'')+'">'+esc(k.n)+'</button>'}).join('')+'</div>'}
+  h+=(n&&n.groups&&n.groups.length)?'<div class="grid">'+cardsHtml(n.groups)+'</div>':'<div class="none">아직 올라온 자료가 없습니다</div>';
+  $('mn').innerHTML=h}
+
 function open_(u,t){
   if(u.indexOf(ORIGIN)!==0)return;
   $('vt').textContent=t||'';$('vf').src=tUrl(u);$('vw').classList.add('on');$('vw').dataset.u=u;$('vw').dataset.t=t||'';
@@ -92,7 +109,7 @@ function open_(u,t){
 function close_(){$('vw').classList.remove('on');$('vf').src='about:blank';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 $('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)open_(b.dataset.u,b.dataset.t)});
 function goP(e){var b=e.target.closest('button[data-p]');if(!b)return;Q='';$('q').value='';try{PATH=b.dataset.p?JSON.parse(b.dataset.p):[]}catch(x){PATH=[]}render()}
-$('tabs').addEventListener('click',goP);$('mn').addEventListener('click',goP);
+$('rail').addEventListener('click',goP);$('mn').addEventListener('click',goP);
 $('q').addEventListener('input',function(){Q=this.value;render()});
 $('vback').onclick=close_;
 $('vnew').onclick=function(){var u=$('vw').dataset.u;if(u)window.open(tUrl(u),'_blank','noopener')};
