@@ -145,7 +145,7 @@ function em(n){return 'n'+Array.from(new TextEncoder().encode(n)).map(function(b
 function show(id){['login','chg','home'].forEach(function(s){$(s).classList.toggle('hide',s!==id)});window.scrollTo(0,0)}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
-/* 선생님 계정 전용: 체험할 학생 유형 고르기. 유형마다 진도·숙제 기록을 reg.tps 에 따로 보관한다 */
+/* 선생님 계정 전용: 체험할 학생 유형 고르기. 고등 구성은 reg.tps 에 있고 vac.html 이 읽기만 한다 */
 var TPN={e:'초등 · 중등',g1:'예비고1',g2:'예비고2',g3:'예비고3'};
 function tpView(){
   var o=$('tpv');if(o)o.remove();o=document.createElement('div');o.id='tpv';
@@ -154,9 +154,7 @@ function tpView(){
   o.onclick=async function(e){if(e.target.closest('[data-tpout]')){o.remove();$('out').click();return}var b=e.target.closest('[data-tp]');if(!b||o._b)return;o._b=1;b.style.opacity='.5';try{await tpGo(b.getAttribute('data-tp'))}catch(x){o._b=0;b.style.opacity='';$('tpe').textContent='바꾸지 못했습니다. 다시 눌러 주세요'}};
   document.body.appendChild(o)}
 async function tpGo(k){
-  var r=D.reg||{},cur=r.tp||'e',F=['vac','done','hc','hw','mmw','mgd'];
-  if(k!==cur){var box={},nx=JSON.parse((r.tps||{})[k]||'{}'),u={tp:k};F.forEach(function(f){if(r[f]!==undefined)box[f]=r[f];u[f]=nx[f]===undefined?deleteField():nx[f]});u['tps.'+cur]=JSON.stringify(box);await updateDoc(doc(db,'vday',uid,'days','reg'),u)}
-  try{sessionStorage.setItem('vita-tp','1')}catch(e){}
+  try{sessionStorage.setItem('vita-tp',k)}catch(e){}
   if(k!=='e'){location.href='vac.html';return}
   await load();var o=$('tpv');if(o)o.remove()}
 function tpBtn(){if(!isT()||!D.reg||!D.reg.tps||$('tpb'))return;var b=document.createElement('button');b.id='tpb';b.className='btn ghost';b.textContent='화면 바꾸기';b.style.cssText='width:auto;margin:0 0 12px;padding:9px 14px;font-size:14px';b.onclick=tpView;$('hwbox').parentNode.insertBefore(b,$('hwbox'))}
@@ -165,7 +163,7 @@ async function load(){
   D={};
   var snap=await getDocs(collection(db,'vday',uid,'days'));
   snap.forEach(function(d){if(KEYS.indexOf(d.id)>-1||d.id==='ref')D[d.id]=d.data()});
-  if(isT()&&D.reg&&D.reg.tps){var tk0='';try{tk0=sessionStorage.getItem('vita-tp')||''}catch(e){}if(!tk0){tpView();return}if((D.reg.tp||'e')!=='e'){location.replace('vac.html');return}}
+  if(isT()&&D.reg&&D.reg.tps){var tk0='';try{tk0=sessionStorage.getItem('vita-tp')||''}catch(e){}if(!tk0){tpView();return}if(tk0!=='e'){location.replace('vac.html');return}}
   if(D.reg&&D.reg.vac&&!/[?&]std=1/.test(location.search)&&!isT()){location.replace('vac.html');return}
   await loadHw();render();show('home');tpBtn();
 }
