@@ -106,7 +106,7 @@ function startAuth(){
   onAuthStateChanged(auth,function(u){if(!u){showLogin();return}enter()})}
 /*FB-END*/
 /* 껍데기: 로그인, 유형 탭, 표 틀, 학생 열기. 유형별 내용은 부품 파일이 맡는다. 새 유형은 MODS에 파일만 추가한다. */
-var MODS=['./hub-vac.js?v=1','./hub-elem.js?v=1'];
+var MODS=['./hub-vac.js?v=2','./hub-elem.js?v=1'];
 var $=function(i){return document.getElementById(i)};
 var WD=['일','월','화','수','목','금','토'];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
