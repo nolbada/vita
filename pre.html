@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>다음 학기 10문제 해설</title>
+<style>
+:root{--navy:#1F2F5C;--ink:#16203A;--sub:#5B6783;--red:#C92A2A;--org:#E8590C;--bg:#F1F3F9;--line:#D9DEEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.7;-webkit-text-size-adjust:100%;word-break:keep-all}
+.wrap{max-width:640px;margin:0 auto;padding-bottom:40px}
+.top{background:var(--navy);color:#fff;padding:14px 16px}
+.top b{display:block;font-size:20px}.top span{font-size:14px;opacity:.88}
+.msg{padding:56px 16px;text-align:center;color:var(--sub);line-height:1.9}
+.body{padding:12px}
+.en{font-family:Georgia,"Times New Roman","Noto Serif KR",serif}
+.sc{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px #1f2f5c14}
+.sc big{font-size:34px;font-weight:800;color:var(--red);line-height:1.2}.sc big small{font-size:16px;font-weight:700;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips a{display:inline-block;min-width:46px;text-align:center;padding:3px 8px;border-radius:8px;border:2px solid var(--navy);color:var(--navy);text-decoration:none;font-weight:700;font-size:16px}
+.chips a.x{border-color:var(--red);color:var(--red);background:#FDECEC}
+h2{font-size:19px;margin:22px 4px 8px;color:var(--navy);display:flex;gap:8px;align-items:center}
+h2::before{content:"";width:5px;height:18px;border-radius:2px;background:var(--navy)}
+.q{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #1f2f5c14}
+.qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.qh .n{font-size:22px;font-weight:800;color:var(--red)}.qh .t{font-size:14px;color:var(--sub)}
+.qh .m{margin-left:auto;font-size:15px;font-weight:700}
+.st{font-weight:700;margin:2px 0 8px}
+.sum{background:#FFF4E6;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:16.5px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}
+.opt.c{border:3px solid var(--navy);background:#EDF2FF}
+.tag{display:inline-block;padding:0 10px;margin-right:8px;font-weight:700;color:#fff;background:#868E96;border-radius:6px;font-size:15px}
+.opt.c .tag{background:var(--navy)}
+.opt .e{font-weight:700}.opt .ko{font-size:17px}.opt .why{font-size:17px}
+.ev{margin:4px 0 2px 4px;padding-left:10px;border-left:4px solid #FFA94D;font-size:16px}
+.hw{border:4px solid var(--org);padding:10px 14px;margin:14px 0 4px;background:#FFFAF3;border-radius:6px}
+.hw .tt{font-weight:800;color:var(--red);font-size:19px}
+.hw .it{margin:6px 0}.hw .it b{color:var(--red);margin-right:6px}
+.hw a{color:var(--navy);font-weight:700}
+.rd{border:1px dashed #999;padding:8px 14px;margin:12px 0;color:#333;background:#F8F9FA;border-radius:6px}
+.rd .tt{font-weight:700;color:#555}
+.ps{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #1f2f5c14}
+.ps h3{font-size:20px;margin:0 0 8px;color:var(--navy);border-left:8px solid var(--org);padding-left:10px}
+.sn{margin:12px 0}.sn .e{font-weight:600}.sn b{margin-right:6px;color:var(--navy)}
+.sm{font-size:16px;color:var(--sub)}
+.bk{display:block;margin:14px 12px 0;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;width:calc(100% - 24px);cursor:pointer}
+.bk.ls2{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.ls{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #1f2f5c14;font:inherit;color:var(--ink);cursor:pointer}
+.ls b{display:block;font-size:18px}.ls small{color:var(--sub);font-size:15px}.ls em{float:right;font-style:normal;font-weight:800;color:var(--red);font-size:20px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><b id="ttl">다음 학기 10문제 해설</b><span id="sub"></span></div>
+ <div class="body" id="bd"><div class="msg">불러오는 중</div></div>
+ <button class="bk ls2" id="lst">목록으로</button>
+ <button class="bk" id="home">오늘의 학습</button>
+</div>
+<script type="module">
+var CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var CN=['','①','②','③','④','⑤'];
+var qs=new URLSearchParams(location.search),KEY=qs.get('d')||'';
+var T={},started=false;
+$('home').onclick=function(){location.href='index.html'};
+$('lst').onclick=function(){KEY='';list()};
+async function go(){
+  if(window.PRE_SAMPLE){T=window.PRE_SAMPLE;started=true;show();return}
+  var A=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+  var U=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+  var F=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+  var app=A.initializeApp(CFG,'vita'),auth=U.getAuth(app);
+  U.onAuthStateChanged(auth,async function(u){
+    if(started)return;
+    if(!u||!u.displayName){started=true;location.replace('index.html');return}
+    started=true;
+    try{var s=await F.getDoc(F.doc(F.getFirestore(app),'vday',u.uid,'days','reg'));var d=s.exists()?s.data():{};var m=d.pre||{};
+      Object.keys(m).forEach(function(k){try{T[k]=typeof m[k]==='string'?JSON.parse(m[k]):m[k]}catch(e){}})}
+    catch(e){$('bd').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
+    show();
+  });
+}
+function wrongs(t){return t.q.filter(function(q){return !q.ok})}
+function show(){
+  var ks=Object.keys(T).sort().reverse();
+  if(!ks.length){$('ttl').textContent='다음 학기 10문제 해설';$('sub').textContent='';$('bd').innerHTML='<div class="msg">도착한 해설이 없습니다</div>';return}
+  if(!KEY&&ks.length===1)KEY=ks[0];
+  if(KEY&&T[KEY]){view(T[KEY]);return}
+  list();
+}
+function list(){
+  var ks=Object.keys(T).sort().reverse();
+  $('ttl').textContent='다음 학기 10문제 해설';$('sub').textContent='';
+  if(!ks.length){$('bd').innerHTML='<div class="msg">도착한 해설이 없습니다</div>';return}
+  $('bd').innerHTML=ks.map(function(k){var t=T[k];return '<button class="ls" data-k="'+esc(k)+'"><em>X '+wrongs(t).length+'</em><b>'+esc(t.n)+'</b><small>'+esc(t.nm||'')+' · '+esc(t.dt||'')+'</small></button>'}).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.ls'),function(b){b.onclick=function(){KEY=b.dataset.k;view(T[KEY])}});
+}
+function pk(p){return p&&p.lb?p.lb:''}
+function view(t){
+  var W=wrongs(t);
+  $('ttl').textContent=t.n;$('sub').textContent=(t.nm?t.nm+' · ':'')+(t.dt||'');
+  var h='<div class="sc"><big>X '+W.length+'<small>개</small></big><div class="sm">틀린 번호의 주황 박스에 적힌 것을 전부 써요</div><div class="chips">'
+   +t.q.map(function(q){return '<a href="#'+(q.ok?'':'q'+q.n)+'" class="'+(q.ok?'':'x')+'">'+q.n+(q.ok?' O':' X')+'</a>'}).join('')+'</div></div>';
+  if(!W.length)h+='<div class="msg">모두 맞았어요</div>';
+  W.forEach(function(q){
+    h+='<div class="q" id="q'+q.n+'"><div class="qh"><span class="n">'+q.n+'번</span><span class="t">'+esc(q.ty)+'</span><span class="m">내 답 '+(q.a?CN[q.a]:'비움')+' · 정답 '+CN[q.k]+'</span></div>';
+    h+='<div class="st">'+esc(q.st).replace(/&lt;u&gt;(.*?)&lt;\/u&gt;/g,'<u>$1</u>')+'</div>';
+    if(q.sm)h+='<div class="sum"><b>핵심</b><br>'+esc(q.sm)+'</div>';
+    (q.o||[]).forEach(function(o,i){var c=(i+1===q.k);
+      h+='<div class="opt'+(c?' c':'')+'"><div class="e en"><span class="tag">'+CN[i+1]+' '+(c?'정답':'오답')+'</span>'+esc(o.en)+'</div><div class="ko">'+esc(o.ko)+'</div><div class="why">'+esc(o.why)+'</div>'
+       +(o.ev||[]).map(function(e){return '<div class="ev en">'+esc(e)+'</div>'}).join('')+'</div>'});
+    h+='<div class="hw"><div class="tt">'+q.n+'번을 틀렸다면 이것을 전부 써요</div>';
+    (q.ps||[]).forEach(function(k,j){var p=t.p[k];if(!p)return;
+      h+='<div class="it"><b>'+(j+1)+'</b>'+esc(pk(p))+' 문장별 해석 '+p.ln.length+'줄 + 핵심 문법 '+p.gr.length+'개 <a href="#P-'+esc(k)+'">('+esc(pk(p))+' 숙제 자료)</a></div>'});
+    h+='<div class="it"><b>'+((q.ps||[]).length+1)+'</b>이 문제의 선지 5개: 영어 + 해석 + 근거 한 줄</div></div></div>';
+  });
+  var keys=Object.keys(t.p||{});
+  if(keys.length){h+='<h2>숙제 자료</h2><div class="sm" style="margin:0 4px 8px">굵은 주황 테두리 = 쓰는 것 · 회색 점선 = 읽기만(쓰지 않아요)</div>';
+    keys.forEach(function(k){var p=t.p[k];
+      h+='<div class="ps" id="P-'+esc(k)+'"><h3>'+esc(pk(p))+'</h3><div class="hw"><div class="tt">쓰기 1 · 문장별 해석 (영어 한 줄 + 해석 한 줄)</div>'
+       +p.ln.map(function(s,i){return '<div class="sn"><div class="en e"><b>'+(i+1)+'</b>'+esc(s[0])+'</div><div>'+esc(s[1])+'</div></div>'}).join('')+'</div>'
+       +'<div class="rd"><div class="tt">읽기만 · 문장별 포인트 (쓰지 않아요)</div>'+p.ln.map(function(s,i){return '<div class="sm"><b>'+(i+1)+'</b> '+esc(s[2]||'')+'</div>'}).join('')+'</div>'
+       +'<div class="hw"><div class="tt">쓰기 2 · 핵심 문법 '+p.gr.length+'개 (규칙 + 예문)</div>'
+       +p.gr.map(function(g,i){return '<div class="sn"><b>'+(i+1)+'. '+esc(g[0])+'</b><div>'+esc(g[1])+'</div>'+(g[2]||[]).map(function(x){return '<div class="sm en">· '+esc(x)+'</div>'}).join('')+'</div>'}).join('')+'</div>'
+       +'<div class="rd"><div class="tt">읽기만 · 어휘 (쓰지 않아요)</div><div class="sm en">'+(p.vo||[]).map(esc).join(' &nbsp;|&nbsp; ')+'</div></div></div>'});}
+  $('bd').innerHTML=h;window.scrollTo(0,0);
+}
+go();
+</script>
+</body>
+</html>
