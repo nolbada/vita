@@ -86,7 +86,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 var ALLM=/[?&]all=1/.test(location.search)&&!isMy;
 function dyOf(D){var tot=D.reduce(function(a,x){return a+x.c.length},0),out=[[]],run=0,k=1;D.forEach(function(x,j){out[out.length-1].push(x);run+=x.c.length;while(k<5&&j<D.length-1&&Math.abs(run+D[j+1].c.length-tot*k/5)>Math.abs(run-tot*k/5)){out.push([]);k++}});return out}
 var HXO=String(rn);
-function hubAll(){key='';var gl=(String(EXT).split(' ')[1]||''),ks=Object.keys(ALL).filter(okR).sort(function(a,b){return a-b}),h='<h1>'+gl+' 실전 모의고사 단어</h1><div class="s">'+ks.length+'회분</div>';
+function hubAll(){key='';var gl=okR(rn)?(String(EXT).split(' ')[1]||''):'',ks=Object.keys(ALL).filter(okR).sort(function(a,b){return a-b}),h='<h1>'+(gl?gl+' 실전 모의고사 단어':'연도별 모의고사')+'</h1><div class="s">'+ks.length+'회분</div>';
 ks.forEach(function(n){var dy=dyOf(ALL[n]),tw=ALL[n].reduce(function(a,x){return a+x.c.length},0),on=HXO===n;h+='<button class="ch dd" data-hx="'+n+'" style="width:100%;margin-top:8px;background:'+(on?'#E3ECFB':'#fff')+'"><span>'+n+'회<small>'+(RNM[n]||'')+'</small></span><span>'+tw+'단어 '+(on?'▴':'▾')+'</span></button>';
 if(on){h+='<div style="padding:6px 0 4px 10px">';dy.forEach(function(d,j){var c=0;d.forEach(function(x){c+=x.c.length});var a='';if(d.length){var s1=d[0].n.split('~')[0],s2=d[d.length-1].n.split('~').pop();a=(s1==s2?s1:s1+'~'+s2)+'번'}var bt=parseFloat(BEST['mwy_'+n+'_d'+(j+1)]);h+='<button class="ch dd" data-hd="'+n+'|'+(j+1)+'" style="width:100%;margin-top:6px"><span>'+(j+1)+'일차<small>'+a+(bt>0?' · 최고 '+bt.toFixed(1)+'초':'')+'</small></span><span>'+c+'단어</span></button>'});h+='</div>'}});
 $('a').innerHTML=h+'<button class="b" data-m="back" style="width:100%;margin-top:14px">오늘의 학습</button>'}
