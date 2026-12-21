@@ -21,20 +21,21 @@ function calc(st,R){
   var lateH=0;
   Object.keys(V.h||{}).sort().forEach(function(w){if(w>=CMR)return;(V.h[w].it||[]).forEach(function(it){var a=(hc[w]||{})[it.id];a=Array.isArray(a)?a:[];(it.b||[]).forEach(function(b,i){if(b.bonus)return;if(!a[i])lateH++})})});
   var my=R.my||[],mx=R.myx||{},G={},t0=Date.parse(TODAY+'T00:00:00+09:00'),ls=lastSat();
-  my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{};var g=G[k]=G[k]||{out:false,at:0,l:''};if(x.out)g.out=true;if(x.at>g.at)g.at=x.at;var d=x.d||[];if(d.length&&d[d.length-1]>g.l)g.l=d[d.length-1]});
-  var TW=V.tw?Date.parse(V.tw+'T00:00:00+09:00'):0,live=0,td=0;
-  Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;if(TW&&!(g.at>=TW))return;live++;if(g.at>=t0)td++});
+  my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{};var g=G[k]=G[k]||{out:false,at:0,l:'',rv:false,fl:0};if(x.out)g.out=true;if(x.at>g.at)g.at=x.at;if((x.n||0)>0)g.rv=true;if(x.fl>g.fl)g.fl=x.fl;if(x.kp)g.kp=1;var d=x.d||[];if(d.length&&d[d.length-1]>g.l)g.l=d[d.length-1]});
+  var TW=Date.parse(CMR+'T00:00:00+09:00'),live=0,td=0,bu=0,bf=0;
+  Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;if(TW&&!(g.at>=TW||g.kp)){if(!g.rv)bu++;else if(g.fl>=TW)bf++;return}live++;if(g.at>=t0)td++});
   var last=R.t?new Date(+R.t+9*3600000).toISOString().slice(0,10):null;
   return {u:st.id,n:st.name,g:st.grade||'',sc:st.school||'',d:(V.days||[]).map(function(x){return DN[x]||x}).join(''),
-    tot:tot,dn:dn,late:late,lateH:lateH,live:live,td:td,life:Object.keys(G).length+(R.rm||0),last:last}}
+    tot:tot,dn:dn,late:late,lateH:lateH,live:live,td:td,bu:bu,bf:bf,life:Object.keys(G).length+(R.rm||0),last:last}}
 export default {
   id:'vac',label:'방학형',
-  grid:'22px 1.5fr 1.5fr .8fr .8fr 1fr .9fr 1fr',
+  grid:'22px 1.5fr 1.5fr .8fr .8fr 1fr 1.1fr .9fr 1fr',
   cols:[
     {h:'이번 주 학원 칸',l:'학원 칸',cell:function(r){return '<span class="n">'+r.dn+' / '+r.tot+'</span><div class="pg"><i style="width:'+(r.tot?r.dn*100/r.tot:0)+'%"></i></div>'}},
     {h:'밀린 학원 칸',cell:function(r){return z(r.late)}},
     {h:'밀린 숙제',cell:function(r){return r.lateH>=5?'<span class="n w">'+r.lateH+'</span>':z(r.lateH)}},
     {h:'이번 주 단어',cell:function(r){return '<span class="n">'+r.live.toLocaleString('ko-KR')+'</span>'+(r.td?' <span class="pl">오늘 +'+r.td+'</span>':'')}},
+    {h:'밀린 단어',cell:function(r){return z(r.bu)+(r.bu+r.bf>0?' <span class="pl">메움 '+r.bf+'/'+Math.min(30,r.bu+r.bf)+'</span>':'')}},
     {h:'누적 단어',cell:function(r){return '<span class="n">'+r.life.toLocaleString('ko-KR')+'</span>'}},
     {h:'마지막 사용',full:1,cell:function(r){return fd(r.last)}}
   ],
@@ -42,11 +43,12 @@ export default {
     ['late','밀림 많은 순',function(x,y){return (y.late+y.lateH)-(x.late+x.lateH)||x.n.localeCompare(y.n,'ko')}],
     ['live','이번 주 단어 많은 순',function(x,y){return y.live-x.live}],
     ['last','오래 안 쓴 순',function(x,y){return (x.last||'').localeCompare(y.last||'')||x.n.localeCompare(y.n,'ko')}],
+    ['bu','밀린 단어 많은 순',function(x,y){return y.bu-x.bu||x.n.localeCompare(y.n,'ko')}],
     ['n','이름순',function(x,y){return x.n.localeCompare(y.n,'ko')}]
   ],
   dot:function(r){var t=r.late+r.lateH;return t>=9?'var(--red)':t>=4?'var(--amb)':'var(--ok)'},
   sub:function(r){return (r.sc+' '+r.g).trim()+' · '+r.d},
-  legend:'밀린 학원 칸: 오늘 이전 등원일의 미완료 칸 (모의고사 칸 제외)<br>밀린 숙제: 지난 주까지의 미체크 숙제 칸<br>점 색: 밀린 칸 합계 기준 (빨강 9개 이상 · 노랑 4~8개 · 회색 3개 이하)',
+  legend:'밀린 학원 칸: 오늘 이전 등원일의 미완료 칸 (모의고사 칸 제외)<br>밀린 숙제: 지난 주까지의 미체크 숙제 칸<br>밀린 단어: 지난 단어 중 눈도장이 없는 단어, 메움은 이번 주 메운 개수와 목표<br>점 색: 밀린 칸 합계 기준 (빨강 9개 이상 · 노랑 4~8개 · 회색 3개 이하)',
   open:function(r){var q='?s='+encodeURIComponent(r.u);return {v:'vac.html'+q,e:'vacedit.html'+q}},
   load:async function(c){
     var m=await c.getDoc(c.doc(c.db,'hw_c','master'));var all=(JSON.parse(m.data().j).s||[]);
