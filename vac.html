@@ -366,7 +366,7 @@ function hwDef(wk){
     if(mn[d.k])d.min=mn[d.k];
     if(d.hc){var it=its.filter(function(x){return x.id===d.hc})[0];if(it&&(it.b||[]).length){d.src=it;d.min=Math.min(d.min,(it.b||[]).filter(function(b){return !b.bonus}).length||d.min)}}
     if(d.k==='m'){try{var mw=R.mmw||{},bk=null,bt=-1;Object.keys(mw).forEach(function(k){var m=/^(h\d)_(\d\d)([ab])$/.exec(k);if(!m)return;var at=((mw[k].last||{}).at)||0;if(at>bt){bt=at;bk=m}});if(bk){var ix=(+bk[2]-1)*2+(bk[3]==='b'?1:0)+1;if(ix<48){var nu=Math.floor(ix/2)+1,nf=(nu<10?'0':'')+nu+(ix%2?'b':'a');d.u='/via-high/h/minimock/'+bk[1]+'/'+nf+'.html';d.n='미니모의고사 · 다음 '+nu+'회 '+(ix%2?'07–12번':'01–06번')}}}catch(e){}}
-    if(OM){if(d.k==='a'){d.u='/via/mogo/real/g'+OM.g+'/?c='+OM.c;d.n='실전 모의고사 분석 · '+OM.nm}if(d.k==='w'&&OM.mw){var bb=[];for(var q=1;q<=5;q++)bb.push({l:String(q),u:OM.mp+'?r='+OM.mw+'&d='+q+'&f=1&wk='+wk});d.src={id:'mw',b:bb};d.min=5}}
+    if(OM){if(d.k==='a'){d.u='/via/mogo/real/g'+OM.g+'/?c='+OM.c;d.n='실전 모의고사 분석 · '+OM.nm}if(d.k==='w'&&OM.mw&&wk===CMR()){var bb=[];for(var q=1;q<=5;q++)bb.push({l:String(q),u:OM.mp+'?r='+OM.mw+'&d='+q+'&f=1&wk='+wk});d.src={id:'mw',b:bb};d.min=5}}
     return d})}
 function hwVal(d,wk){
   var h=(R.hw||{})[wk]||{},v=0,f=0,met=false;
