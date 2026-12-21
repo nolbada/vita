@@ -237,7 +237,8 @@ async function stampMy(){try{var my=R.my||[],mx=R.myx||{},fl=mx._v,now=Date.now(
   R.myx=R.myx||{};un.forEach(function(r){R.myx[r]=R.myx[r]||{};R.myx[r].at=val});if(!fl)R.myx._v=now}catch(e){}}
 async function boot(){
   try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
-  V=R.vac;
+  V=R.vac;TPO=0;
+  if(MODE==='s'&&/^tch/.test(uid)&&R.tps){var tk1='';try{tk1=sessionStorage.getItem('vita-tp')||''}catch(e){}if(!tk1||tk1==='e'){location.replace('index.html');return}try{V=JSON.parse(R.tps[tk1]).vac;TPO=100000*(+tk1.slice(1))}catch(e){}}
   if(!V){if(MODE==='s'){location.replace('index.html?std=1');return}$('p1').innerHTML='<div class="msg">이 학생은 방학형 계획이 없습니다</div>';return}
   R.done=R.done||{};R.hc=R.hc||{};R.hw=R.hw||{};Object.keys(R.hc).forEach(function(w){var o=R.hc[w]||{};Object.keys(o).forEach(function(k){if(k.indexOf('hw_')===0){R.hw[w]=R.hw[w]||{};R.hw[w][k.slice(3)]=o[k]}})});mgFill().then(omrFill).then(function(){try{sqRes()}catch(e){}try{render()}catch(e){}});
   if(MODE==='s'&&!DEMO)stampMy();
@@ -254,7 +255,7 @@ function sqRes(){if(!V||!V.sq||!V.sq.length)return;var Q=V.sq,cur=0;while(cur<Q.
   Object.keys(V.h||{}).forEach(function(mon){var q=qa(addD(mon,5));if(!q)return;(V.h[mon].it||[]).forEach(function(it){if(!it.sq||it.id!=='mw')return;it.t='실모 '+q.n+' · '+q.d.join(' · ')+'단어';it.u='/vita/mw.html?r='+q.r+'&f=1';it.b=q.d.map(function(x,k){return {l:String(k+1),nw:x,u:'/vita/mw.html?r='+q.r+'&d='+(k+1)+'&f=1&wk='+mon}})})})}
 function MGOK(it){return !!(it&&it.id==='mock'&&R.mgd&&R.mgd[String(it.t||'').replace(/^실모\s*/,'')])}
 async function mgFill(){R.mgd={};if(DEMO)return;try{var lim=addD(TODAY,2),nm={};(V.sq||[]).forEach(function(q){nm[q.n]=1});Object.keys(V.s||{}).forEach(function(d){if(d>lim)return;(V.s[d].it||[]).forEach(function(it){if(it.id==='mock'&&it.t)nm[String(it.t).replace(/^실모\s*/,'')]=1})});var gs={};Object.keys(nm).forEach(function(n){var q=/^고(\d)\s+(\d+년\d+월)/.exec(n);if(q)(gs[q[1]]=gs[q[1]]||[]).push([n,q[2]])});for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));if(!d.exists())continue;var m=/var YM=(\{[^}]*\});/.exec(d.data().j||'');if(!m)continue;var ym=JSON.parse(m[1].replace(/'/g,'"'));for(var z of gs[g]){var c=Object.keys(ym).filter(function(k){return ym[k]===z[1]})[0];if(!c)continue;var x=await getDoc(doc(DB,'mg_in',uid+'_'+c));if(x.exists())R.mgd[z[0]]=1}}}catch(e){}}
-function skey(n,i){return 1000+n*10+i}
+var TPO=0;function skey(n,i){return TPO+1000+n*10+i}
 function offOf(d){var r=null;(V.off||[]).forEach(function(o){if(o.d===d)r=o});return r}
 var WOFF=0;function CMR(){return monOf(V&&V.start&&TODAY<V.start?V.start:TODAY)}function CM(){return addD(CMR(),7*WOFF)} function weekDates(){var m=CM(),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
 function wkNav(){var lo=Math.round((pd(monOf(V.start))-pd(CMR()))/604800000),hi=Math.round((pd(monOf(V.end))-pd(CMR()))/604800000),m=CM();
