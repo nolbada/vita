@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>학생 화면</title>
+<style id="own">.wrap{padding-top:14px!important}.task{cursor:pointer}</style>
+</head>
+<body>
+<div class="wrap"><div class="top"><div><div class="date" id="dt"></div><h1 id="hi"></h1></div></div><div id="hb"></div><div class="tabs" id="tabs"></div><div id="cards"><div class="card"><div class="sub">불러오는 중</div></div></div><div class="sh">이번 주 스탬프</div><div class="stp" id="stamps"></div></div>
+<script type="module">
+/* 관리보드가 여는 초등·중등 학생 화면(보기). 모양은 학생 홈(index.html)의 스타일을 그대로 가져와 쓴다. 내용은 보드가 __setR 로 넣는다. 저장은 하지 않는다 */
+import {weekStart,isOpt,holdText} from './lview.js?v=1';
+var $=function(i){return document.getElementById(i)},CUR='',D=null,NM='';
+var DAY=['일','월','화','수','목','금','토'],TABS=['reg','reg2','fri','mkp'],RL={plus:'플러스',ref:'참고',pen:'페널티'};
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dk(k){return k==='reg2'?'reg':k}
+function isD(k,i){var x=D[dk(k)]||{},t=x.done&&x.done[i+(k==='reg2'?100:0)];return !!t&&t>=weekStart(Date.now())}
+function info(k){var m=(D[dk(k)]||{}).items||[],q=0,n=0;m.forEach(function(it,i){if(isOpt(it,k))return;q++;if(isD(k,i))n++});return {m:m,dn:n,rq:q,full:q>0&&n===q}}
+function render(){var d=new Date(),w=(D.reg&&D.reg.wd)||{},TN={reg:w.reg||'월',reg2:w.reg2||'수',fri:w.fri||'금',mkp:w.mkp||'토'};
+  $('dt').textContent=(d.getMonth()+1)+'/'+d.getDate()+'('+DAY[d.getDay()]+')';$('hi').textContent=NM?NM+'님':'';var ht=holdText((D.reg||{}).hold,Date.now());$('hb').innerHTML=ht?'<div class="card" style="margin-bottom:14px"><b>'+esc(ht)+'</b></div>':'';
+  var have=TABS.filter(function(k){return info(k).m.length});
+  if(!have.length){$('tabs').innerHTML='';$('stamps').innerHTML='';$('cards').innerHTML='<div class="card"><div class="sub">지정된 학습이 없습니다</div></div>';return}
+  if(have.indexOf(CUR)<0){var g=d.getDay(),x=g===5?'fri':g===6?'mkp':((g===3||g===4||info('reg').full)&&have.indexOf('reg2')>=0?'reg2':'reg');CUR=have.indexOf(x)>=0?x:have[0]}
+  $('tabs').innerHTML=have.map(function(k){return '<button data-t="'+k+'"'+(k===CUR?' class="on"':'')+'>'+TN[k]+'</button>'}).join('');
+  $('stamps').innerHTML=have.map(function(k){var f=info(k);return '<button data-t="'+k+'" class="'+(f.full?'full ':'')+(k===CUR?'cur':'')+'"><div class="c" style="--p:'+(f.rq?Math.round(f.dn/f.rq*100):0)+'">'+(f.full?'&#10003;':'')+'</div><b>'+TN[k]+'</b><small>'+(f.full?'모두 완료':f.dn+'/'+f.rq)+'</small></button>'}).join('');
+  var k=CUR,f=info(k),pa='',hid=k==='mkp'&&!(D.mkp&&D.mkp.on);
+  $('cards').innerHTML='<div class="dcard"><div class="dh"><b>'+TN[k]+(hid?' <small style="font-weight:500">학생에게 숨김</small>':'')+'</b><span class="cnt">'+f.rq+'개 중 '+f.dn+'개 완료</span></div><div class="prog"><i style="width:'+(f.rq?f.dn/f.rq*100:0)+'%"></i></div>'+f.m.map(function(it,i){var ar=it.a||'',ah=ar&&ar!==pa?'<div class="ah">'+esc(ar)+'</div>':'';pa=ar;
+    return ah+'<div class="task'+(isD(k,i)?' done':'')+(it.u?' lk':'')+(isOpt(it,k)?' opt':'')+'" data-sk="'+k+'|'+i+'"><div class="no">'+(i+1)+'</div><div class="tx"><div class="nm">'+esc(it.n)+'</div><div class="tg">'+esc(it.t||'')+'</div>'+(RL[it.r]?'<span class="rl '+it.r+'">'+RL[it.r]+'</span>':'')+'</div></div>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b&&D){CUR=b.getAttribute('data-t');render()}});
+window.__setR=function(x){D=x.d;NM=x.nm||NM;render()};
+fetch('index.html').then(function(r){return r.text()}).then(function(t){var m=/<style>([\s\S]*?)<\/style>/.exec(t);if(!m)return;var s=document.createElement('style');s.textContent=m[1];document.head.insertBefore(s,$('own'))}).catch(function(){});
+try{parent.__lready&&parent.__lready()}catch(e){}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
    누르면 화면을 먼저 바꾸고(약 0초) 저장은 뒤에서 차례로 한다. 저장에 실패하면 서버 내용으로 되돌리고 알린다.
    되돌리기 자료는 vday/<학생>/days/undo 에 마지막 한 건만 둔다. */
 import * as F from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import * as O from './ops.js?v=1';
+import * as O from './ops.js?v=5';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function parse(s){try{return s?JSON.parse(s):{}}catch(e){return {}}}
 function fp(p){return new F.FieldPath(...p)}

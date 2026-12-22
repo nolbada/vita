@@ -44,7 +44,7 @@ function calc(st,R){
   return {u:st.id,n:st.name,g:st.grade||'',sc:st.school||'',d:(V.days||[]).map(function(x){return DN[x]||x}).join(''),
     hold:holdNow(V),tot:tot,dn:dn,LT:LT,late:late,lateH:lateH,live:live,td:td,bu:bu,bf:bf,life:Object.keys(G).length+(R.rm||0),last:last}}
 export default {
-  id:'vac',label:'방학형',
+  id:'vac',label:'고등 방학',
   grid:'22px 1.2fr 1fr 3fr .8fr 1.1fr .8fr .8fr',
   cols:[
     {h:'이번 주 학원 칸',l:'학원 칸',cell:function(r){return '<span class="n">'+r.dn+' / '+r.tot+'</span><div class="pg"><i style="width:'+(r.tot?r.dn*100/r.tot:0)+'%"></i></div>'}},

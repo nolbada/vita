@@ -8,14 +8,8 @@ export function monOf(s){return addD(s,-((pd(s).getDay()+6)%7))}
 function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 export function skey(n,i){return 1000+n*10+i}
 export function dvDay(n){return n+Math.floor((n-1)/4)}
-export var LIB=[
-{id:'dv',n:'더블보카 Core 시험',u:'/via/dvcore/',f:'단어'},{id:'dv',n:'더블보카 Pro 시험',u:'/via/dvpro/',f:'단어'},
-{id:'daily',n:'데일리보카 H',u:'/via/daily/h/',f:'단어'},{id:'daily',n:'데일리보카 M',u:'/via/daily/m/',f:'단어'},{id:'daily',n:'데일리보카 B',u:'/via/daily/b/',f:'단어'},{id:'vl',n:'보카링크',u:'/via/vocalink/',f:'단어'},
-{id:'mm',n:'미니모고 단어테스트 · 문제풀기 · 분석',u:'/via-high/h/minimock/h1/',f:'미니모의고사',g:'고1'},{id:'mm',n:'미니모고 단어테스트 · 문제풀기 · 분석',u:'/via-high/h/minimock/h2/',f:'미니모의고사',g:'고2'},{id:'mm',n:'미니모고 단어테스트 · 문제풀기 · 분석',u:'/via-high/h/minimock/h3/',f:'미니모의고사',g:'고3'},
-{id:'ss',n:'천일문S 해석',u:'/via/sj/',f:'해석'},{id:'chum',n:'천일문S 해석 & 첨삭 및 제출',t:'손해석 · 첨삭본 확인 · 다시 쓰기',u:'/via/wn/chum/',f:'해석'},
-{id:'ed',n:'데일리어법',u:'/via/eobeop-daily/',f:'어법·문법'},{id:'es',n:'어법 문장분석',u:'/via/eobeop-sentence/',f:'어법·문법'},{id:'gg',n:'문법 기출 풀기',u:'/via/giche-grammar/',f:'어법·문법'},
-{id:'eg',n:'어법뽀개기 시험&해설 쓰기',t:'고1',u:'https://nolbada.github.io/via/H1,2_eobeop-gichul/g1-haeseol.html',f:'어법·문법'},{id:'eg',n:'어법뽀개기 시험&해설 쓰기',t:'고2',u:'https://nolbada.github.io/via/H1,2_eobeop-gichul/g2-haeseol.html',f:'어법·문법'},
-{id:'eb',n:'어법2480제 기본1',t:'중2·3',u:'https://nolbada.github.io/via/eobeop2480/haeseol-app/b1/',f:'어법·문법'},{id:'ek',n:'어법2480제 심화1',t:'고1·2',u:'https://nolbada.github.io/via/eobeop2480/haeseol-app/s1/',f:'어법·문법'}];
+import {VL} from './catalog.js?v=1';
+export var LIB=VL.filter(function(q){return !q.x});
 export function lbl(q){return q.n+(q.g?' · '+q.g:'')+(q.t?' · '+q.t:'')}
 export function find(V,k){var n=Math.floor((k-1000)/10),i=(k-1000)%10,r=null;Object.keys(V.s||{}).forEach(function(d){var S=V.s[d];if(S.n===n&&(S.it||[])[i])r={d:d,i:i,it:S.it[i]}});return r}
 export function nextOf(it){var f=null,u=it.u||'';
