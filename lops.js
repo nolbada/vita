@@ -32,7 +32,7 @@ function sync(X,k,its,P){var cat=X.d.cat||{},kk=key(X.st.id,k),B=baseOf(cat,X.st
 export function items(X,k){return (X.d[k]&&X.d[k].items)||[]}
 /* sk = 'reg|3' (첫 등원일) 'reg2|3' (둘째) 'fri|0' 'mkp|0' */
 export function at(X,sk){var p=String(sk).split('|'),k=p[0]==='reg2'?'reg':p[0],i=+p[1],it=items(X,k)[i];return it?{k:k,i:i,x:i+(p[0]==='reg2'?100:0),it:it}:null}
-function sameIt(a,b){return code(a)?code(a)===code(b):(!code(b)&&a.n===b.n&&(a.t||'')===(b.t||''))}
+export function sameIt(a,b){return code(a)?code(a)===code(b):(!code(b)&&a.n===b.n&&(a.t||'')===(b.t||''))}
 var LV=['gibon','baljeon','simhwa','gogyo'],LVN={gibon:'기본',baljeon:'발전',simhwa:'심화',gogyo:'고교'},BD=/^(bd-3|bd-|bs-|bz-)(gibon|baljeon|simhwa|gogyo)$/;
 export function nextId(cat,it){var T=table(cat),c=code(it),e=T.id[c],m=BD.exec(c);if(!e||e.ids.length<2)return '';if(m){var i=LV.indexOf(m[2]);return i<3?m[1]+LV[i+1]:''}var n=(T.by[c]||{}).next;return n&&e.ids.indexOf(n)>=0?n:''}
 /* 다음 단계로 함께 바뀌는 칸들. 비단챌은 같은 단계의 비단챌 칸이 모두 함께 오른다 */
@@ -73,6 +73,19 @@ export var op={
   reset:function(sk,r){return function(X,now){var q=at(X,sk);if(!q)throw new Error('gone');var P=[],R=cp((X.d.reg||{}).rst||[]);
     if(!r){where(X,q.it).forEach(function(z){var D=X.d[z.k].done||{};[z.i,z.i+100].forEach(function(j){if(D[j]!=null&&(j<100||z.k==='reg'))P.push([z.k,['done',String(j)],undefined])})});if(!P.length)throw new Error('gone');return {l:q.it.n+' 체크 지움',P:P}}
     R.push({id:String(now),k:r.k,l:r.t});P.push(['reg',['rst'],R.slice(-80)]);return {l:r.t+' 리셋',P:P}}},
+  /* 새 칸 담기. 플러스가 아니면 플러스 칸들 앞에 넣는다. ks = 넣을 요일 묶음 */
+  add:function(ks,id){return function(X){var cat=X.d.cat,T=table(cat),e=T.id[id],P=[],hit=0;if(!e)throw new Error('gone');
+    ks.forEach(function(k){var A=items(X,k),D=X.d[k]||{};if(A.some(function(y){var q=ent(cat,y);return code(y)===id||(q&&q.n===e.n)}))return;hit++;
+      var r={'플러스':'plus','참고':'ref','페널티':'pen'}[e.role],p=A.length;if(!r)for(var i=0;i<A.length;i++)if(A[i].r==='plus'||A[i].r==='ref'){p=i;break}
+      var B=A.slice();B.splice(p,0,put(cat,r?{n:'',r:r}:{n:''},id,false));P.push([k,['items'],B]);
+      if(p<A.length){var od=D.done||{},of=D.fin||{},nd={},nf={};Object.keys(od).forEach(function(j){j=+j;var b=j>=100?100:0,x=j-b;nd[b+(x>=p?x+1:x)]=od[j]});Object.keys(of).forEach(function(j){j=+j;nf[j>=p?j+1:j]=of[j]});P.push([k,['done'],nd],[k,['fin'],nf])}
+      sync(X,k,B,P)});if(!hit)throw new Error('dup');return {l:e.name+(e.ids.length>1?' '+T.by[id].t:'')+' 담기',P:P}}},
+  /* 할 일이 없는 학생을 다른 학생과 같은 목록으로 시작 */
+  setup:function(src,nm){return function(X){if(KS.some(function(k){return items(X,k).length}))throw new Error('has');var P=[];KS.forEach(function(k){var s=src[k];if(!s||!(s.items||[]).length)return;var B=cp(s.items);P.push([k,['items'],B],[k,['done'],{}],[k,['fin'],{}]);if(k==='mkp')P.push([k,['on'],false]);if(k==='reg'&&s.wd)P.push([k,['wd'],cp(s.wd)]);sync(X,k,B,P)});if(!P.length)throw new Error('none');return {l:nm+' 학생과 같게 세팅',P:P}}},
+  /* 반 친구에게 같은 조작: 그 학생 목록에서 같은 칸을 찾아 한다. exact 는 단계까지 같을 때만 */
+  like:function(it,k,mk,exact,only){return function(X,now){var hit='';(only?[k]:[k].concat(KS)).forEach(function(q){if(hit)return;items(X,q).forEach(function(y,i){if(!hit&&sameIt(it,y))hit=q+'|'+i})});
+    if(!hit&&!exact){var e=ent(X.d.cat,it);if(e)(only?[k]:[k].concat(KS)).forEach(function(q){if(hit)return;items(X,q).forEach(function(y,i){var z=ent(X.d.cat,y);if(!hit&&z&&z.n===e.n)hit=q+'|'+i})})}
+    if(!hit)throw new Error('miss');var o=mk(hit)(X,now),h=at(X,hit);o.dif=sameIt(it,h.it)?'':(h.it.t||'단계 없음');return o}},
   hold:function(f,t,w){return function(X,now){var H=cp((X.d.reg||{}).hold||[]);H.push({f:f,t:t,w:w||'쉬는 기간',g:now});H.sort(function(a,b){return a.f<b.f?-1:1});return {l:'쉬는 기간 '+(w||''),P:[['reg',['hold'],H]]}}},
   unhold:function(g){return function(X){var H=(X.d.reg||{}).hold||[],N=H.filter(function(h){return h.g!==g});if(N.length===H.length)throw new Error('gone');return {l:'쉬기 풀기',P:[['reg',['hold'],N]]}}}
 };
