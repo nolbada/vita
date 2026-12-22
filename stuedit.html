@@ -123,7 +123,7 @@ input.s,#cq{width:100%;height:36px;border:1px solid #BCC7DA;border-radius:8px;pa
 <div class="mask" id="mk"><div class="dlg"><h4 id="mt"></h4><div id="mb"></div><div class="b"><button class="btn" id="mn">취소</button><button class="btn main" id="my">확인</button></div></div></div>
 <div class="toast" id="ts"></div>
 <script type="module">
-import {C,RD,AREAS,ALIAS,NOLD,NB,AREAV,DISP,DISPA} from './catalog.js?v=1';
+import {C,RD,AREAS,ALIAS,NOLD,NB,AREAV,DISP,DISPA} from './catalog.js?v=2';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,arrayUnion,deleteField,FieldPath} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -311,8 +311,10 @@ async function load(id){
   if(DATA[id])return DATA[id];
   var o={dirty:{}};
   for(var i=0;i<TABS.length;i++){var k=TABS[i][0],sn=await getDoc(dayRef(id,k));o[k]=mapT(sn.exists()?sn.data():null);if(k==='reg')o.wd=(sn.exists()&&sn.data().wd)||null}
-  DATA[id]=o;return o;
+  DATA[id]=o;TABS.forEach(function(t){fromLive(id,t[0])});return o;
 }
+/* 학생에게 실제로 나가 있는 목록이 기준이다. 보내지 않은 변경이 없으면 편집 글과 순서를 학생 화면에 맞춘다(예전 글로 보내서 칸이 사라지는 일을 막는다) */
+function fromLive(id,k){if(DIRTY[id+'|'+k]||!CFGOK||!DATA[id]||!DATA[id][k])return;var kk=kE(id,k);CFG.exc[kk]=derive(id,k);ORD.ord[kk]=DATA[id][k].items.map(function(it){var l=lineOf(it);return l.n?'n'+l.n:'x:'+(it.n||'').replace(/[()]/g,' ').trim()})}
 async function loadCfg(){
   try{
     var sn=await getDoc(catRef()),d=sn.exists()?sn.data():{};
@@ -457,7 +459,7 @@ function watch(){
   LIVEUN=onSnapshot(dayRef(id,tab),function(sn){
     if(id!==SEL||tab!==TAB)return;
     LIVE=sn.exists()?sn.data():null;
-    if(DATA[id])DATA[id][tab]=mapT(LIVE);
+    if(DATA[id]){DATA[id][tab]=mapT(LIVE);fromLive(id,tab)}
     draw();
   },function(){LIVE=null;draw()});
 }

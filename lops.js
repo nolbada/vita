@@ -1,8 +1,8 @@
 /* 목록형(초등·중등) 보드 조작 규칙(계산만, 저장 없음). 화면에 먼저 보일 때와 저장할 때 같은 함수를 쓴다.
    X = {st:{id,cls}, d:{reg,fri,mkp,cat,ord}}   op(X,now) -> {l:이름, P:[[문서, [경로], 새 값]]} (undefined 는 지움)
    cat = 반 기본·개별 예외(vday/_cat), ord = 순서(vday/_ord). 학습 편집(stuedit)이 읽으므로 목록을 바꾸면 함께 맞춘다. */
-import {C,RD,NB,ALIAS,NOLD,AREAV,DISP,DISPA} from './catalog.js?v=1';
-import {get,same} from './ops.js?v=5';
+import {C,RD,NB,ALIAS,NOLD,AREAV,DISP,DISPA} from './catalog.js?v=2';
+import {get,same} from './ops.js?v=6';
 export var KS=['reg','fri','mkp'],DAYN={reg:'평일',fri:'금',mkp:'토'};
 var BY={},GR={};C.cat.forEach(function(g){GR[g.g]=1;g.items.forEach(function(v){BY[v.id]=v})});
 var PF={'스텝':'#','플러스':'+','참고':'*','페널티':'!'};
@@ -67,7 +67,7 @@ export var op={
   done:function(sk,on){return function(X,now){var q=at(X,sk);if(!q)throw new Error('gone');return {l:q.it.n+(on?' 완료 처리':' 완료 취소'),P:[[q.k,['done',String(q.x)],on?now:undefined]]}}},
   next:function(sk){return function(X){var q=at(X,sk);if(!q)throw new Error('gone');var L=nextSet(X,q.it),P=[],l=nextLbl(X,q.it);if(!L.length)throw new Error('none');change(X,L.map(function(z){return {k:z.k,i:z.i,it:put(X.d.cat,items(X,z.k)[z.i],z.to,true)}}),P);return {l:l.replace(/ · .*$/,'')+' 단계로',P:P}}},
   swap:function(sk,id){return function(X){var q=at(X,sk);if(!q)throw new Error('gone');var cat=X.d.cat,T=table(cat),e=T.id[id],kp=e&&e===ent(cat,q.it),P=[];
-    var L=where(X,q.it).filter(function(z){return !items(X,z.k).some(function(y,i){return i!==z.i&&code(y)===id})});if(!L.length)throw new Error('dup');
+    var L=where(X,q.it).filter(function(z){return !items(X,z.k).some(function(y,i){var q0=T.id[id],y0=ent(cat,y);return i!==z.i&&(code(y)===id||(q0&&y0&&y0.n===q0.n))})});if(!L.length)throw new Error('dup');
     change(X,L.map(function(z){return {k:z.k,i:z.i,it:put(cat,items(X,z.k)[z.i],id,kp)}}),P);return {l:q.it.n+' → '+(kp?T.by[id].t:e.name+(e.ids.length>1?' '+T.by[id].t:'')),P:P}}},
   del:function(sk,all){return function(X){var q=at(X,sk);if(!q)throw new Error('gone');var P=[];change(X,all?where(X,q.it):[{k:q.k,i:q.i}],P);return {l:q.it.n+' 빼기',P:P}}},
   reset:function(sk,r){return function(X,now){var q=at(X,sk);if(!q)throw new Error('gone');var P=[],R=cp((X.d.reg||{}).rst||[]);

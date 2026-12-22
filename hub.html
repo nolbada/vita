@@ -169,7 +169,7 @@ function guard(){try{var d=$('ph').contentDocument;if(!d||!d.body)return;
 var ACT=null;
 function sid(){return $('ph').dataset.id||''}
 var ACP={},ACS={},ET=0,HL={db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,wkStart:function(){return LV.weekStart(Date.now())},dirty:dirty,busy:function(b){$('snt').style.opacity=b?.55:1;clearTimeout(ET);if(!b)ET=setTimeout(edFresh,900)}};
-function act(f){var k=f&&f.T.list?'l':'v';if(!ACP[k])ACP[k]=import(k==='l'?'./hub-lact.js?v=1':'./hub-act.js?v=5').then(function(m){return ACS[k]=m.default(HL)},function(e){ACP[k]=null;throw e});return ACP[k]}
+function act(f){var k=f&&f.T.list?'l':'v';if(!ACP[k])ACP[k]=import(k==='l'?'./hub-lact.js?v=2':'./hub-act.js?v=6').then(function(m){return ACS[k]=m.default(HL)},function(e){ACP[k]=null;throw e});return ACP[k]}
 /* 학습 편집에 아직 보내지 않은 변경이 있는지 */
 function dirty(){try{var q=$('ed').contentWindow.__SE;return !!q&&Object.keys(q.DIRTY).some(function(k){return k.split('|')[0]===sid()})}catch(e){return false}}
 var MALL=true;

@@ -1,7 +1,7 @@
 /* 초등·중등(목록형) 칸 메뉴·쉬는 기간·되돌리기. 규칙은 lops.js. 방식은 hub-act.js 와 같다:
    누르면 화면을 먼저 바꾸고 저장은 뒤에서 차례로 한다. 되돌리기 자료는 vday/<학생>/days/undo 에 마지막 한 건 */
 import * as F from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import * as O from './lops.js?v=1';
+import * as O from './lops.js?v=2';
 var DK=['reg','fri','mkp','cat','ord'];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function parse(s){try{return s?JSON.parse(s):{}}catch(e){return {}}}

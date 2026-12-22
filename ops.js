@@ -8,7 +8,7 @@ export function monOf(s){return addD(s,-((pd(s).getDay()+6)%7))}
 function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 export function skey(n,i){return 1000+n*10+i}
 export function dvDay(n){return n+Math.floor((n-1)/4)}
-import {VL} from './catalog.js?v=1';
+import {VL} from './catalog.js?v=2';
 export var LIB=VL.filter(function(q){return !q.x});
 export function lbl(q){return q.n+(q.g?' · '+q.g:'')+(q.t?' · '+q.t:'')}
 export function find(V,k){var n=Math.floor((k-1000)/10),i=(k-1000)%10,r=null;Object.keys(V.s||{}).forEach(function(d){var S=V.s[d];if(S.n===n&&(S.it||[])[i])r={d:d,i:i,it:S.it[i]}});return r}
