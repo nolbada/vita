@@ -7,8 +7,8 @@ function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){retur
 function parse(s){try{return s?JSON.parse(s):{}}catch(e){return {}}}
 function fp(p){return new F.FieldPath(...p)}
 function refs(db,s){return {reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
-export async function commit(db,s,fn){var R=refs(db,s),out=null;
-  await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),now=Date.now(),D=g.data(),m=parse(v.exists()?v.data().m:''),o=fn(D,m,now),u=O.undoOf(D,m,o),ar=[];
+export async function commit(db,s,fn,at){var R=refs(db,s),out=null;
+  await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),now=at||Date.now(),D=g.data(),m=parse(v.exists()?v.data().m:''),o=fn(D,m,now),u=O.undoOf(D,m,o),ar=[];
     o.P.forEach(function(x){ar.push(fp(x[0]),x[1]===undefined?F.deleteField():x[1])});if((o.rmw||[]).length)ar.push('my',F.arrayRemove(...o.rmw));
     if(o.vk){var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}if(!Array.isArray(rs))rs=[];u.v.id=String(now);delete m[o.vk];rs.push({k:o.vk,id:String(now)});m.__rs=JSON.stringify(rs.slice(-60))}
     if(ar.length)tx.update(R.reg,...ar);if(o.vk)tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)});out=o.l});return out}
@@ -30,8 +30,8 @@ export default function(C){
   function watch(s){if(off){off();off=null}close();clearTimeout(tm);hush=0;UN=null;S=s;D=null;M={};if(!s)return;var R=refs(C.db,s);
     F.getDoc(R.vmm).then(function(x){if(S===s)M=parse(x.exists()?x.data().m:'')}).catch(function(){});
     off=F.onSnapshot(R.reg,function(x){if(S!==s||pend||Date.now()<hush)return;var first=!D;D=x.exists()?x.data():null;if(D)C.paint(s,D,first)},function(){})}
-  function run(fn){var s=S,o;try{o=fn(D,M,Date.now())}catch(e){show(head(' ')+'<div class="e">'+(e.message==='gone'?'이미 비워진 기록입니다':e.message==='none'?'바꿀 날짜가 없습니다':'적용하지 못했습니다')+'</div><div class="g">'+b('x','닫기')+'</div>');return}
-    var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}UN={D:D,M:M};D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn)},'저장하지 못해 되돌렸습니다: '+o.l)}
+  function run(fn){var s=S,o,at=Date.now();try{o=fn(D,M,at)}catch(e){show(head(' ')+'<div class="e">'+(e.message==='gone'?'이미 비워진 기록입니다':e.message==='none'?'바꿀 날짜가 없습니다':'적용하지 못했습니다')+'</div><div class="g">'+b('x','닫기')+'</div>');return}
+    var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}UN={D:D,M:M};D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn,at)},'저장하지 못해 되돌렸습니다: '+o.l)}
   /* 저장 직후에는 Firebase 가 잠깐 예전 내용을 줄 수 있다. 그동안은 누른 결과를 그대로 보여 주고, 조금 뒤 서버 원본을 직접 읽어 맞춘다 */
   function truth(s){var R=refs(C.db,s);return Promise.all([F.getDocFromServer(R.reg),F.getDocFromServer(R.vmm)]).then(function(a){if(pend||S!==s)return;hush=0;var N=a[0].data();M=parse(a[1].exists()?a[1].data().m:'');if(!O.same(N,D)){D=N;C.paint(s,D)}})}
   function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;if(!pend)C.busy(false);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
