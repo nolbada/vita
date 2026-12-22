@@ -235,12 +235,15 @@ async function stampMy(){try{var my=R.my||[],mx=R.myx||{},fl=mx._v,now=Date.now(
     if(!fl&&i+300>=un.length)args.push(new FieldPath('myx','_v'),now);
     await updateDoc.apply(null,[doc(DB,'vday',uid,'days','reg')].concat(args))}
   R.myx=R.myx||{};un.forEach(function(r){R.myx[r]=R.myx[r]||{};R.myx[r].at=val});if(!fl)R.myx._v=now}catch(e){}}
+function nrm(){R.done=R.done||{};R.hc=R.hc||{};R.hw=R.hw||{};Object.keys(R.hc).forEach(function(w){var o=R.hc[w]||{};Object.keys(o).forEach(function(k){if(k.indexOf('hw_')===0){R.hw[w]=R.hw[w]||{};R.hw[w][k.slice(3)]=o[k]}})})}
+/* 숙제도 쉬는 주(선생님 보드의 쉬는 기간) */
+function hoff(wk){return (V&&V.hoff&&V.hoff[wk])||null}
 async function boot(){
   try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
   V=R.vac;TPO=0;
   if(MODE==='s'&&/^tch/.test(uid)&&R.tps){var tk1='';try{tk1=sessionStorage.getItem('vita-tp')||''}catch(e){}if(!tk1||tk1==='e'){location.replace('index.html');return}try{V=JSON.parse(R.tps[tk1]).vac;TPO=100000*(+tk1.slice(1))}catch(e){}}
   if(!V){if(MODE==='s'){location.replace('index.html?std=1');return}$('p1').innerHTML='<div class="msg">이 학생은 방학형 계획이 없습니다</div>';return}
-  R.done=R.done||{};R.hc=R.hc||{};R.hw=R.hw||{};Object.keys(R.hc).forEach(function(w){var o=R.hc[w]||{};Object.keys(o).forEach(function(k){if(k.indexOf('hw_')===0){R.hw[w]=R.hw[w]||{};R.hw[w][k.slice(3)]=o[k]}})});mgFill().then(omrFill).then(function(){try{sqRes()}catch(e){}try{render()}catch(e){}});
+  nrm();if(MODE==='t')window.__setR=function(x){var g=R.mgd;R=x;R.mgd=g;V=R.vac;if(!V)return;nrm();try{sqRes()}catch(e){}render()};mgFill().then(omrFill).then(function(){try{sqRes()}catch(e){}try{render()}catch(e){}});
   if(MODE==='s'&&!DEMO)stampMy();
   if(DEMO){$('tbn').classList.remove('hide');$('tbn').textContent='체험 화면 · 가짜 학생 자료입니다. 누르는 기록은 저장되지 않습니다'}else if(MODE==='s'){$('out').classList.remove('hide');if(/^tch/.test(uid)&&R.tps&&!$('tpb')){var tb=document.createElement('button');tb.id='tpb';tb.textContent='화면 바꾸기';tb.onclick=function(){try{sessionStorage.removeItem('vita-tp')}catch(e){}location.href='index.html'};$('out').parentNode.insertBefore(tb,$('out'))}}else{$('tbn').classList.remove('hide');$('tbn').textContent='선생님 보기 · 학원 칸을 누르면 완료 표시가 됩니다'}
   $('who').textContent=(V.name||me)+(MODE==='s'?'님':'');
@@ -325,7 +328,7 @@ function progH(){
   AR.forEach(function(a){var t=/^(ek|eb|eg)$/.test(a[0])?egTot(a[0]):(T[a[0]]||0);if(!t)return;var d=Math.min(c[a[0]],t),p=Math.round(d/t*1000)/10,m=Math.min(100,Math.round((e[a[0]]||0)/t*1000)/10);
     h+='<div class="ar2"><div class="hd"><b>'+a[1]+'</b><span>'+Math.round(p)+'%</span></div><div class="bar"><i style="width:'+p+'%;--k:'+a[2]+'"></i><u style="left:'+m+'%"></u></div><small>'+t+a[3]+' 중 '+d+a[3]+(a[0]==='mm'?' · 하나 더 푼 것 포함':'')+'</small></div>'});
   if(!(V.lib&&(V.lib.ea||V.lib.ej))&&!(egTot('ek')||egTot('eb')||egTot('eg')))h+='<div class="ar2 wait"><div class="hd"><b>어법</b><span style="color:var(--sub);font-size:13px">연동 후 표시</span></div></div>';
-  var late=[];Object.keys(V.h).sort().forEach(function(wk){if(wk>=CMR())return;(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i]&&!b.bonus)late.push({it:it,b:b,l:it.n+' '+(it.id==='mw'?b.l+'일차':b.l)})})})});
+  var late=[];Object.keys(V.h).sort().forEach(function(wk){if(wk>=CMR()||hoff(wk))return;(V.h[wk].it||[]).forEach(function(it){var a=chk(wk,it.id);(it.b||[]).forEach(function(b,i){if(!a[i]&&!b.bonus)late.push({it:it,b:b,l:it.n+' '+(it.id==='mw'?b.l+'일차':b.l)})})})});
   if(late.length){h+='<div class="sec">밀린 학습</div>';late.slice(0,6).forEach(function(x){h+='<div class="late"><span>'+esc(x.l)+'</span>'+((x.b.u||x.it.u)?'<button data-u="'+esc(x.b.u||x.it.u)+'">이어서</button>':'')+'</div>'})}
   var ex=(V.off||[]).filter(function(o){return o.d>=TODAY});
   if(ex.length){h+='<div class="sec">앞으로 쉬는 날</div>';ex.forEach(function(o){h+='<div class="ex">'+labw(o.d)+' · '+esc(o.w||'휴무')+'</div>'})}
@@ -376,7 +379,7 @@ function hwVal(d,wk){
   return {v:v,f:f,met:met,ex:Math.max(0,v-d.min)}}
 function hwLeft(wk){
   if(!V||wk<monOf(V.start)||addD(wk,6)>=TODAY)return 0;
-  var n=0;hwDef(wk).forEach(function(d){if(wk<'2026-12-21'&&!d.src)return;if(!hwVal(d,wk).met)n++});
+  var n=0;if(!hoff(wk))hwDef(wk).forEach(function(d){if(wk<'2026-12-21'&&!d.src)return;if(!hwVal(d,wk).met)n++});
   var sd=addD(wk,5),S=V.s[sd];if(S&&sd<TODAY)(S.it||[]).forEach(function(it,i){if(it.id!=='rv'&&!R.done[skey(S.n,i)]&&!MGOK(it))n++});
   return n}
 async function hwSet(k,v){
@@ -389,6 +392,7 @@ function wkBar(){
   var cl=WOFF>lo,cr=WOFF<hi,bd=cl?hwLeft(addD(m,-7)):0;
   return '<div class="nwk"><div class="nar2'+(cl?'':' off')+'"'+(cl?' data-wv="-1"':'')+' aria-label="지난 주">‹'+(bd?'<span class="bd">'+bd+'</span>':'')+'</div><div class="mid"><b>'+labw(m)+'~'+labw(e)+'</b>'+(WOFF?'<div class="nhome" data-wv="0">이번 주로</div>':'')+'</div><div class="nar2'+(cr?'':' off')+'"'+(cr?' data-wv="1"':'')+' aria-label="다음 주">›</div></div>'}
 function hwCard(){
+  if(hoff(CM()))return '<div class="nc nc1"><div class="nh"><div><b>'+wkTxt()+' 숙제</b><small>'+labw(CM())+'~'+labw(addD(CM(),6))+'</small></div></div><div class="msg2">'+esc(hoff(CM()).w||'쉬는 기간')+' · 이번 숙제는 쉽니다</div></div>';
   var wk=CM(),e=addD(wk,6),D=hwDef(wk),i,sel=null,ds=D.map(function(d){return {d:d,r:hwVal(d,wk)}}),ach=0,sf=0;
   ds.forEach(function(x){if(x.r.met)ach++;sf+=x.r.f});
   var h='<div class="nc nc1"><div class="nh nl" data-hwt="1"><div><b>'+wkTxt()+' 숙제</b><small>'+labw(wk)+'~'+labw(e)+'</small></div><div class="ct"><b>'+ach+'</b> / '+D.length+'<br>'+(HWOPEN?'접기':'펼치기')+'</div></div><div class="nb"><i style="width:'+(D.length?Math.round(sf/D.length*100):0)+'%"></i></div>';
