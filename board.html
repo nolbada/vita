@@ -195,11 +195,10 @@ body[data-m=cls]{--a:#E8590C;--soft:#FFF1E6;--bg:#FFF8F1;--ln:#F3DFCF}nav .cls.o
   <nav>
     <button class="rec" data-m="hw"><span>숙제</span><span>검사</span></button>
     <button class="mon on" data-m="mon"><span>모니</span><span>터링</span></button>
-    <button class="stu" data-m="stu"><span>학생</span><span>개별</span></button>
-    <button class="room" data-m="room"><span>학습</span><span>지정</span></button>
+    <button class="stu" data-m="stu"><span>학생</span><span>관리</span></button>
     <button class="cls" data-m="cls"><span>수업</span><span>자료</span></button>
     <button class="smp" data-m="smp">라인업</button>
-    <button class="info" data-m="info"><span>관리</span><span>보드</span></button>
+    <button class="info" data-m="info"><span>학원</span><span>운영</span></button>
   </nav>
   <div class="clk" id="clk"></div>
 </header>
@@ -209,12 +208,12 @@ body[data-m=cls]{--a:#E8590C;--soft:#FFF1E6;--bg:#FFF8F1;--ln:#F3DFCF}nav .cls.o
     <div class="bar" id="bar"></div>
     <div class="grid" id="grid"></div>
   </div>
-  <div id="p-stu" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><iframe class="fr" id="f-stu" title="학생개별"></iframe></div><div id="stold" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:14px 22px"><div class="stb"><button class="pill" id="stnew" type="button">새 화면으로</button><input id="stq" list="stdl" placeholder="학생 이름" autocomplete="off"><datalist id="stdl"></datalist><button class="pill on" id="stgo" type="button">보기</button><button class="pill" id="strf" type="button">새로고침</button></div><div id="stbox"></div></div>
+  <div id="p-stu" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><iframe class="fr" id="f-stu" title="학생관리"></iframe></div><div id="stold" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:14px 22px"><div class="stb"><button class="pill" id="stnew" type="button">새 화면으로</button><input id="stq" list="stdl" placeholder="학생 이름" autocomplete="off"><datalist id="stdl"></datalist><button class="pill on" id="stgo" type="button">보기</button><button class="pill" id="strf" type="button">새로고침</button></div><div id="stbox"></div></div>
   <div id="p-room" class="hide" style="flex:1;min-height:0;display:flex"><iframe class="fr" id="f-room" title="학습지정"></iframe></div>
   <div id="p-hw" class="hide" style="flex:1;min-height:0;display:flex"><iframe class="fr" id="f-hw" title="숙제 검사"></iframe></div>
   <div id="p-smp" class="hide" style="flex:1;min-height:0;display:flex"><iframe class="fr" id="f-smp" title="라인업"></iframe></div>
   <div id="p-cls" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="bar" style="padding:12px 22px 0;margin:0"><button class="pill on" data-t="여">여쌤</button><button class="pill" data-t="남">남쌤</button></div><div id="clist"></div></div>
-  <div id="p-info" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="itb"><div class="iv" id="ivb"><button class="pill on" data-v="tt">시간표</button><button class="pill" data-v="ls">명단</button><button class="pill" data-v="sc">성적</button><button class="pill" data-v="cn">상담</button><button class="pill" data-v="ac">계정</button><button class="pill" data-v="cal">학사일정</button><button class="pill" data-v="at">출석부</button></div><input id="isq" type="search" placeholder="이름 검색" autocomplete="off" style="display:none"><button id="hcb" class="pill" type="button">인원</button><span id="icnt"></span><a id="irost" class="rost" href="/via/roster/" target="_blank" rel="noopener" style="display:none">명단 관리 · 학생 추가</a></div><div id="itt"></div><div id="ilist" class="hide"></div><div id="ical" class="hide"></div><div id="icn" class="hide"></div><iframe class="fr hide" id="iac" title="학생 계정 관리" style="border-radius:14px;border:1px solid var(--ln)"></iframe><iframe class="fr hide" id="isc" title="성적" style="border-radius:14px;border:1px solid var(--ln)"></iframe><iframe class="fr hide" id="iat" title="출석부" style="border-radius:14px;border:1px solid var(--ln)"></iframe></div>
+  <div id="p-info" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="itb"><div class="iv" id="ivb"><button class="pill on" data-v="tt">시간표</button><button class="pill" data-v="ls">명단</button><button class="pill" data-v="sc">성적</button><button class="pill" data-v="cn">상담</button><button class="pill" data-v="ac">계정</button><button class="pill" data-v="cal">학사일정</button><button class="pill" data-v="at">출석부</button><button class="pill" data-v="room">예전 학습지정</button></div><input id="isq" type="search" placeholder="이름 검색" autocomplete="off" style="display:none"><button id="hcb" class="pill" type="button">인원</button><span id="icnt"></span><a id="irost" class="rost" href="/via/roster/" target="_blank" rel="noopener" style="display:none">명단 관리 · 학생 추가</a></div><div id="itt"></div><div id="ilist" class="hide"></div><div id="ical" class="hide"></div><div id="icn" class="hide"></div><iframe class="fr hide" id="iac" title="학생 계정 관리" style="border-radius:14px;border:1px solid var(--ln)"></iframe><iframe class="fr hide" id="isc" title="성적" style="border-radius:14px;border:1px solid var(--ln)"></iframe><iframe class="fr hide" id="iat" title="출석부" style="border-radius:14px;border:1px solid var(--ln)"></iframe></div>
 </main>
 <div id="ov" class="ov hide"></div>
 <script type="module">
@@ -690,10 +689,10 @@ function renderTT(){
 }
 $('itt').onclick=function(e){var b=e.target.closest('.tk');if(!b)return;IK=b.getAttribute('data-k');IV='ls';$('isq').value='';infoView()};
 $('hcb').onclick=function(){SHN=SHN?0:1;this.classList.toggle('on',!!SHN);if(IV==='tt')renderTT();else if(IV==='ls')renderInfo()};
-$('ivb').onclick=function(e){var b=e.target.closest('button');if(!b)return;IV=b.getAttribute('data-v');IK='';infoView()};
+$('ivb').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.getAttribute('data-v')==='room'){openM('room');return}IV=b.getAttribute('data-v');IK='';infoView()};
 function openM(m){
   document.body.setAttribute('data-m',m);
-  document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')===m)});
+  document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')===(m==='room'?'info':m))});
   $('p-mon').classList.toggle('hide',m!=='mon'||!BOOT);
   $('p-info').classList.toggle('hide',m!=='info');
   $('p-stu').classList.toggle('hide',m!=='stu');$('stold').classList.add('hide');
