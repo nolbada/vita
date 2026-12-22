@@ -39,7 +39,7 @@ body[data-m=cls]{--a:#1F6F8B;--soft:#E3EFF4}
 nav .info.on{background:#5B3E96;color:#fff;border-color:#5B3E96}
 body[data-m=room]{--a:#B4532A;--soft:#FBEADF}
 body[data-m=hw]{--a:#9B2D5A;--soft:#F7E6EE}
-body[data-m=room] main,body[data-m=hw] main,body[data-m=cls] main{padding:0}
+body[data-m=room] main,body[data-m=hw] main,body[data-m=cls] main,body[data-m=stu] main{padding:0!important}
 .fr{flex:1;min-height:0;width:100%;border:0;background:#fff;display:block}
 header{position:relative;z-index:5;flex:none}
 .clk{font-size:15px;color:var(--sub);font-weight:600}
@@ -209,7 +209,7 @@ body[data-m=cls]{--a:#E8590C;--soft:#FFF1E6;--bg:#FFF8F1;--ln:#F3DFCF}nav .cls.o
     <div class="bar" id="bar"></div>
     <div class="grid" id="grid"></div>
   </div>
-  <div id="p-stu" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="stb"><input id="stq" list="stdl" placeholder="학생 이름" autocomplete="off"><datalist id="stdl"></datalist><button class="pill on" id="stgo" type="button">보기</button><button class="pill" id="strf" type="button">새로고침</button></div><div id="stbox"></div></div>
+  <div id="p-stu" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column"><iframe class="fr" id="f-stu" title="학생개별"></iframe></div><div id="stold" class="hide" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:14px 22px"><div class="stb"><button class="pill" id="stnew" type="button">새 화면으로</button><input id="stq" list="stdl" placeholder="학생 이름" autocomplete="off"><datalist id="stdl"></datalist><button class="pill on" id="stgo" type="button">보기</button><button class="pill" id="strf" type="button">새로고침</button></div><div id="stbox"></div></div>
   <div id="p-room" class="hide" style="flex:1;min-height:0;display:flex"><iframe class="fr" id="f-room" title="학습지정"></iframe></div>
   <div id="p-hw" class="hide" style="flex:1;min-height:0;display:flex"><iframe class="fr" id="f-hw" title="숙제 검사"></iframe></div>
   <div id="p-smp" class="hide" style="flex:1;min-height:0;display:flex"><iframe class="fr" id="f-smp" title="라인업"></iframe></div>
@@ -480,7 +480,9 @@ $('bar').onclick=function(e){
   else if(b.hasAttribute('data-sl')){SL=+b.getAttribute('data-sl');watch()}
   else if(b.hasAttribute('data-dn')||b.hasAttribute('data-dw')){if(b.hasAttribute('data-dw')){OFF=((new Date().getDay()+6)%7)-((+b.getAttribute('data-dw')+6)%7)}else{var v=+b.getAttribute('data-dn');OFF=v===0?0:Math.max(0,Math.min(7,OFF-v))}if(UA){try{UA()}catch(e){}UA=null}if(UH){try{UH()}catch(e){}UH=null}ATT=null;HWR={};M=(/[?&]m=(fri|mkp)/.exec(location.search)||[])[1]||defMode();SL=OFF?0:nowSlot(slots());watch()}
 };
-var FRS={room:'room.html?in=1',hw:'/via/hw/',smp:'sample.html'};
+var FRS={stu:'hub.html?in=1',room:'room.html?in=1',hw:'/via/hw/',smp:'sample.html'};
+window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data==='stold'){$('p-stu').classList.add('hide');$('stold').classList.remove('hide');stuInit()}});
+$('stnew').onclick=function(){$('stold').classList.add('hide');$('p-stu').classList.remove('hide')};
 var CLSINIT=0,CLSU={'여':'/via/links/teacher/','남':''};
 var CLSL=[["여","FBI","고1 9월 (수업용)","/via/fbi/g1-9-class/"],["여","FBI","고2 6월 (수업용)","/via/fbi/g2-6-class/"],["여","천일문S","문장줄이기 (수업용)","/via/sj/teacher/"],
 ["여","비단챌 문장 성분","기본","/via/bidanchael/chalk/gibon/"],["여","비단챌 문장 성분","발전","/via/bidanchael/chalk/baljeon/"],["여","비단챌 문장 성분","심화","/via/bidanchael/chalk/simhwa/"],["여","비단챌 문장 성분","고교","/via/bidanchael/chalk/gogyo/"],["남","문법","해커스 제대로 어법","/via/eobeop-jedaero/"]];
@@ -694,7 +696,7 @@ function openM(m){
   document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-m')===m)});
   $('p-mon').classList.toggle('hide',m!=='mon'||!BOOT);
   $('p-info').classList.toggle('hide',m!=='info');
-  $('p-stu').classList.toggle('hide',m!=='stu');
+  $('p-stu').classList.toggle('hide',m!=='stu');$('stold').classList.add('hide');
   $('p-room').classList.toggle('hide',m!=='room');
   $('p-smp').classList.toggle('hide',m!=='smp');
   $('p-hw').classList.toggle('hide',m!=='hw');
@@ -703,7 +705,7 @@ function openM(m){
   if(!BOOT){$('lg').classList.toggle('hide',!(m==='mon'||m==='room'||m==='hw'||m==='info'||m==='stu'||m==='smp'));$('p-stu').classList.add('hide');$('p-room').classList.add('hide');$('p-smp').classList.add('hide');$('p-hw').classList.add('hide');$('p-info').classList.add('hide')}
   if(FRS[m]&&BOOT){var f=$('f-'+m);if(!f.getAttribute('src'))f.setAttribute('src',FRS[m])}
   if(m==='info'){IV='tt';IK='';$('isq').value='';infoView()}
-  if(m==='stu'&&BOOT)stuInit();
+  
   try{history.replaceState(null,'',location.pathname+location.search+(m==='mon'?'':'#'+m))}catch(e){}
 }
 document.querySelector('nav').onclick=function(e){
@@ -764,7 +766,7 @@ var ID=['mw','dv','mm','ls','mock','chum'],c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0}
 function mon(d){var a=d.split('-'),x=new Date(+a[0],+a[1]-1,+a[2]);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
 function ck(wk,id){var a=(HC[wk]||{})[id];return Array.isArray(a)?a:[]}
 Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(it.id in c){if(D[1000+S.n*10+i]||mgOk(r,it))c[it.id]++;if(d<=T)e[it.id]++}})});
-Object.keys(V.h||{}).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
+Object.keys(V.h||{}).forEach(function(wk){if((V.hoff||{})[wk])return;(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
 if(a[i]){if(it.id==='mw')c.mw++;else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++}
 if(wk<=T&&!b.bonus){if(rdue(wk,it.id,i)<=T){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++}if(wk<mon(T)&&!a[i])late++}})})});
 var sd=0,se=0;ID.forEach(function(k){if(!TT[k]||!e[k])return;sd+=Math.min(c[k],e[k]);se+=e[k]});
@@ -789,7 +791,7 @@ var c={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},e={mw:0,dv:0,mm:0,ls:0,mock:0,chum:0},
 function mon(d){var a=d.split('-'),x=new Date(+a[0],+a[1]-1,+a[2]);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2)}
 function ck(wk,id){var a=(HC[wk]||{})[id];return Array.isArray(a)?a:[]}
 Object.keys(V.s).forEach(function(d){var S=V.s[d];(S.it||[]).forEach(function(it,i){if(it.id in c){if(D[1000+S.n*10+i]||mgOk(r,it))c[it.id]++;if(d<=T)e[it.id]++}})});
-Object.keys(V.h||{}).forEach(function(wk){(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
+Object.keys(V.h||{}).forEach(function(wk){if((V.hoff||{})[wk])return;(V.h[wk].it||[]).forEach(function(it){var a=ck(wk,it.id);(it.b||[]).forEach(function(b,i){
 if(a[i]){if(it.id==='mw')c.mw++;else if(it.id==='mmp'){if(b.bonus)c.mm++}else if(it.id==='ls')c.ls++}
 if(wk<=T&&!b.bonus){if(rdue(wk,it.id,i)<=T){if(it.id==='mw')e.mw++;else if(it.id==='ls')e.ls++}
 if(wk<mon(T)&&!a[i])late.push(it.n+' '+(it.id==='mw'?b.l+'일차':b.l))}})})});
