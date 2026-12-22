@@ -70,6 +70,7 @@ iframe{border:0;background:#fff;width:100%;height:100%}
 #sl{display:none}
 @media(min-width:1000px){#sl{display:block;flex:none;width:250px;overflow:auto;background:#fff;border-right:1px solid var(--line)}}
 .si{display:flex;width:100%;gap:9px;align-items:flex-start;border:0;border-bottom:1px solid var(--line);background:#fff;padding:10px 12px;text-align:left;color:var(--ink)}.si:hover{background:#F8FAFE}.si.on{background:#EEF1F8}.si .dot{flex:none;margin-top:6px}.si .x{flex:1;min-width:0}.si b{font-size:14.5px}.si small{display:block;color:var(--sub);font-size:12px;line-height:1.45}.si em{font-style:normal;font-size:13px;font-weight:700;color:var(--red)}
+.svs{display:inline-flex;align-items:center;gap:6px;border:1px solid #BFD0F5;background:#F1F5FF;color:#1F3F9A;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.svs.i{border-color:#EBCF94;background:#FFF8E8;color:#8A5B00}.svs.b{border-color:#E9B4AF;background:#FDF0EF;color:var(--red)}
 .in .top{display:none}.in .wrap{max-width:none;padding:14px 18px 40px}
 @media(max-width:760px){
   .hd{display:none}
@@ -95,7 +96,7 @@ iframe{border:0;background:#fff;width:100%;height:100%}
     <div class="lg" id="lgd"></div>
   </div></div>
   <div id="vw" class="hide">
-    <div class="sb"><button id="bk">목록</button><b id="snm"></b><span class="seg"><button data-m="v" class="on">학생 화면</button><button data-m="e">학습 편집</button></span><span id="snt" style="font-size:13px;color:var(--acc)"></span><button id="und" class="hide"></button><button id="hold" class="hide">쉬는 기간</button><button id="ck" class="hide">보기만</button><button id="prf">새로고침</button></div>
+    <div class="sb"><button id="bk">목록</button><b id="snm"></b><span class="seg"><button data-m="v" class="on">학생 화면</button><button data-m="e">학습 편집</button></span><span id="svs" class="svs"></span><span id="snt" style="font-size:13px;color:var(--acc)"></span><button id="und" class="hide"></button><button id="hold" class="hide">쉬는 기간</button><button id="ck" class="hide">보기만</button><button id="prf">새로고침</button></div>
     <div class="ltx hide" id="ltx"></div>
     <div class="cols" id="cols"><div id="sl"></div><div id="pc"><iframe id="ph" title="학생 화면"></iframe></div><div id="ec"><iframe id="ed" title="학습 편집"></iframe></div></div>
   </div>
@@ -115,7 +116,7 @@ function startAuth(){
   onAuthStateChanged(auth,function(u){if(!u){showLogin();return}enter()})}
 /*FB-END*/
 /* 껍데기: 로그인, 유형 탭, 표 틀, 학생 열기. 유형별 내용은 부품 파일이 맡는다. 새 유형은 MODS에 파일만 추가한다. */
-var MODS=['./hub-elem.js?v=5','./hub-vac.js?v=5'];
+var MODS=['./hub-elem.js?v=6','./hub-vac.js?v=5'];
 var $=function(i){return document.getElementById(i)};
 var WD=['일','월','화','수','목','금','토'];
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -168,8 +169,16 @@ function guard(){try{var d=$('ph').contentDocument;if(!d||!d.body)return;
 /* 칸 메뉴: 고등 방학은 hub-act.js, 초등·중등은 hub-lact.js */
 var ACT=null;
 function sid(){return $('ph').dataset.id||''}
-var ACP={},ACS={},ET=0,HL={db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,wkStart:function(){return LV.weekStart(Date.now())},dirty:dirty,busy:function(b){$('snt').style.opacity=b?.55:1;clearTimeout(ET);if(!b)ET=setTimeout(edFresh,900)}};
-function act(f){var k=f&&f.T.list?'l':'v';if(!ACP[k])ACP[k]=import(k==='l'?'./hub-lact.js?v=2':'./hub-act.js?v=6').then(function(m){return ACS[k]=m.default(HL)},function(e){ACP[k]=null;throw e});return ACP[k]}
+var ACP={},ACS={},ET=0,HL={db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,wkStart:function(){return LV.weekStart(Date.now())},dirty:dirty,busy:function(b,err){SV.h=b?1:0;if(err)SV.bad=1;svDraw(!b);clearTimeout(ET);if(!b)ET=setTimeout(edFresh,900)}};
+function act(f){var k=f&&f.T.list?'l':'v';if(!ACP[k])ACP[k]=import(k==='l'?'./hub-lact.js?v=3':'./hub-act.js?v=7').then(function(m){return ACS[k]=m.default(HL)},function(e){ACP[k]=null;throw e});return ACP[k]}
+/* 저장 상태: 왼쪽 메뉴(h)와 오른쪽 편집(e)의 저장이 모두 서버에 들어가면 시각을 보여 준다 */
+var SV={h:0,e:0,bad:0,at:''};
+function svDraw(end){var b=$('svs'),n=SV.h+SV.e;if(!n&&end&&!SV.bad){var d=new Date(),p=function(x){return ('0'+x).slice(-2)};SV.at=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+  b.className='svs'+(n?' i':SV.bad?' b':'');b.innerHTML=n?'저장 중':SV.bad?'저장 안 됨':'&#10003; '+(SV.at?'저장됨 '+SV.at:'모두 저장된 상태');if(!n)SV.bad=0}
+window.__sv=function(s){if(s==='ing'){SV.e++;say('');undoBtn('')}else{SV.e=Math.max(0,SV.e-1);if(s==='bad')SV.bad=1}svDraw(s!=='ing')};
+window.addEventListener('beforeunload',function(e){if(SV.h+SV.e){e.preventDefault();e.returnValue=''}});
+/* 다른 학생으로 넘어갈 때: 오른쪽 저장이 끝난 뒤에 바꾼다 */
+var EG=0;function edGo(u){var g=++EG,n=0;(function f(){if(g!==EG)return;if(SV.e&&n++<60){setTimeout(f,100);return}SV.e=0;if(u)$('ed').src=u;else $('ed').removeAttribute('src')})()}
 /* 학습 편집에 아직 보내지 않은 변경이 있는지 */
 function dirty(){try{var q=$('ed').contentWindow.__SE;return !!q&&Object.keys(q.DIRTY).some(function(k){return k.split('|')[0]===sid()})}catch(e){return false}}
 var MALL=true;
@@ -185,7 +194,7 @@ function undoBtn(l){var b=$('und');b.textContent=l?'되돌리기: '+l:'';b.class
 function say(m){$('snt').textContent=m||''}
 async function chkUndo(){var id=sid();undoBtn('');if(!id||!can())return;try{var u=await (await act(findRow(id))).last(id);if(u&&id===sid())undoBtn(u.l)}catch(e){}}
 /* 학습 편집은 보일 때만 새로 읽는다 */
-function edFresh(){var e=$('ed');if(e.src&&LAST&&!dirty())e.src=e.src}
+function edFresh(){var e=$('ed');if(e.src&&LAST&&!SV.e&&!dirty())e.src=e.src}
 window.__lready=push;
 $('ph').addEventListener('load',function(){guard();setTimeout(guard,600);setTimeout(guard,1800)});
 $('ed').addEventListener('load',function(){try{var d=$('ed').contentDocument,s=d.createElement('style');s.textContent='.top{display:none}.wrap{padding:8px!important}.wrap>.col:first-child{display:none}@media(min-width:700px){.wrap{grid-template-columns:1fr 280px!important}}';d.head.appendChild(s)}catch(e){}});
@@ -196,10 +205,10 @@ function drawLate(f){var b=$('ltx'),a=f.T.late?f.T.late(f.r):[];b.classList.togg
 function route(){
   var id=decodeURIComponent((location.hash||'').replace(/^#s=/,'').replace(/^#/,''));
   var f=findRow(id);
-  if(!f){if(ACT)ACT.watch('');ACT=null;ORD=null;if(!$('vw').classList.contains('hide'))drawList();$('vw').classList.add('hide');$('vl').classList.remove('hide');$('ph').removeAttribute('src');$('ed').removeAttribute('src');return}
+  if(!f){if(ACT)ACT.watch('');ACT=null;ORD=null;if(!$('vw').classList.contains('hide'))drawList();$('vw').classList.add('hide');$('vl').classList.remove('hide');$('ph').removeAttribute('src');edGo('');return}
   $('vl').classList.add('hide');$('vw').classList.remove('hide');$('snm').textContent=f.r.n;drawLate(f);drawSide(f.T,id);
   var o=f.T.open(f.r);$('vw').classList.toggle('one',!o.v);
-  if($('ph').dataset.id!==id){CK=false;$('ck').textContent='보기만';say('');if(o.v)$('ph').src=o.v;else $('ph').removeAttribute('src');if(o.e)$('ed').src=o.e;else $('ed').removeAttribute('src');$('ph').dataset.id=id;$('hold').classList.toggle('hide',!o.v||!can());if(ACT)ACT.watch('');ACT=null;if(o.v&&can())act(f).then(function(a){if(sid()===id){ACT=a;a.watch(id,{cls:f.r.cls||''})}}).catch(function(){say('메뉴를 불러오지 못했습니다')});chkUndo()}}
+  if($('ph').dataset.id!==id){CK=false;$('ck').textContent='보기만';say('');if(o.v)$('ph').src=o.v;else $('ph').removeAttribute('src');edGo(o.e);SV.at='';if(!SV.h&&!SV.e)svDraw();$('ph').dataset.id=id;$('hold').classList.toggle('hide',!o.v||!can());if(ACT)ACT.watch('');ACT=null;if(o.v&&can())act(f).then(function(a){if(sid()===id){ACT=a;a.watch(id,{cls:f.r.cls||''})}}).catch(function(){say('메뉴를 불러오지 못했습니다')});chkUndo()}}
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;
   if(t.dataset.u){location.hash='#s='+encodeURIComponent(t.dataset.u)}

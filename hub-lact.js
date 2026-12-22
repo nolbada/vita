@@ -27,11 +27,11 @@ export default function(C){
     read(F.getDoc,C.db,ST).then(function(x){if(S!==s)return;X=x;C.paint(s,X,true);['reg','fri','mkp'].forEach(function(k){offs.push(F.onSnapshot(ref(C.db,s,k),function(d){if(S!==s||pend||Date.now()<hush||!X)return;var n=d.exists()?d.data():null;if(O.same(n,X.d[k]))return;X={st:X.st,d:Object.assign({},X.d)};X.d[k]=n;C.paint(s,X)},function(){}))});
       offs.push(F.onSnapshot(ref(C.db,s,'cat'),function(d){if(S===s&&!pend&&X&&d.exists()){X={st:X.st,d:Object.assign({},X.d,{cat:d.data()})}}},function(){}))}).catch(function(){C.say('기록을 불러오지 못했습니다')})}
   function why(e){return e.message==='gone'?'이미 바뀐 칸입니다':e.message==='dup'?'이미 담겨 있는 자료입니다':e.message==='none'?'바꿀 것이 없습니다':'적용하지 못했습니다'}
-  function run(fn){if(C.dirty()){show(head(' ')+'<div class="e">오른쪽 학습 편집에 보내지 않은 변경이 있습니다. 먼저 보내거나 되돌려 주세요</div><div class="g">'+b('x','닫기')+'</div>');return}
+  function run(fn){if(C.dirty()){show(head(' ')+'<div class="e">오른쪽에서 바꾼 것을 저장하는 중입니다. 잠시 뒤 다시 눌러 주세요</div><div class="g">'+b('x','닫기')+'</div>');return}
     var s=S,st=ST,at=Date.now(),o;try{o=fn(X,at)}catch(e){show(head(' ')+'<div class="e">'+why(e)+'</div><div class="g">'+b('x','닫기')+'</div>');return}
     UN=X;X=O.apply(X,o);close();C.paint(s,X);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,st,fn,at)},'저장하지 못해 되돌렸습니다: '+o.l)}
   function truth(s){return read(F.getDocFromServer,C.db,ST).then(function(N){if(pend||S!==s)return;hush=0;var d=!O.same(N.d,X.d);X=N;if(d)C.paint(s,X)})}
-  function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;if(!pend)C.busy(false);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
+  function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;C.busy(!!pend,err);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
       if(!err&&!now){hush=Date.now()+2500;tm=setTimeout(function(){truth(s).catch(function(){hush=0})},1800);return}
       UN=null;hush=Date.now()+2500;return truth(s).then(function(){return err?last(s).then(function(l){if(S===s)C.undoBtn(l?l.l:'')}):null}).catch(function(){hush=0})});return Q}
   async function last(s){var d=await F.getDoc(ref(C.db,s,'undo'));if(!d.exists())return null;var u=parse(d.data().j);return u.k==='list'?{at:d.data().at,l:u.l}:null}

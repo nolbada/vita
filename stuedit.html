@@ -31,7 +31,7 @@ button{cursor:pointer}
 .wrap2{display:flex;gap:14px;padding:14px 16px;align-items:flex-start}
 .col{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 #left{flex:1;max-width:560px;min-width:340px;background:#F7F8FC}
-#right{flex:1;max-width:620px;min-width:340px;max-height:calc(100vh - 130px);overflow:auto}
+#right{flex:1;max-width:620px;min-width:300px;max-height:calc(100vh - 130px);overflow:auto}
 .ph-h{display:flex;flex-direction:column;margin:2px 2px 10px}
 .ph-h b{font-size:18px}
 .ph-h span{font-size:12px;color:var(--sub)}
@@ -126,7 +126,7 @@ input.s,#cq{width:100%;height:36px;border:1px solid #BCC7DA;border-radius:8px;pa
 import {C,RD,AREAS,ALIAS,NOLD,NB,AREAV,DISP,DISPA} from './catalog.js?v=2';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,arrayUnion,deleteField,FieldPath} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,updateDoc,onSnapshot,arrayUnion,deleteField,FieldPath,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 var app=initializeApp({apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"},'hwfs');
 var auth=getAuth(app),db=getFirestore(app);
 var $=function(i){return document.getElementById(i)};
@@ -287,6 +287,16 @@ function reconcile(nw,old){
 
 /* ================= 학생개별 편집 (stuedit) : 학습지정과 같은 저장 규칙을 쓴다 ================= */
 TABS=[['reg','평일'],['fri','금'],['mkp','토']];
+function svp(s){try{if(parent!==window&&parent.__sv)parent.__sv(s)}catch(e){}}
+/* 관리보드 안(auto=1): 바꾸는 즉시 학생에게 저장한다. 열람·보내기 버튼은 없다 */
+var AUTO=/[?&]auto=1/.test(location.search),AT0=0,ARUN=false,AHOLD=false;
+function sig(id,k){var kk=kE(id,k),D=DATA[id]||{};return JSON.stringify([CFG.exc[kk],ORD.ord[kk],k==='reg'?D.wd:0,k==='mkp'&&D.mkp?D.mkp.on:0])}
+function autoGo(){if(!AUTO||!Object.keys(DIRTY).length)return;if(!AHOLD){AHOLD=true;svp('ing')}clearTimeout(AT0);AT0=setTimeout(autoRun,250)}
+async function autoRun(){if(ARUN)return;ARUN=true;var bad=0,ks=Object.keys(DIRTY);
+  for(var i=0;i<ks.length;i++){var p=ks[i].split('|'),id=p[0],tb=p[1];try{var D=await load(id),s0=sig(id,tb),key=kE(id,tb);if(CFG.exc[key]===undefined)CFG.exc[key]=derive(id,tb);s0=sig(id,tb);PSAVE[key]=1;var b=ordered(id,tb),items=b.items.map(flat);reconcile(items,D[tb].items);D[tb].items=items;await sendDoc(id,tb);if(sig(id,tb)===s0)delete DIRTY[ks[i]]}catch(e){bad++}}
+  try{await flush()}catch(e){}SENDQ={};ARUN=false;
+  if(bad){AHOLD=false;svp('bad');toast('저장하지 못했습니다 · 인터넷을 확인하고 다시 눌러 주세요');return}
+  if(Object.keys(DIRTY).length){AT0=setTimeout(autoRun,100);return}AHOLD=false;svp('ok');draw()}
 var ORD={ord:{},fav:[],areas:{}},ORDOK=false,LIVE=null,LIVEUN=null,UNDO=[],INS=-1,EDIT=false,SENDQ={},PSAVE={},POSTM=0;
 var ROLEL={'스텝':'필수','플러스':'플러스','참고':'참고','페널티':'페널티'};
 var SEDITED=0,AFIL='';
@@ -363,7 +373,7 @@ function undo(){
   var u=UNDO.pop();if(!u){toast('되돌릴 것이 없습니다');return}
   var k=kE(u.sid,u.tab);
   CFG.exc[k]=u.exc;if(u.ord)ORD.ord[k]=u.ord;else delete ORD.ord[k];
-  if(u.dirty)DIRTY[u.sid+'|'+u.tab]=1;else delete DIRTY[u.sid+'|'+u.tab];
+  if(u.dirty||AUTO)DIRTY[u.sid+'|'+u.tab]=1;else delete DIRTY[u.sid+'|'+u.tab];
   queueSave(u.sid,u.tab);saveOrd([k]);
   if(u.sid!==SEL||u.tab!==TAB){SEL=u.sid;TAB=u.tab;watch()}
   draw();
@@ -382,9 +392,10 @@ function setLvFor(sid,tab,it,k){
   CFG.exc[key]=lines.join('\n');DIRTY[sid+'|'+tab]=1;
 }
 function itemArea(it){var e=it.c&&ID2E[it.c];if(!e&&!it.c&&it.g)e=G2E[it.g];if(e)return dispArea(e);return (ORD.areas&&ORD.areas[it.n])||'기타'}
-async function sendDoc(id,k){
-  var T=DATA[id][k],r=dayRef(id,k),sn=await getDoc(r),old=sn.exists()?sn.data():{};
-  var od=old.done||{},of=old.fin||{},nd={},nf={};
+async function sendDoc(id,k){var NF={};
+  var T=DATA[id][k],r=dayRef(id,k);
+  await runTransaction(db,async function(tx){var nf={},sn=await tx.get(r),old=sn.exists()?sn.data():{};
+  var od=old.done||{},of=old.fin||{},nd={};
   T.items.forEach(function(it,ni){
     if(it.o>=0){
       if(od[it.o]!=null)nd[ni]=od[it.o];
@@ -396,8 +407,8 @@ async function sendDoc(id,k){
   if(k==='mkp')out.on=T.on;
   if(k==='reg'&&DATA[id].wd)out.wd=DATA[id].wd;
   for(var q in old){if(!(q in out))out[q]=old[q]}
-  await setDoc(r,out);
-  T.items.forEach(function(it,ni){it.o=ni;it.f=!!nf[ni]});
+  tx.set(r,out);NF=nf});
+  T.items.forEach(function(it,ni){it.o=ni;it.f=!!NF[ni]});
   T.exists=true;
 }
 
@@ -444,11 +455,11 @@ function opMove(i,d){
   snap();var t=keys[i];keys[i]=keys[j];keys[j]=t;putExc(excLines());putOrd(keys);draw();
 }
 async function clearAll(){
-  try{await updateDoc(dayRef(SEL,TAB),{done:{},fin:{}});toast('오늘 체크를 모두 지웠습니다')}catch(e){toast('지우지 못했습니다')}
+  try{svp('ing');await updateDoc(dayRef(SEL,TAB),{done:{},fin:{}});svp('ok');toast('오늘 체크를 모두 지웠습니다')}catch(e){svp('bad');toast('지우지 못했습니다')}
 }
 async function clearOne(o){
   if(o==null||o<0)return;
-  try{await updateDoc(dayRef(SEL,TAB),new FieldPath('done',String(o)),deleteField(),new FieldPath('done',String(o+100)),deleteField(),new FieldPath('fin',String(o)),deleteField());toast('이 항목의 체크를 지웠습니다')}catch(e){toast('지우지 못했습니다')}
+  try{svp('ing');await updateDoc(dayRef(SEL,TAB),new FieldPath('done',String(o)),deleteField(),new FieldPath('done',String(o+100)),deleteField(),new FieldPath('fin',String(o)),deleteField());svp('ok');toast('이 항목의 체크를 지웠습니다')}catch(e){svp('bad');toast('지우지 못했습니다')}
 }
 
 /* ---- live ---- */
@@ -503,7 +514,7 @@ function dayPick(n){
   DIRTY[SEL+'|reg']=1;draw();
 }
 function drawTabs(){
-  $('tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===TAB?'on':'')+'">'+tabLb(t)+(DIRTY[SEL+'|'+t[0]]?' <i class="dd"></i>':'')+'</button>'}).join('');
+  $('tabs').innerHTML=TABS.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(t[0]===TAB?'on':'')+'">'+tabLb(t)+(!AUTO&&DIRTY[SEL+'|'+t[0]]?' <i class="dd"></i>':'')+'</button>'}).join('');
   $('mv').className=EDIT?'':'on';$('me').className=EDIT?'on':'';
 }
 function secOf(role){return role==='플러스'?'플러스 학습':role==='참고'?'참고자료':role==='페널티'?'페널티':''}
@@ -523,7 +534,7 @@ function drawView(){
   $('left').innerHTML=h;
 }
 function drawEdit(){
-  var s=cur(),h='<div class="ph-h"><b>오늘의 학습 · 편집 중</b><span>'+esc(s?s.name:'')+' · '+TABSN[TAB]+(DIRTY[SEL+'|'+TAB]?' · 보내지 않은 변경 있음':'')+'</span></div>';
+  var s=cur(),h='<div class="ph-h"><b>'+(AUTO?'학습 편집':'오늘의 학습 · 편집 중')+'</b><span>'+esc(s?s.name:'')+' · '+TABSN[TAB]+(!AUTO&&DIRTY[SEL+'|'+TAB]?' · 보내지 않은 변경 있음':'')+'</span></div>';
   if(!DATA[SEL]){$('left').innerHTML=h+'<div class="empty">불러오는 중</div>';return}
   var o=ordered(SEL,TAB),items=o.items,fl=items.map(flat);
   reconcile(fl,DATA[SEL][TAB].items);
@@ -625,6 +636,7 @@ function draw(){
   EDIT?drawEdit():drawView();
   if(EDIT){drawCat();drawForm()}
   $('send').textContent=Object.keys(SENDQ).length?'학생에게 보내기 · '+(1+Object.keys(SENDQ).filter(function(k){return k!==SEL}).length)+'명':'학생에게 보내기';
+  if(AUTO){$('send').classList.add('hide');document.querySelector('.bar1 .seg').classList.add('hide');autoGo()}
 }
 
 /* ---- dialog ---- */
@@ -686,7 +698,7 @@ function askApply(){
    '<div class="apr"><label><input type="radio" name="apm" value="rep" checked> 이 구성으로 바꾸기</label> <label><input type="radio" name="apm" value="add"> 빠진 것만 더하기</label></div><div class="apl">';
   var seen={};ST.filter(function(s){return s.id!==SEL}).forEach(function(s){var c=s.cls||'기타';(seen[c]=seen[c]||[]).push(s)});
   Object.keys(seen).forEach(function(c){h+='<div class="aph"><b>'+esc(c)+'</b> <button class="tiny" data-apall="'+esc(c)+'">전체</button></div>'+seen[c].map(function(s){return '<label class="apc"><input type="checkbox" data-apc="'+esc(s.id)+'" data-apk="'+esc(c)+'"> '+esc(s.name)+'</label>'}).join('')});
-  h+='</div><p class="sub">적용만 하고 학생 화면에는 보내지 않습니다. 보내기는 따로 누릅니다. 체크 기록은 복사하지 않습니다.</p></div>';
+  h+='</div><p class="sub">'+(AUTO?'적용을 누르면 고른 학생 화면에 바로 저장됩니다.':'적용만 하고 학생 화면에는 보내지 않습니다. 보내기는 따로 누릅니다.')+' 체크 기록은 복사하지 않습니다.</p></div>';
   ask('다른 학생에게 적용',h,'적용',function(){
     var ids=[].slice.call(document.querySelectorAll('[data-apc]:checked')).map(function(c){return c.getAttribute('data-apc')});
     if(!ids.length){toast('적용할 학생을 체크해 주세요');return false}
@@ -714,7 +726,7 @@ async function applyTo(ids,tabs,mode){
     SENDQ[id]=1;
   }
   await flush();if(keys.length)await saveOrd(keys);
-  draw();toast(ids.length+'명에게 적용했습니다 · 아직 보내지 않았습니다');
+  draw();toast(ids.length+'명에게 적용했습니다'+(AUTO?'':' · 아직 보내지 않았습니다'));
 }
 
 /* ---- events ---- */

@@ -57,7 +57,7 @@ function type(id,label,re){return {
   late:function(r){return r.LT.map(function(x){return {g:x.g,n:x.n.join(', ')}})},
   recalc:function(r,X){return calc(r.st,X.d.reg||{},X.d.fri,r.hp)},
   legend:'밀린 학습: 지정된 요일이 지났는데 안 끝낸 필수 칸 (플러스·참고·대화문과 쉬는 기간 제외)<br>숙제검사 결과: 이번 주 선생님 검사 표시 (X는 빨강, 검사 전이면 비어 있음)<br>한 주는 토요일 18시에 바뀝니다 · 점 색: 밀린 학습과 X 합계 기준 (빨강 8개 이상 · 노랑 4~7개 · 회색 3개 이하)',
-  open:function(r){return {v:'list.html?s='+encodeURIComponent(r.u),e:'stuedit.html?fx=1&e=1&s='+encodeURIComponent(r.u)}},
+  open:function(r){return {v:'list.html?s='+encodeURIComponent(r.u),e:'stuedit.html?fx=1&e=1&auto=1&s='+encodeURIComponent(r.u)}},
   load:async function(c){return (await all(c)).filter(function(r){return re.test(r.g||r.c)})}
 }}
 async function readAll(c){

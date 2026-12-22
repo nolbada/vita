@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>학생 화면</title>
-<style id="own">.wrap{padding-top:14px!important}.task{cursor:pointer}</style>
+<style id="own">.wrap{padding-top:14px!important}.task{cursor:pointer}@keyframes chg{0%,55%{box-shadow:0 0 0 3px #2F55C8}100%{box-shadow:0 0 0 3px rgba(47,85,200,0)}}.task.chg{animation:chg 1.8s ease-out}</style>
 </head>
 <body>
 <div class="wrap"><div class="top"><div><div class="date" id="dt"></div><h1 id="hi"></h1></div></div><div id="hb"></div><div class="tabs" id="tabs"></div><div id="cards"><div class="card"><div class="sub">불러오는 중</div></div></div><div class="sh">이번 주 스탬프</div><div class="stp" id="stamps"></div></div>
@@ -27,7 +27,11 @@ function render(){var d=new Date(),w=(D.reg&&D.reg.wd)||{},TN={reg:w.reg||'월',
   $('cards').innerHTML='<div class="dcard"><div class="dh"><b>'+TN[k]+(hid?' <small style="font-weight:500">학생에게 숨김</small>':'')+'</b><span class="cnt">'+f.rq+'개 중 '+f.dn+'개 완료</span></div><div class="prog"><i style="width:'+(f.rq?f.dn/f.rq*100:0)+'%"></i></div>'+f.m.map(function(it,i){var ar=it.a||'',ah=ar&&ar!==pa?'<div class="ah">'+esc(ar)+'</div>':'';pa=ar;
     return ah+'<div class="task'+(isD(k,i)?' done':'')+(it.u?' lk':'')+(isOpt(it,k)?' opt':'')+'" data-sk="'+k+'|'+i+'"><div class="no">'+(i+1)+'</div><div class="tx"><div class="nm">'+esc(it.n)+'</div><div class="tg">'+esc(it.t||'')+'</div>'+(RL[it.r]?'<span class="rl '+it.r+'">'+RL[it.r]+'</span>':'')+'</div></div>'}).join('')+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b&&D){CUR=b.getAttribute('data-t');render()}});
-window.__setR=function(x){D=x.d;NM=x.nm||NM;render()};
+/* 바뀐 칸은 잠깐 테두리로 보여 준다. 다른 요일이 바뀌었으면 그 요일로 넘어간다 */
+function sg(k){return ((D[dk(k)]||{}).items||[]).map(function(it){return [it.n,it.t||'',it.r||''].join('~')})}
+window.__setR=function(x){var o=D,a={};if(o)TABS.forEach(function(k){a[k]=sg(k)});var od=o&&CUR?((o[dk(CUR)]||{}).done||{}):{};D=x.d;NM=x.nm||NM;var same=o&&x.nm===NM;
+  if(same){var ch=TABS.filter(function(k){return sg(k).join('|')!==a[k].join('|')});if(ch.length&&ch.indexOf(CUR)<0&&info(ch[0]).m.length)CUR=ch[0]}
+  render();if(!same)return;var nd=(D[dk(CUR)]||{}).done||{},z=CUR==='reg2'?100:0,had=a[CUR]||[];sg(CUR).forEach(function(s,i){var j=had.indexOf(s);if(j<0||(j===i&&(od[i+z]||0)!==(nd[i+z]||0))){var e=document.querySelector('[data-sk="'+CUR+'|'+i+'"]');if(e)e.classList.add('chg')}})};
 fetch('index.html').then(function(r){return r.text()}).then(function(t){var m=/<style>([\s\S]*?)<\/style>/.exec(t);if(!m)return;var s=document.createElement('style');s.textContent=m[1];document.head.insertBefore(s,$('own'))}).catch(function(){});
 try{parent.__lready&&parent.__lready()}catch(e){}
 </script>

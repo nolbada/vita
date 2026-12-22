@@ -34,7 +34,7 @@ export default function(C){
     var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}UN={D:D,M:M};D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn,at)},'저장하지 못해 되돌렸습니다: '+o.l)}
   /* 저장 직후에는 Firebase 가 잠깐 예전 내용을 줄 수 있다. 그동안은 누른 결과를 그대로 보여 주고, 조금 뒤 서버 원본을 직접 읽어 맞춘다 */
   function truth(s){var R=refs(C.db,s);return Promise.all([F.getDocFromServer(R.reg),F.getDocFromServer(R.vmm)]).then(function(a){if(pend||S!==s)return;hush=0;var N=a[0].data();M=parse(a[1].exists()?a[1].data().m:'');if(!O.same(N,D)){D=N;C.paint(s,D)}})}
-  function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;if(!pend)C.busy(false);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
+  function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;C.busy(!!pend,err);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
       if(!err&&!now){hush=Date.now()+2500;tm=setTimeout(function(){truth(s).catch(function(){hush=0})},1800);return}
       UN=null;hush=Date.now()+2500;return truth(s).then(function(){return err?last(s).then(function(l){if(S===s)C.undoBtn(l?l.l:'')}):null}).catch(function(){hush=0})});return Q}
   async function last(s){var d=await F.getDoc(refs(C.db,s).un);return d.exists()?{at:d.data().at,l:parse(d.data().j).l}:null}
