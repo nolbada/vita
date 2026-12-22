@@ -20,22 +20,25 @@ export async function undo(db,s){var R=refs(db,s),l='';
     if(ar.length)tx.update(R.reg,...ar);tx.delete(R.un)});return l}
 
 export default function(C){
-  var box=null,S='',K=0,H=null,D=null,M={},T=C.today,pend=0,Q=Promise.resolve(),off=null,X=0,Y=0;
+  var box=null,S='',K=0,H=null,D=null,M={},T=C.today,pend=0,Q=Promise.resolve(),off=null,X=0,Y=0,hush=0,tm=0,UN=null;
   var css=document.createElement('style');css.textContent='#act{position:fixed;z-index:50;width:310px;max-width:calc(100vw - 20px);max-height:76vh;overflow:auto;background:#fff;border:1px solid #C9D2E6;border-radius:14px;box-shadow:0 10px 30px rgba(31,47,92,.18);padding:12px;text-align:left}#act h4{margin:0 0 2px;font-size:15px;color:#1F2F5C}#act small{color:#6B7690;font-size:12px}#act .g{display:grid;gap:6px;margin-top:10px}#act button{border:1px solid #E3E7F0;background:#fff;border-radius:9px;padding:10px 12px;font-size:14px;color:#1F2A44;text-align:left;min-height:42px}#act button:hover{background:#F5F7FB}#act button.w{color:#C8453B}#act button.p{background:#1F2F5C;color:#fff;border-color:#1F2F5C}#act .r{display:flex;justify-content:space-between;gap:8px}#act .h{font-size:12px;color:#6B7690;font-weight:700;margin-top:6px}#act .e{color:#C8453B;font-size:13px;margin-top:8px}#act .f{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}#act input{border:1px solid #C9D2E6;border-radius:8px;padding:8px;font:inherit;min-width:0}#act .f button{padding:6px 11px;min-height:34px;font-size:13px}#act .f button.on{background:#EEF1F8;border-color:#1F2F5C;font-weight:700}';document.head.appendChild(css);
   function close(){if(box){box.remove();box=null}}
   function show(h){if(!box){box=document.createElement('div');box.id='act';document.body.appendChild(box);box.addEventListener('click',on);box.addEventListener('change',function(e){if(e.target.dataset.i){HF[e.target.dataset.i]=e.target.value;if(e.target.dataset.i!=='w'){HF.sel=null;holdUI()}}})}box.innerHTML=h;var w=box.offsetWidth,ht=box.offsetHeight;box.style.left=Math.max(10,Math.min(X,innerWidth-w-10))+'px';box.style.top=Math.max(10,Math.min(Y,innerHeight-ht-10))+'px'}
   function b(a,t,c,v){return '<button data-a="'+a+'"'+(v!=null?' data-v="'+v+'"':'')+(c?' class="'+c+'"':'')+'>'+t+'</button>'}
   function head(t){return '<h4>'+esc(H?H.it.n:'')+'</h4><small>'+esc(t||(H?C.fdate(H.d):''))+'</small>'}
   /* 학생을 열 때: 기록을 계속 지켜본다(학생이 풀면 화면도 따라 바뀐다) */
-  function watch(s){if(off){off();off=null}close();S=s;D=null;M={};if(!s)return;var R=refs(C.db,s);
+  function watch(s){if(off){off();off=null}close();clearTimeout(tm);hush=0;UN=null;S=s;D=null;M={};if(!s)return;var R=refs(C.db,s);
     F.getDoc(R.vmm).then(function(x){if(S===s)M=parse(x.exists()?x.data().m:'')}).catch(function(){});
-    off=F.onSnapshot(R.reg,function(x){if(S!==s||pend)return;var first=!D;D=x.exists()?x.data():null;if(D)C.paint(s,D,first)},function(){})}
+    off=F.onSnapshot(R.reg,function(x){if(S!==s||pend||Date.now()<hush)return;var first=!D;D=x.exists()?x.data():null;if(D)C.paint(s,D,first)},function(){})}
   function run(fn){var s=S,o;try{o=fn(D,M,Date.now())}catch(e){show(head(' ')+'<div class="e">'+(e.message==='gone'?'이미 비워진 기록입니다':e.message==='none'?'바꿀 날짜가 없습니다':'적용하지 못했습니다')+'</div><div class="g">'+b('x','닫기')+'</div>');return}
-    var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn)},'저장하지 못해 되돌렸습니다: '+o.l)}
-  function queue(s,job,bad){pend++;C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;if(!pend)C.busy(false);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
-      var R=refs(C.db,s);return Promise.all([F.getDoc(R.reg),F.getDoc(R.vmm),err?last(s):null]).then(function(a){if(pend||S!==s)return;D=a[0].data();M=parse(a[1].exists()?a[1].data().m:'');C.paint(s,D);if(err)C.undoBtn(a[2]?a[2].l:'')}).catch(function(){})});return Q}
+    var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}UN={D:D,M:M};D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn)},'저장하지 못해 되돌렸습니다: '+o.l)}
+  /* 저장 직후에는 Firebase 가 잠깐 예전 내용을 줄 수 있다. 그동안은 누른 결과를 그대로 보여 주고, 조금 뒤 서버 원본을 직접 읽어 맞춘다 */
+  function truth(s){var R=refs(C.db,s);return Promise.all([F.getDocFromServer(R.reg),F.getDocFromServer(R.vmm)]).then(function(a){if(pend||S!==s)return;hush=0;var N=a[0].data();M=parse(a[1].exists()?a[1].data().m:'');if(!O.same(N,D)){D=N;C.paint(s,D)}})}
+  function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;if(!pend)C.busy(false);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
+      if(!err&&!now){hush=Date.now()+2500;tm=setTimeout(function(){truth(s).catch(function(){hush=0})},1800);return}
+      UN=null;hush=Date.now()+2500;return truth(s).then(function(){return err?last(s).then(function(l){if(S===s)C.undoBtn(l?l.l:'')}):null}).catch(function(){hush=0})});return Q}
   async function last(s){var d=await F.getDoc(refs(C.db,s).un);return d.exists()?{at:d.data().at,l:parse(d.data().j).l}:null}
-  function doUndo(){var s=S;C.undoBtn('');C.say('되돌리는 중');return queue(s,function(){return undo(C.db,s).then(function(l){C.say(l+' 되돌림')})},function(e){return e.message==='changed'?'그 뒤에 기록이 바뀌어 되돌릴 수 없습니다':'되돌리지 못했습니다'})}
+  function doUndo(){var s=S,u=UN;C.undoBtn('');C.say(u?'되돌림':'되돌리는 중');if(u){UN=null;D=u.D;M=u.M;C.paint(s,D)}return queue(s,function(){return undo(C.db,s).then(function(l){C.say(l+' 되돌림')})},function(e){return e.message==='changed'?'그 뒤에 기록이 바뀌어 되돌릴 수 없습니다':'되돌리지 못했습니다'},!u)}
   function main(){var on=!!(D.done||{})[K],nx=O.nextOf(H.it),rs=(H.it.id==='dv'||H.it.id==='mm');
     show(head()+'<div class="g">'+(nx?b('next','다음 단계로<br><small>'+esc(O.lbl(nx))+'</small>'):'')+(rs?b('rs','점수 리셋'):'')+b('done',on?'완료 취소':'완료 처리')+b('rep','다른 자료로 교체')+b('del','빼기','w')+b('x','닫기')+'</div>')}
   function open(k,x,y){X=x;Y=y;K=k;if(!D||!D.vac)return;H=O.find(D.vac,k);if(H)main()}
