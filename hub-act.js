@@ -1,88 +1,67 @@
-/* 관리보드 학생 화면: 학원 칸을 누르면 뜨는 메뉴(완료·결과 리셋·다음 단계·교체·빼기·되돌리기).
-   교체·빼기는 학습 편집 화면(vacedit.html)의 window.VE 를 불러 쓴다. 되돌리기 자료는 vday/<학생>/days/undo 에 마지막 한 건만 둔다.
-   점수는 vmm/<학생>.m 에 있고, 버릴 때는 mmsync.js 의 __rs 표시로 학생 기기에서도 지운다. */
+/* 관리보드 학생 화면 조작: 칸 메뉴·쉬는 기간·되돌리기. 규칙은 ops.js.
+   누르면 화면을 먼저 바꾸고(약 0초) 저장은 뒤에서 차례로 한다. 저장에 실패하면 서버 내용으로 되돌리고 알린다.
+   되돌리기 자료는 vday/<학생>/days/undo 에 마지막 한 건만 둔다. */
 import * as F from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import * as O from './ops.js?v=1';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function st(x){return x===undefined?'~':JSON.stringify(x,function(k,v){return v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce(function(o,q){o[q]=v[q];return o},{}):v})}
-function bk(n){return n+Math.floor((n-1)/4)}
-function clone(x){return x===undefined?undefined:JSON.parse(JSON.stringify(x))}
-export function find(V,k){var n=Math.floor((k-1000)/10),i=(k-1000)%10,r=null;Object.keys(V.s||{}).forEach(function(d){var S=V.s[d];if(S.n===n&&(S.it||[])[i])r={d:d,i:i,it:S.it[i]}});return r}
-export function results(it,m){var a=[];
-  if(it.id==='dv'){var p=/Pro|dvpro/.test(it.n+(it.u||''))?'p':'c',re=new RegExp('^dv'+p+'_exam_(\\d+)_');
-    Object.keys(m).forEach(function(k){var x=re.exec(k);if(!x)return;var o={};try{o=JSON.parse(m[k])}catch(e){}if(!o.done)return;a.push({k:k,d:+x[1],lv:p==='p'?'더블보카 Pro':'더블보카 Core',s:+x[1],t:'DAY '+bk(+x[1]),v:o.score+' / '+o.total})})}
-  if(it.id==='mm'){Object.keys(m).forEach(function(k){var x=/^via_mm_h(\d)_(\d\d)([ab])_/.exec(k);if(!x)return;var o={};try{o=JSON.parse(m[k])}catch(e){}a.push({k:k,s:(+x[1])*1000+(+x[2])*2+(x[3]==='b'?1:0),t:'고'+x[1]+' '+(+x[2])+'회 '+(x[3]==='a'?'01~06번':'07~12번'),v:o.sub&&typeof o.sub.s==='number'?o.sub.s+' / '+(o.sub.a||[]).length:'푸는 중'})})}
-  return a.sort(function(x,y){return y.s-x.s})}
-export function dayWords(mx,r){return Object.keys(mx||{}).filter(function(w){var v=mx[w]||{};return v.src==='dv'&&+v.dd===r.d&&(r.lv==='더블보카 Pro'?v.lv==='P':v.lv!=='P')})}
-export function nextOf(it,lib){var f=null,u=it.u||'';
-  if(it.id==='dv'&&!/Pro|dvpro/.test(it.n+u))f=function(q){return q.id==='dv'&&/dvpro/.test(q.u)};
-  else if(it.id==='mm'){var x=/minimock\/h(\d)/.exec(u);if(x)f=function(q){return q.id==='mm'&&q.u.indexOf('minimock/h'+(+x[1]+1))>=0}}
-  else if(it.id==='eb')f=function(q){return q.id==='ek'};
-  else if(it.id==='eg'){var y=/g(\d)-haeseol/.exec(u);if(y)f=function(q){return q.id==='eg'&&q.u.indexOf('g'+(+y[1]+1)+'-haeseol')>=0}}
-  return f?lib.filter(f)[0]||null:null}
-function refs(db,s){return {reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
 function parse(s){try{return s?JSON.parse(s):{}}catch(e){return {}}}
-async function snap(R){var a=await Promise.all([F.getDoc(R.reg),F.getDoc(R.vmm)]);return {reg:a[0].data()||{},m:a[1].exists()?parse(a[1].data().m):{}}}
-function get(o,p){for(var i=0;i<p.length;i++){if(o==null)return undefined;o=o[p[i]]}return o}
 function fp(p){return new F.FieldPath(...p)}
-/* 완료 표시·취소 */
-export async function setDone(db,s,k,on){var R=refs(db,s),now=Date.now(),b;
-  await F.runTransaction(db,async function(tx){b=((await tx.get(R.reg)).data().done||{})[k];tx.update(R.reg,{['done.'+k]:on?now:F.deleteField()});
-    tx.set(R.un,{at:now,j:JSON.stringify({l:on?'완료 표시':'완료 취소',p:[{p:['done',String(k)],b:b,a:on?now:undefined}]})})})}
-/* 결과 리셋 */
-export async function reset(db,s,r){var R=refs(db,s),now=Date.now(),n=0;
-  await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),D=g.data(),m=parse(v.exists()?v.data().m:''),u={l:r.t+' 결과 리셋',p:[],w:[],v:null};
-    if(!(r.k in m))throw new Error('gone');
-    var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}if(!Array.isArray(rs))rs=[];
-    u.v={k:r.k,b:m[r.k],id:String(now)};delete m[r.k];rs.push({k:r.k,id:String(now)});m.__rs=JSON.stringify(rs.slice(-60));
-    if(r.lv){var key=r.lv+'|'+r.d,ks=dayWords(D.myx,r),my=D.my||[],ar=[fp(['dvrs',key]),now];n=ks.length;
-      u.p.push({p:['dvrs',key],b:(D.dvrs||{})[key],a:now});
-      if(ks.length){ar.push('my',F.arrayRemove(...ks));ks.forEach(function(w){u.w.push({w:w,my:my.indexOf(w)>=0,x:D.myx[w]});ar.push(fp(['myx',w]),F.deleteField())})}
-      tx.update(R.reg,...ar)}
-    tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)})});return n}
-/* 교체·빼기 (학습 편집 화면의 기능 사용) */
-export async function series(db,s,VE,label,rem,tpl){var R=refs(db,s),b=(await F.getDoc(R.reg)).data(),res=await VE.series(s,rem,tpl?{tpl:tpl}:null);
-  if(tpl&&rem==='dv'){var r2=null;Object.keys(b.vac.s).forEach(function(d){(b.vac.s[d].it||[]).forEach(function(i){if(i.id==='dvr')r2=i.n})});if(r2){var pr=/dvpro/.test(tpl.u||''),nn=r2.replace(/Core|Pro/,pr?'Pro':'Core');if(nn!==r2)await VE.name(s,'dvr',nn)}}
-  if(tpl&&tpl.id==='mm'&&tpl.u)await F.updateDoc(R.reg,{'vac.lib.mm':tpl.u});
-  var a=(await F.getDoc(R.reg)).data(),P=[];[['vac','s'],['vac','tot'],['vac','lib']].forEach(function(p){if(st(get(b,p))!==st(get(a,p)))P.push({p:p,b:get(b,p),a:get(a,p)})});
-  var ks={};Object.keys(b.done||{}).concat(Object.keys(a.done||{})).forEach(function(k){ks[k]=1});Object.keys(ks).forEach(function(k){var x=(b.done||{})[k],y=(a.done||{})[k];if(x!==y)P.push({p:['done',k],b:x,a:y})});
-  await F.setDoc(R.un,{at:Date.now(),j:JSON.stringify({l:label,p:P})});return res}
-export async function lastUndo(db,s){var d=await F.getDoc(refs(db,s).un);return d.exists()?{at:d.data().at,l:parse(d.data().j).l}:null}
+function refs(db,s){return {reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
+export async function commit(db,s,fn){var R=refs(db,s),out=null;
+  await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),now=Date.now(),D=g.data(),m=parse(v.exists()?v.data().m:''),o=fn(D,m,now),u=O.undoOf(D,m,o),ar=[];
+    o.P.forEach(function(x){ar.push(fp(x[0]),x[1]===undefined?F.deleteField():x[1])});if((o.rmw||[]).length)ar.push('my',F.arrayRemove(...o.rmw));
+    if(o.vk){var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}if(!Array.isArray(rs))rs=[];u.v.id=String(now);delete m[o.vk];rs.push({k:o.vk,id:String(now)});m.__rs=JSON.stringify(rs.slice(-60))}
+    if(ar.length)tx.update(R.reg,...ar);if(o.vk)tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)});out=o.l});return out}
 export async function undo(db,s){var R=refs(db,s),l='';
   await F.runTransaction(db,async function(tx){var q=await tx.get(R.un);if(!q.exists())throw new Error('none');var u=parse(q.data().j),g=await tx.get(R.reg),v=u.v?await tx.get(R.vmm):null,D=g.data(),ar=[];l=u.l;
-    (u.p||[]).forEach(function(x){if(st(get(D,x.p))!==st(x.a))throw new Error('changed');ar.push(fp(x.p),x.b===undefined?F.deleteField():x.b)});
-    var add=[];(u.w||[]).forEach(function(w){if((D.myx||{})[w.w])return;if(w.my)add.push(w.w);ar.push(fp(['myx',w.w]),w.x)});if(add.length)ar.push('my',F.arrayUnion(...add));
+    (u.p||[]).forEach(function(x){if(!O.same(O.get(D,x.p),x.a))throw new Error('changed');ar.push(fp(x.p),x.b===undefined?F.deleteField():x.b)});
+    if((u.w||[]).length)ar.push('my',F.arrayUnion(...u.w));
     if(u.v){var m=parse(v.exists()?v.data().m:'');if(m[u.v.k]!==undefined)throw new Error('changed');m[u.v.k]=u.v.b;var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}m.__rs=JSON.stringify(rs.filter(function(z){return z.id!==u.v.id}));tx.set(R.vmm,{m:JSON.stringify(m),t:Date.now()})}
     if(ar.length)tx.update(R.reg,...ar);tx.delete(R.un)});return l}
 
-/* 화면 */
 export default function(C){
-  var box=null,S='',K=0,H=null,D=null,busy=false;
-  var css=document.createElement('style');css.textContent='#act{position:fixed;z-index:50;width:300px;max-width:calc(100vw - 20px);max-height:70vh;overflow:auto;background:#fff;border:1px solid #C9D2E6;border-radius:14px;box-shadow:0 10px 30px rgba(31,47,92,.18);padding:12px;text-align:left}#act h4{margin:0 0 2px;font-size:15px;color:#1F2F5C}#act small{color:#6B7690;font-size:12px}#act .g{display:grid;gap:6px;margin-top:10px}#act button{border:1px solid #E3E7F0;background:#fff;border-radius:9px;padding:10px 12px;font-size:14px;color:#1F2A44;text-align:left;min-height:42px}#act button:hover{background:#F5F7FB}#act button.w{color:#C8453B}#act button.p{background:#1F2F5C;color:#fff;border-color:#1F2F5C}#act .r{display:flex;justify-content:space-between;gap:8px}#act .h{font-size:12px;color:#6B7690;font-weight:700;margin-top:6px}#act .e{color:#C8453B;font-size:13px;margin-top:8px}';document.head.appendChild(css);
+  var box=null,S='',K=0,H=null,D=null,M={},T=C.today,pend=0,Q=Promise.resolve(),off=null,X=0,Y=0;
+  var css=document.createElement('style');css.textContent='#act{position:fixed;z-index:50;width:310px;max-width:calc(100vw - 20px);max-height:76vh;overflow:auto;background:#fff;border:1px solid #C9D2E6;border-radius:14px;box-shadow:0 10px 30px rgba(31,47,92,.18);padding:12px;text-align:left}#act h4{margin:0 0 2px;font-size:15px;color:#1F2F5C}#act small{color:#6B7690;font-size:12px}#act .g{display:grid;gap:6px;margin-top:10px}#act button{border:1px solid #E3E7F0;background:#fff;border-radius:9px;padding:10px 12px;font-size:14px;color:#1F2A44;text-align:left;min-height:42px}#act button:hover{background:#F5F7FB}#act button.w{color:#C8453B}#act button.p{background:#1F2F5C;color:#fff;border-color:#1F2F5C}#act .r{display:flex;justify-content:space-between;gap:8px}#act .h{font-size:12px;color:#6B7690;font-weight:700;margin-top:6px}#act .e{color:#C8453B;font-size:13px;margin-top:8px}#act .f{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}#act input{border:1px solid #C9D2E6;border-radius:8px;padding:8px;font:inherit;min-width:0}#act .f button{padding:6px 11px;min-height:34px;font-size:13px}#act .f button.on{background:#EEF1F8;border-color:#1F2F5C;font-weight:700}';document.head.appendChild(css);
   function close(){if(box){box.remove();box=null}}
-  function show(h){if(!box){box=document.createElement('div');box.id='act';document.body.appendChild(box);box.addEventListener('click',on)}box.innerHTML=h;var w=box.offsetWidth,ht=box.offsetHeight;box.style.left=Math.max(10,Math.min(C.x,innerWidth-w-10))+'px';box.style.top=Math.max(10,Math.min(C.y,innerHeight-ht-10))+'px'}
-  function head(t){return '<h4>'+esc(H?H.it.n:'')+'</h4><small>'+esc(t||(H?C.fdate(H.d):''))+'</small>'}
+  function show(h){if(!box){box=document.createElement('div');box.id='act';document.body.appendChild(box);box.addEventListener('click',on);box.addEventListener('change',function(e){if(e.target.dataset.i){HF[e.target.dataset.i]=e.target.value;if(e.target.dataset.i!=='w'){HF.sel=null;holdUI()}}})}box.innerHTML=h;var w=box.offsetWidth,ht=box.offsetHeight;box.style.left=Math.max(10,Math.min(X,innerWidth-w-10))+'px';box.style.top=Math.max(10,Math.min(Y,innerHeight-ht-10))+'px'}
   function b(a,t,c,v){return '<button data-a="'+a+'"'+(v!=null?' data-v="'+v+'"':'')+(c?' class="'+c+'"':'')+'>'+t+'</button>'}
-  function VE(){try{var w=document.getElementById('ed').contentWindow.VE;return w&&w.has(S)?w:null}catch(e){return null}}
-  function lib(){var v=VE();return v?v.lib():[]}
-  function main(){var on=!!(D.reg.done||{})[K],nx=nextOf(H.it,lib()),rs=(H.it.id==='dv'||H.it.id==='mm');
-    show(head()+'<div class="g">'+b('done',on?'완료 취소':'완료 표시')+(rs?b('rs','결과 리셋'):'')+(nx?b('next','다음 단계로<br><small>'+esc(VE().lbl(nx))+'</small>'):'')+b('rep','교체')+b('del','빼기','w')+b('x','닫기')+'</div>')}
-  async function open(s,k,x,y){close();S=s;K=k;C.x=x;C.y=y;H=null;show('<small>불러오는 중</small>');try{D=await snap(refs(C.db,s));H=find(D.reg.vac,k);if(!H){close();return}main()}catch(e){show('<div class="e">불러오지 못했습니다</div><div class="g">'+b('x','닫기')+'</div>')}}
-  function conf(t,a,v,l){show(head(' ')+'<div style="margin-top:8px;font-size:14px;line-height:1.6">'+t+'</div><div class="g">'+b(a,l,'p',v)+b('m','취소')+'</div>')}
-  var RL=[],LB=[];
-  async function act(fn,msg){if(busy)return;busy=true;show(head()+'<div style="margin-top:8px">처리 중</div>');try{var r=await fn();close();C.done(typeof msg==='function'?msg(r):msg)}catch(e){show(head()+'<div class="e">'+(e&&e.message==='gone'?'이미 비워진 기록입니다':'저장하지 못했습니다')+'</div><div class="g">'+b('m','돌아가기')+b('x','닫기')+'</div>')}busy=false}
-  function on(e){var t=e.target.closest('button');if(!t)return;var a=t.dataset.a,v=+t.dataset.v,nm=H?H.it.n:'';
+  function head(t){return '<h4>'+esc(H?H.it.n:'')+'</h4><small>'+esc(t||(H?C.fdate(H.d):''))+'</small>'}
+  /* 학생을 열 때: 기록을 계속 지켜본다(학생이 풀면 화면도 따라 바뀐다) */
+  function watch(s){if(off){off();off=null}close();S=s;D=null;M={};if(!s)return;var R=refs(C.db,s);
+    F.getDoc(R.vmm).then(function(x){if(S===s)M=parse(x.exists()?x.data().m:'')}).catch(function(){});
+    off=F.onSnapshot(R.reg,function(x){if(S!==s||pend)return;var first=!D;D=x.exists()?x.data():null;if(D)C.paint(s,D,first)},function(){})}
+  function run(fn){var s=S,o;try{o=fn(D,M,Date.now())}catch(e){show(head(' ')+'<div class="e">'+(e.message==='gone'?'이미 비워진 기록입니다':e.message==='none'?'바꿀 날짜가 없습니다':'적용하지 못했습니다')+'</div><div class="g">'+b('x','닫기')+'</div>');return}
+    var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn)},'저장하지 못해 되돌렸습니다: '+o.l)}
+  function queue(s,job,bad){pend++;C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;if(!pend)C.busy(false);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
+      var R=refs(C.db,s);return Promise.all([F.getDoc(R.reg),F.getDoc(R.vmm),err?last(s):null]).then(function(a){if(pend||S!==s)return;D=a[0].data();M=parse(a[1].exists()?a[1].data().m:'');C.paint(s,D);if(err)C.undoBtn(a[2]?a[2].l:'')}).catch(function(){})});return Q}
+  async function last(s){var d=await F.getDoc(refs(C.db,s).un);return d.exists()?{at:d.data().at,l:parse(d.data().j).l}:null}
+  function doUndo(){var s=S;C.undoBtn('');C.say('되돌리는 중');return queue(s,function(){return undo(C.db,s).then(function(l){C.say(l+' 되돌림')})},function(e){return e.message==='changed'?'그 뒤에 기록이 바뀌어 되돌릴 수 없습니다':'되돌리지 못했습니다'})}
+  function main(){var on=!!(D.done||{})[K],nx=O.nextOf(H.it),rs=(H.it.id==='dv'||H.it.id==='mm');
+    show(head()+'<div class="g">'+(nx?b('next','다음 단계로<br><small>'+esc(O.lbl(nx))+'</small>'):'')+(rs?b('rs','점수 리셋'):'')+b('done',on?'완료 취소':'완료 처리')+b('rep','다른 자료로 교체')+b('del','빼기','w')+b('x','닫기')+'</div>')}
+  function open(k,x,y){X=x;Y=y;K=k;if(!D||!D.vac)return;H=O.find(D.vac,k);if(H)main()}
+  var RL=[],HF={};
+  function swap(q){var tp={id:q.id,n:q.n};if(q.t)tp.t=q.t;if(q.u)tp.u=q.u;run(O.op.series(H.it.id,tp,H.it.n+' → '+O.lbl(q),T))}
+  function hold(x,y){X=x;Y=y;H=null;HF={f:T,t:T,w:'',sel:null};if(D&&D.vac)holdUI()}
+  function fd(d){return C.fdate(d)}
+  function holdUI(){var V=D.vac,ok=HF.f&&HF.t&&HF.f<=HF.t,ds=ok?O.holdDays(V,HF.f,HF.t):[],ws=ok?O.holdWeeks(V,HF.f,HF.t):[];if(!HF.sel){HF.sel={};ws.forEach(function(w){if(w.on&&!w.had)HF.sel[w.w]=1})}
+    var n=Object.keys(HF.sel).length,L=O.holds(V,T);
+    show('<h4>쉬는 기간</h4><small>학원 칸과 숙제가 밀림에서 빠짐</small><div class="f"><input type="date" data-i="f" value="'+HF.f+'"><span>~</span><input type="date" data-i="t" value="'+HF.t+'"></div>'
+    +'<div class="f">'+['여행','시험기간','병결'].map(function(w){return '<button data-a="hw" data-v="'+w+'"'+(HF.w===w?' class="on"':'')+'>'+w+'</button>'}).join('')+'</div>'
+    +(ok?'<div class="h">쉬는 등원일</div><div style="font-size:13.5px">'+(ds.length?ds.map(fd).join(', '):'없음')+'</div>'+(ws.length?'<div class="h">숙제도 쉬는 주</div><div class="f">'+ws.map(function(w){return w.had?'<small>'+fd(w.w)+' 주 이미 쉼</small>':'<button data-a="hk" data-v="'+w.w+'"'+(HF.sel[w.w]?' class="on"':'')+'>'+fd(w.w)+' 주'+(HF.sel[w.w]?' 쉼':'')+'</button>'}).join('')+'</div>':''):'<div class="e">날짜를 확인해 주세요</div>')
+    +'<div class="g">'+(ds.length||n?b('hgo','적용','p'):'')+b('x','닫기')+'</div>'
+    +(L.length?'<div class="h">지금 걸린 쉬기</div><div class="g">'+L.map(function(h,i){return '<button data-a="hx" data-v="'+i+'"><span class="r"><span><b>'+esc(h.w)+'</b><br><small>'+fd(h.f)+(h.t!==h.f?' ~ '+fd(h.t):'')+(h.wk.length?' · 숙제 '+h.wk.length+'주':'')+'</small></span><span>풀기</span></span></button>'}).join('')+'</div>':''))}
+  function on(e){var t=e.target.closest('button');if(!t)return;var a=t.dataset.a,v=t.dataset.v;
     if(a==='x')close();else if(a==='m')main();
-    else if(a==='done'){var o=!(D.reg.done||{})[K];act(function(){return setDone(C.db,S,K,o)},nm+(o?' 완료 표시':' 완료 취소'))}
-    else if(a==='rs'){RL=results(H.it,D.m);show(head('결과 리셋')+'<div class="g">'+(RL.length?RL.map(function(r,i){return '<button data-a="rs1" data-v="'+i+'"><span class="r"><b>'+esc(r.t)+'</b><span>'+esc(r.v)+'</span></span></button>'}).join(''):'<small>서버에 저장된 결과가 없습니다</small>')+b('m','뒤로')+'</div>')}
-    else if(a==='rs1'){var r=RL[v];conf('<b>'+esc(r.t)+'</b> ('+esc(r.v)+')<br>'+(r.lv?'점수와 이날 담긴 단어 '+dayWords(D.reg.myx,r).length+'개를 비움':'점수와 풀이 기록을 비움<br>단어장 단어는 남음'),'rs2',v,'리셋')}
-    else if(a==='rs2'){var q=RL[v];act(function(){return reset(C.db,S,q)},q.t+' 결과 리셋')}
-    else if(a==='next'){var n=nextOf(H.it,lib());conf('오늘부터 <b>'+esc(VE().lbl(n))+'</b>(으)로 바뀜<br>지난 기록은 그대로','next2',0,'바꾸기')}
-    else if(a==='next2'){var n2=nextOf(H.it,lib());swap(n2)}
-    else if(a==='rep'){var E=VE();if(!E){show(head()+'<div class="e">학습 편집을 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요</div><div class="g">'+b('m','뒤로')+'</div>');return}LB=E.lib();show(head('교체')+'<div class="g">'+E.fold.map(function(f){var a2=LB.filter(function(q){return f[1].indexOf(q.id)>=0&&q.id!=='mock'&&!(q.id===H.it.id&&q.u===(H.it.u||''))});return a2.length?'<div class="h">'+esc(f[0])+'</div>'+a2.map(function(q){return b('rep1',esc(E.lbl(q)),'',LB.indexOf(q))}).join(''):''}).join('')+b('m','뒤로')+'</div>')}
-    else if(a==='rep1'){conf('오늘부터 <b>'+esc(VE().lbl(LB[v]))+'</b>(으)로 바뀜<br>지난 기록은 그대로','rep2',v,'바꾸기')}
-    else if(a==='rep2')swap(LB[v]);
-    else if(a==='del')conf('오늘부터 <b>'+esc(nm)+'</b> 칸을 모두 뺌<br>지난 기록은 그대로','del2',0,'빼기');
-    else if(a==='del2'){if(!VE())return;act(function(){return series(C.db,S,VE(),nm+' 빼기',H.it.id,null)},function(r){return nm+' '+r.r+'회 뺌'})}}
-  function swap(q){var E=VE();if(!E)return;var tp={id:q.id,n:q.n};if(q.t)tp.t=q.t;if(q.u)tp.u=q.u;var l=E.lbl(q);act(function(){return series(C.db,S,E,H.it.n+' → '+l,H.it.id,tp)},function(r){return l+' '+r.a+'회로 바꿈'})}
+    else if(a==='done')run(O.op.done(K,!(D.done||{})[K],H.it.n));
+    else if(a==='rs'){RL=O.results(H.it,D,M);show(head('비울 점수')+'<div class="g">'+(RL.length?RL.slice(0,12).map(function(r,i){var n=r.lv?O.dayWords(D.myx,r).length:0;return '<button data-a="rs1" data-v="'+i+'"><span class="r"><b>'+esc(r.t)+'</b><span>'+esc(r.v)+'</span></span>'+(n?'<small>담긴 단어 '+n+'개도 비움</small>':'')+'</button>'}).join(''):'<small>저장된 점수가 없습니다</small>')+b('m','뒤로')+'</div>')}
+    else if(a==='rs1')run(O.op.reset(RL[+v]));
+    else if(a==='next')swap(O.nextOf(H.it));
+    else if(a==='rep'){var fs=[];O.LIB.forEach(function(q){if(fs.indexOf(q.f)<0)fs.push(q.f)});show(head('오늘부터 바꿀 자료')+'<div class="g">'+fs.map(function(f){return '<div class="h">'+f+'</div>'+O.LIB.map(function(q,i){return q.f===f&&!(q.id===H.it.id&&q.u===(H.it.u||''))?b('rep1',esc(O.lbl(q)),'',i):''}).join('')}).join('')+b('m','뒤로')+'</div>')}
+    else if(a==='rep1')swap(O.LIB[+v]);
+    else if(a==='del')run(O.op.series(H.it.id,null,H.it.n+' 빼기',T));
+    else if(a==='hw'){HF.w=HF.w===v?'':v;holdUI()}
+    else if(a==='hk'){if(HF.sel[v])delete HF.sel[v];else HF.sel[v]=1;holdUI()}
+    else if(a==='hgo')run(O.op.hold(HF.f,HF.t,HF.w,Object.keys(HF.sel)));
+    else if(a==='hx')run(O.op.unhold(O.holds(D.vac,T)[+v]))}
   document.addEventListener('mousedown',function(e){if(box&&!box.contains(e.target))close()});
-  return {open:open,close:close,undo:function(s){return undo(C.db,s)},last:function(s){return lastUndo(C.db,s)}}}
+  return {open:open,hold:hold,close:close,watch:watch,undo:doUndo,last:last}}
