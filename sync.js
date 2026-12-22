@@ -3,7 +3,7 @@
    앱에 로그인한 학생(이름@vita.local)의 진행 기록을 vprog/<학생ID> 에 올리고 내려받는다. */
 (function(){try{
   if(window.__vdir||window.__vnav)return;window.__vdir=1;
-  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
+  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|vl_test_v1|vl_test_b_v1|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
   var PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\||nsx\||bdc_|bp2n-|l7iv_|verb_study_|gk-m[12]\||(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit))/;
   function who(email){var m=/^n([0-9a-f]+)@vita\.local$/.exec(String(email||''));if(!m||m[1].length%2)return '';try{var h=m[1],b=new Uint8Array(h.length/2);for(var i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(b).replace(/\s+/g,'')}catch(e){return ''}}
   /* 서버 기록과 합치기: 서버에만 있는 기록은 살리고, 둘 다 있으면 합쳐서(숫자는 큰 값) 기록이 줄지 않게 한다 */
@@ -15,7 +15,7 @@
     function mine(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:'+n+':')===0}
     function all(f){var a=[],i,k;for(i=0;i<L.length;i++){k=L.key(i);if(k&&f(k))a.push(k)}return a}
     var lastP='';
-    function load(s,wipe){all(wipe?isK:mine).forEach(function(k){L.removeItem(k)});try{var o=JSON.parse(s.m);Object.keys(o).forEach(function(k){if(isK(k))L.setItem(k,o[k])})}catch(e){}L.setItem('vita-lt',String(s.t||0))}
+    function load(s,wipe){all(wipe?isK:mine).forEach(function(k){if(!wipe&&/^vl_test/.test(k)&&String(s.m).indexOf('"'+k+'"')<0)return;L.removeItem(k)});try{var o=JSON.parse(s.m);Object.keys(o).forEach(function(k){if(isK(k))L.setItem(k,o[k])})}catch(e){}L.setItem('vita-lt',String(s.t||0))}
     /* 서버 보관분을 반영한다. 화면을 다시 불러와야 하면 true */
     function pull(s){
       var own=L.getItem('vita-own')||'';
@@ -31,7 +31,7 @@
       return false;
     }
     function put(m){try{var o=JSON.parse(m);Object.keys(o).forEach(function(k){if(isK(k)&&L.getItem(k)!==o[k])L.setItem(k,o[k])})}catch(e){}}
-    function snap(){var o={};all(mine).sort().forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000)o[k]=q});return JSON.stringify(o)}
+    function snap(){var o={};all(mine).sort().forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000){if(/^vl_test/.test(k)){try{var vt=JSON.parse(q);delete vt.pend;q=JSON.stringify(vt)}catch(e){}}o[k]=q}});return JSON.stringify(o)}
     /* 올릴 내용이 있으면 {m,t} , 없으면 null */
     function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||s.length>240000)return null;return {m:s,t:Date.now()}}
     function sent(o){lastP=o.m;L.setItem('vita-lt',String(o.t))}
