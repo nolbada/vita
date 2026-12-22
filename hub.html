@@ -165,7 +165,7 @@ function guard(){try{var d=$('ph').contentDocument;if(!d||!d.body)return;
 var ACT=null;
 function sid(){return $('ph').dataset.id||''}
 var ACP=null;
-function act(){if(!ACP)ACP=import('./hub-act.js?v=3').then(function(m){return ACT=m.default({db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,busy:function(b){$('snt').style.opacity=b?.55:1}})},function(e){ACP=null;throw e});return ACP}
+function act(){if(!ACP)ACP=import('./hub-act.js?v=4').then(function(m){return ACT=m.default({db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,busy:function(b){$('snt').style.opacity=b?.55:1}})},function(e){ACP=null;throw e});return ACP}
 var MALL=false;
 function can(){return MALL||sid()==='vedsample'}
 function menu(k,x,y){if(can()&&ACT)ACT.open(k,x,y)}
