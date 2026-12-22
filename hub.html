@@ -164,9 +164,9 @@ function guard(){try{var d=$('ph').contentDocument;if(!d||!d.body)return;
 /* 학원 칸 메뉴: 기능은 hub-act.js */
 var ACT=null;
 function sid(){return $('ph').dataset.id||''}
-var ACP=null;
-function act(){if(!ACP)ACP=import('./hub-act.js?v=4').then(function(m){return ACT=m.default({db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,busy:function(b){$('snt').style.opacity=b?.55:1}})},function(e){ACP=null;throw e});return ACP}
-var MALL=false;
+var ACP=null,ET=0;
+function act(){if(!ACP)ACP=import('./hub-act.js?v=4').then(function(m){return ACT=m.default({db:CTX.db,fdate:fdate,today:TODAY,paint:paint,say:say,undoBtn:undoBtn,busy:function(b){$('snt').style.opacity=b?.55:1;clearTimeout(ET);if(!b)ET=setTimeout(edFresh,900)}})},function(e){ACP=null;throw e});return ACP}
+var MALL=true;
 function can(){return MALL||sid()==='vedsample'}
 function menu(k,x,y){if(can()&&ACT)ACT.open(k,x,y)}
 /* 바뀐 내용을 학생 화면과 밀린 것 줄에 바로 그린다(다시 불러오지 않는다) */
