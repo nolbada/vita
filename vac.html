@@ -376,7 +376,7 @@ function hwVal(d,wk){
   return {v:v,f:f,met:met,ex:Math.max(0,v-d.min)}}
 function hwLeft(wk){
   if(!V||wk<monOf(V.start)||addD(wk,6)>=TODAY)return 0;
-  var n=0;hwDef(wk).forEach(function(d){if(!hwVal(d,wk).met)n++});
+  var n=0;hwDef(wk).forEach(function(d){if(wk<'2026-12-21'&&!d.src)return;if(!hwVal(d,wk).met)n++});
   var sd=addD(wk,5),S=V.s[sd];if(S&&sd<TODAY)(S.it||[]).forEach(function(it,i){if(it.id!=='rv'&&!R.done[skey(S.n,i)]&&!MGOK(it))n++});
   return n}
 async function hwSet(k,v){
@@ -418,7 +418,7 @@ function hwDetail(d,r,wk){
       h+='<div class="nr"><div class="nx"'+(bu?' data-u="'+esc(bu)+'"':'')+'><b>'+esc(d.k==='w'?b.l+'일차 단어':(b.bonus?'한 회 더':b.l))+'</b>'+(b.nw?'<small>'+b.nw+'단어</small>':'')+'</div><div class="nck'+(on?' on':'')+'"'+(st?' data-hwa="bx" data-i="'+i+'"':'')+'>'+(on?'완료':'')+'</div>'+(bu?'<span class="nar" data-u="'+esc(bu)+'">›</span>':'')+'</div>'});
   }else{
     if(u)h+='<div class="nbt sub" data-u="'+esc(u)+'" style="margin-top:12px">활동 열기</div>';
-    if(st){h+='<div class="nbt" data-hwa="inc">'+esc(d.lb)+'</div><div class="nbt sub" data-hwa="dec">한 칸 되돌리기</div>'}
+    if(st&&d.k!=='bk'){h+='<div class="nbt" data-hwa="inc">'+esc(d.lb)+'</div><div class="nbt sub" data-hwa="dec">한 칸 되돌리기</div>'}
   }
   h+='<div class="nbt sub" data-hwa="back">목록으로</div>';
   return h}
