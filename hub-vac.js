@@ -25,6 +25,8 @@ function hwLate(V,hc,w){
     else v=H['hw_'+d[0]]||0;
     if(v<min)out.push(d[1]+' '+(v?v+'/'+min+d[3]:min+d[3]))});
   return out}
+/* 오늘이 쉬는 기간이면 그 이름 */
+function holdNow(V){var h=(V.hoff||{})[monOf(TODAY)],r='';if(h)r=h.w;(V.off||[]).forEach(function(o){if(o.u&&o.d===TODAY)r=o.w});return r}
 /* 학생 한 명의 집계 (vac.html과 같은 기준) */
 function calc(st,R){
   var V=R.vac,done=R.done||{},hc=R.hc||{};
@@ -33,14 +35,14 @@ function calc(st,R){
   var tot=0,dn=0,late=0,LT=[];
   wk.forEach(function(d){var S=V.s[d];if(!S)return;(S.it||[]).forEach(function(it,i){if(it.id==='rv'||it.id==='mock')return;tot++;if(done[skey(S.n,i)])dn++;else if(d<TODAY){late++;var g=fd(d)+' 학원',q=LT[LT.length-1];if(!q||q.g!==g)LT.push(q={g:g,n:[]});q.n.push(SN[it.id]||it.n)}})});
   var lateH=0;
-  var LH=[];Object.keys(V.h||{}).sort().forEach(function(w){if(w>=CMR||w<monOf(V.start))return;var a=hwLate(V,hc,w);if(!a.length)return;lateH+=a.length;var p=w.split('-');LH.unshift({g:w===addD(CMR,-7)?'지난주 숙제':(+p[1])+'/'+(+p[2])+' 주 숙제',n:a})});LT=LH.concat(LT);
+  var LH=[];Object.keys(V.h||{}).sort().forEach(function(w){if(w>=CMR||w<monOf(V.start)||(V.hoff||{})[w])return;var a=hwLate(V,hc,w);if(!a.length)return;lateH+=a.length;var p=w.split('-');LH.unshift({g:w===addD(CMR,-7)?'지난주 숙제':(+p[1])+'/'+(+p[2])+' 주 숙제',n:a})});LT=LH.concat(LT);
   var my=R.my||[],mx=R.myx||{},G={},t0=Date.parse(TODAY+'T00:00:00+09:00'),ls=lastSat();
   my.forEach(function(raw){var p=String(raw).split('||'),k=p[0].toLowerCase(),x=mx[raw]||{};var g=G[k]=G[k]||{out:false,at:0,l:'',rv:false,fl:0};if(x.out)g.out=true;if(x.at>g.at)g.at=x.at;if((x.n||0)>0)g.rv=true;if(x.fl>g.fl)g.fl=x.fl;if(x.kp)g.kp=1;var d=x.d||[];if(d.length&&d[d.length-1]>g.l)g.l=d[d.length-1]});
   var TW=Date.parse(CMR+'T00:00:00+09:00'),live=0,td=0,bu=0,bf=0;
   Object.keys(G).forEach(function(k){var g=G[k];if(g.out)return;if(TW&&!(g.at>=TW||g.kp)){if(!g.rv)bu++;else if(g.fl>=TW)bf++;return}live++;if(g.at>=t0)td++});
   var last=R.t?new Date(+R.t+9*3600000).toISOString().slice(0,10):null;
   return {u:st.id,n:st.name,g:st.grade||'',sc:st.school||'',d:(V.days||[]).map(function(x){return DN[x]||x}).join(''),
-    tot:tot,dn:dn,LT:LT,late:late,lateH:lateH,live:live,td:td,bu:bu,bf:bf,life:Object.keys(G).length+(R.rm||0),last:last}}
+    hold:holdNow(V),tot:tot,dn:dn,LT:LT,late:late,lateH:lateH,live:live,td:td,bu:bu,bf:bf,life:Object.keys(G).length+(R.rm||0),last:last}}
 export default {
   id:'vac',label:'방학형',
   grid:'22px 1.2fr 1fr 3fr .8fr 1.1fr .8fr .8fr',
@@ -60,8 +62,10 @@ export default {
     ['n','이름순',function(x,y){return x.n.localeCompare(y.n,'ko')}]
   ],
   dot:function(r){var t=r.late+r.lateH;return t>=9?'var(--red)':t>=4?'var(--amb)':'var(--ok)'},
-  sub:function(r){return (r.sc+' '+r.g).trim()+' · '+r.d},
+  calc:calc,
+  sub:function(r){return (r.sc+' '+r.g).trim()+' · '+r.d+(r.hold?' · 쉬는 중 ('+r.hold+')':'')},
   legend:'밀린 것: 이번 주 지난 등원일의 미완료 칸(모의고사 제외)과 지난 주까지 최소 분량을 못 채운 숙제<br>밀린 단어: 지난 단어 중 눈도장이 없는 단어, 메움은 이번 주 메운 개수와 목표<br>점 색: 밀린 칸 합계 기준 (빨강 9개 이상 · 노랑 4~8개 · 회색 3개 이하)',
+  side:function(r){var o={},n=r.late+r.lateH;r.LT.forEach(function(x){x.n.forEach(function(y){o[y.replace(/ (전체|[0-9].*)$/,'')]=1})});return r.hold?{c:'쉼',t:'쉬는 중 · '+r.hold}:{c:n?String(n):'',t:n?Object.keys(o).join(', '):'밀린 것 없음'}},
   late:function(r){return r.LT.map(function(x){return {g:x.g,n:x.n.join(', ')}}).concat(r.bu?[{g:'밀린 단어',n:r.bu+'개 (이번 주 '+r.bf+'/'+Math.min(30,r.bu+r.bf)+')'}]:[])},
   open:function(r){var q='?s='+encodeURIComponent(r.u);return {v:'vac.html'+q,e:'vacedit.html'+q}},
   load:async function(c){
