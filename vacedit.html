@@ -259,6 +259,8 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-bk]'
   if(a==='on'){BK.on[t.dataset.k]=t.checked;return}
   if(a==='hi'){BK.hi=t.checked;return}
   if(a==='go'){if(BK.busy)return;if($('bks'))BK.st=$('bks').value;bulkRun()}});
+/* 관리보드 학생 화면 메뉴(hub-act.js)가 불러 쓰는 기능 */
+window.VE={has:function(id){return !!(R[id]&&R[id].vac)},lib:libItems,lbl:lbl,fold:FOLD,series:editSeries,name:editName};
 onAuthStateChanged(auth,async function(u){
   if(!u){$('app').innerHTML='<div class="msg">선생님 로그인이 필요합니다<br><button data-login="1">로그인</button></div>';return}
   $('who').textContent='학습 편집';
