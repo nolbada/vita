@@ -108,7 +108,7 @@ body[data-m=cls]{--a:#E8590C;--soft:#FFF1E6;--bg:#FFF8F1;--ln:#F3DFCF}nav .cls.o
 #isq{flex:1;min-width:0;height:42px;border:1px solid var(--ln);border-radius:12px;padding:0 14px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
 #ov .lgr{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}#ov .lgr select,#ov .lgr input{font:inherit;font-size:14px;height:38px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;background:#fff}#ov #lgx{width:100%;font:inherit;font-size:14px;border:1px solid var(--ln);border-radius:10px;padding:8px;resize:vertical}#ov .lgb{font:inherit;font-weight:700;height:38px;border-radius:10px;border:0;padding:0 16px;background:var(--a);color:#fff;cursor:pointer}.lgdel{font:inherit;font-size:12px;color:#B3261E;background:none;border:0;cursor:pointer;padding:4px 0}#icn{flex:1;min-height:0;overflow-y:auto;padding-bottom:12px}.cnr{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer}.cnr .sh{display:flex;gap:8px;align-items:baseline}.cnr .sh span,.cnr .sh i{font-size:13px;color:var(--sub);font-style:normal}.cnr .sb{font-size:14px;margin-top:4px;white-space:pre-wrap}
 .rk{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}.rk i{width:10px;height:10px;border-radius:2px;background:#e3e8f2}.rk i.d{background:var(--a)}
-.sc{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:5px;text-align:left}.sc span{font-size:11px;font-weight:700;padding:1px 6px;border-radius:7px;background:#e8eef7;color:#1f3a5f;white-space:nowrap}.sc span.z{background:#f1f1f1;color:#777}.sc span.w{background:#fff1dc;color:#b45309}.sc span.p10{background:#1f2f5c;color:#fff;white-space:normal}.p10b{margin:10px 0 6px;padding:10px;border-radius:12px;background:#f1f3f9}.p10b>b{display:block;font-size:14px;margin:0 2px 6px}.p10b button{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid #d9deea;border-radius:10px;padding:9px 12px;margin-top:6px;cursor:pointer;color:#16203a}.p10b .a{flex:1;min-width:150px;font-weight:700;font-size:14px}.p10b small{display:block;font-weight:400;font-size:12px;color:#5b6783}.p10b .c{font-weight:800;font-size:18px}.p10b .x{flex-basis:100%;font-size:14px;color:#c92a2a}.p10b .x.k{color:#1f2f5c}.pop.p10f{width:min(760px,96vw);max-width:none;height:92vh;max-height:none;display:flex;flex-direction:column;gap:8px;overflow:hidden}.p10f .pill{align-self:flex-end}.p10f iframe{flex:1;width:100%;border:0;border-radius:10px}
+.sc{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:5px;text-align:left}.sc span{font-size:11px;font-weight:700;padding:1px 6px;border-radius:7px;background:#e8eef7;color:#1f3a5f;white-space:nowrap}.sc span.z{background:#f1f1f1;color:#777}.sc span.w{background:#fff1dc;color:#b45309}
 .pc{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font-size:12px;font-weight:700;vertical-align:middle}.pc.g{background:#DDF3E4;color:#1B6B3A}.pc.o{background:#FFE9D2;color:#B35A00}.rc{font-size:12px;color:#5a6b7a;margin-top:4px;line-height:1.4;white-space:pre-line;text-align:left}
 #hcb{order:3;flex:none;padding:6px 12px;font-size:13px}
 #icnt{font-size:14px;font-weight:700;color:var(--a);white-space:nowrap}
@@ -307,6 +307,10 @@ function info(id){
   });
   var ls=0;if(OFF){rows.forEach(function(r){if(r.at>=dayStart()&&r.at>ls)ls=r.at})}else if(x.t&&x.t>=dayStart())ls=x.t;return {rows:rows,rq:rq,dn:dn,last:ls};
 }
+/* 다음 학기 10문제 채점 결과가 오늘의 학습 기록에 들어와 있으면 점수 요약·해설 보관 자리로 정리한다(vita/prebox.js). 이미 읽은 내용을 쓰므로 추가 읽기는 거의 없다. 점수는 숙제검사 화면에서 본다 */
+var PBX=null;function preSort(id){var x=DATA[id];if(dkey()!=='reg'||!x||!x.pre||!Object.keys(x.pre).length)return;
+  PBX=PBX||Promise.all([import('/vita/prebox.js?v=1'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]).then(function(m){return m[0].make(m[1],db)});
+  PBX.then(function(p){return p.sync(id,x)}).catch(function(){})}
 function unsub(){UN.forEach(function(f){try{f()}catch(e){}});UN=[];Object.keys(FS).forEach(function(k){try{FS[k]()}catch(e){}});FS={};Object.keys(FB).forEach(function(k){try{FB[k]()}catch(e){}});FB={};DATA={};BDT={}}
 function watchHw(){if(UH)return;UH=onSnapshot(doc(db,'hw_w',wkSat()),function(sn){HWR=(sn.exists()&&sn.data().r)||{};render()},function(){HWR={}})}
 function watch(){
@@ -315,7 +319,7 @@ function watch(){
   var sl=slots();if(!sl.length&&!MY.length)return render();
   var cls=MY.length?MY:(sl[SL]||sl[0]).c;
   ST.filter(function(s){return cls.indexOf(s.cls)>-1}).forEach(function(s){
-    UN.push(onSnapshot(doc(db,'vday',s.id,'days',dkey()),function(sn){DATA[s.id]=sn.exists()?sn.data():null;render()},function(){DATA[s.id]=null;render()}));UN.push(onSnapshot(doc(db,'vboard',isoToday()+'|'+s.name),function(sn){BDT[s.id]=bdParse(sn);render()},function(){BDT[s.id]={};render()}));bdPrev(s);
+    UN.push(onSnapshot(doc(db,'vday',s.id,'days',dkey()),function(sn){DATA[s.id]=sn.exists()?sn.data():null;preSort(s.id);render()},function(){DATA[s.id]=null;render()}));UN.push(onSnapshot(doc(db,'vboard',isoToday()+'|'+s.name),function(sn){BDT[s.id]=bdParse(sn);render()},function(){BDT[s.id]={};render()}));bdPrev(s);
   });
   watchHw();render();
 }
@@ -430,26 +434,7 @@ function scRd(A){
   if(ex){p.push('Exit '+ex[1]+'점');if(ex[3]==='재도전')st='w'}else st='z';
   return {t:'독해 '+p.join(' '),s:st};
 }
-/* 다음 학기 10문제(종이 시험) 결과: vday/<학생>/days/reg 의 pre. 카드에는 가장 최근 회차의 날짜·점수·틀린 번호, 학생을 누르면 회차별로 모두 보인다 */
-var PRE={};
-function preList(id){
-  var x=DATA[id],m=null;if(dkey()==='reg')m=x&&x.pre;else{if(!(id in PRE)){PRE[id]=null;getDoc(doc(db,'vday',id,'days','reg')).then(function(sn){PRE[id]=(sn.exists()&&sn.data().pre)||{};render()}).catch(function(){delete PRE[id]})}m=PRE[id]}
-  var lim=isoToday().replace(/-/g,''),L=[];
-  Object.keys(m||{}).forEach(function(k){var t=m[k],d=(/(\d{8})/.exec(k)||[])[1]||'';try{if(typeof t==='string')t=JSON.parse(t)}catch(e){return}if(!t||!Array.isArray(t.q)||!t.q.length||(d&&d>lim))return;
-    var w=t.q.filter(function(q){return !q.ok}).map(function(q){return q.n});L.push({k:k,d:d,n:String(t.n||''),dt:String(t.dt||''),ok:t.q.length-w.length,all:t.q.length,w:w})});
-  return L.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.k<b.k?1:-1)});
-}
-function preMd(p){return p.d?(+p.d.slice(4,6))+'/'+(+p.d.slice(6,8)):''}
-function preChip(s){
-  var L=preList(s.id),p=L[0];
-  if(!p)return dkey()==='reg'&&((DATA[s.id]||{}).items||[]).some(function(it){return /^pre-/.test(it&&it.c||'')})?'<span class="z">10문제 결과 없음</span>':'';
-  return '<span class="p10">'+esc(preMd(p)+' 10문제 '+p.ok+'/'+p.all+(p.w.length?' · X '+p.w.join(', '):''))+'</span>';
-}
-function preBox(id){
-  var L=preList(id);if(!L.length)return '';
-  return '<div class="p10b"><b>다음 학기 10문제</b>'+L.map(function(p){return '<button data-pre="'+esc(id)+'" data-pk="'+esc(p.k)+'"><span class="a">'+esc(p.dt||preMd(p))+'<small>'+esc(p.n)+'</small></span><span class="c">'+p.ok+' / '+p.all+'</span><span class="x'+(p.w.length?'':' k')+'">'+(p.w.length?'틀린 번호 '+p.w.join(', '):'모두 맞음')+'</span></button>'}).join('')+'</div>';
-}
-function scLine(s){var h='',c='';try{h=scLine0(s)}catch(e){h=''}try{c=preChip(s)}catch(e){c=''}return !c?h:h?h.replace('<div class="sc">','<div class="sc">'+c):'<div class="sc">'+c+'</div>'}
+function scLine(s){try{return scLine0(s)}catch(e){return ''}}
 function scLine0(s){
   if(M!==defMode())return '';
   var A=BDT[s.id];if(!A)return '';
@@ -483,12 +468,10 @@ function render(){
 $('grid').onclick=function(e){
   var b=e.target.closest('.st');if(!b)return;
   var s=ST.filter(function(x){return x.id===b.getAttribute('data-id')})[0];if(!s)return;var f=info(s.id);if(!f)return;
-  $('ov').innerHTML='<div class="pop"><h2>'+esc(s.name)+'</h2><div class="tg">'+f.dn+' / '+f.rq+(f.last?' · 마지막 '+hd(f.last,1):'')+'</div>'+preBox(s.id)+f.rows.map(function(x){return '<div class="it'+(x.d?' d':'')+(x.o?' o':'')+'"><div class="ck">'+(x.d?'&#10003;':'')+'</div><div><div class="nm">'+esc(x.n)+'</div><div class="tg" style="margin:0">'+esc(x.t)+'</div>'+(x.ex?x.ex.map(function(l){return '<div class="rc">'+esc(l)+'</div>'}).join(''):'')+'</div><div class="tm">'+(x.at?hd(x.at,1):'')+'</div></div>'}).join('')+'</div>';
+  $('ov').innerHTML='<div class="pop"><h2>'+esc(s.name)+'</h2><div class="tg">'+f.dn+' / '+f.rq+(f.last?' · 마지막 '+hd(f.last,1):'')+'</div>'+f.rows.map(function(x){return '<div class="it'+(x.d?' d':'')+(x.o?' o':'')+'"><div class="ck">'+(x.d?'&#10003;':'')+'</div><div><div class="nm">'+esc(x.n)+'</div><div class="tg" style="margin:0">'+esc(x.t)+'</div>'+(x.ex?x.ex.map(function(l){return '<div class="rc">'+esc(l)+'</div>'}).join(''):'')+'</div><div class="tm">'+(x.at?hd(x.at,1):'')+'</div></div>'}).join('')+'</div>';
   $('ov').classList.remove('hide');
 };
 $('ov').onclick=function(e){var t=e.target;if(t===$('ov')){$('ov').classList.add('hide');return}
- var pb=t.closest?t.closest('[data-pre]'):null;if(pb){$('ov').innerHTML='<div class="pop p10f"><button class="pill" data-px="1">닫기</button><iframe src="pre.html?s='+encodeURIComponent(pb.getAttribute('data-pre'))+'&d='+encodeURIComponent(pb.getAttribute('data-pk'))+'"></iframe></div>';return}
- if(t.getAttribute&&t.getAttribute('data-px')){$('ov').classList.add('hide');$('ov').innerHTML='';return}
  if(t.id==='lgadd'){var x=($('lgx').value||'').trim();if(!x||!LGN)return;var rc={t:Date.now(),d:$('lgd').value||todayIso(),k:$('lgk').value,x:x};t.disabled=true;lgOp(LGN,function(l){return l.concat([rc])}).then(function(){showSC(LGN)}).catch(function(){t.disabled=false;$('lgm').textContent='저장 실패'})}
  else if(t.classList&&t.classList.contains('lgdel')){if(t.getAttribute('data-c')!=='1'){t.setAttribute('data-c','1');t.textContent='정말 삭제';return}var tid=+t.getAttribute('data-t');lgOp(LGN,function(l){return l.filter(function(r){return r.t!==tid})}).then(function(){showSC(LGN)}).catch(function(){t.textContent='삭제 실패'})}
 };

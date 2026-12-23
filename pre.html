@@ -65,7 +65,7 @@ var $=function(i){return document.getElementById(i)};
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var CN=['','①','②','③','④','⑤'];
 var qs=new URLSearchParams(location.search),KEY=qs.get('d')||'';
-var T={},started=false;
+var T={},started=false,FULL=null;
 $('home').onclick=function(){location.href='index.html'};
 $('lst').onclick=function(){KEY='';list()};
 async function go(){
@@ -73,13 +73,21 @@ async function go(){
   var A=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
   var U=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
   var F=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
-  /* 선생님 열람(모니터링에서 엶): ?s=<학생ID>. 선생님 로그인으로만 읽히고, 아무것도 저장하지 않는다 */
+  /* 해설 읽기: 목록은 days/pre(x), 해설 전문은 누를 때 days/pre_<시험키> 하나만. 아직 정리 전인 결과는 days/reg.pre 에 있다(vita/prebox.js 참고) */
+  async function read(db,uid){
+    FULL=async function(k){var s=await F.getDoc(F.doc(db,'vday',uid,'days','pre_'+k));return JSON.parse(s.data().j)};
+    var g=await Promise.all([F.getDoc(F.doc(db,'vday',uid,'days','pre')),F.getDoc(F.doc(db,'vday',uid,'days','reg'))]);
+    var x=(g[0].exists()&&g[0].data().x)||{},m=(g[1].exists()&&g[1].data().pre)||{};
+    Object.keys(x).forEach(function(k){T[k]={lite:1,n:x[k].n,nm:x[k].nm,dt:x[k].dt,d:x[k].d,w:x[k].w||[]}});
+    Object.keys(m).forEach(function(k){try{T[k]=typeof m[k]==='string'?JSON.parse(m[k]):m[k]}catch(e){}});
+  }
+  /* 선생님 열람(숙제검사에서 엶): ?s=<학생ID>. 선생님 로그인으로만 읽히고 아무것도 저장하지 않는다 */
   var SID=qs.get('s');
   if(SID){
     started=true;$('home').style.display='none';
     try{var ta=A.initializeApp(CFG,'hwfs'),tu=U.getAuth(ta);await tu.authStateReady();
-      var ts=await F.getDoc(F.doc(F.getFirestore(ta),'vday',SID,'days','reg')),tm=(ts.exists()&&ts.data().pre)||{};
-      Object.keys(tm).forEach(function(k){try{T[k]=typeof tm[k]==='string'?JSON.parse(tm[k]):tm[k]}catch(e){}});show()}
+      if(!tu.currentUser){ta=A.initializeApp(CFG);tu=U.getAuth(ta);await tu.authStateReady()}
+      await read(F.getFirestore(ta),SID);show()}
     catch(e){$('bd').innerHTML='<div class="msg">불러오지 못했습니다.<br>선생님 로그인을 확인해 주세요</div>'}
     return;
   }
@@ -88,26 +96,28 @@ async function go(){
     if(started)return;
     if(!u||!u.displayName){started=true;location.replace('index.html');return}
     started=true;
-    try{var s=await F.getDoc(F.doc(F.getFirestore(app),'vday',u.uid,'days','reg'));var d=s.exists()?s.data():{};var m=d.pre||{};
-      Object.keys(m).forEach(function(k){try{T[k]=typeof m[k]==='string'?JSON.parse(m[k]):m[k]}catch(e){}})}
+    try{await read(F.getFirestore(app),u.uid)}
     catch(e){$('bd').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
     show();
   });
 }
-function wrongs(t){return t.q.filter(function(q){return !q.ok})}
+function ord(a,b){var x=(/\d{8}/.exec(a)||[''])[0],y=(/\d{8}/.exec(b)||[''])[0];return x<y?1:x>y?-1:a<b?1:-1}
+/* 해설 전문이 아직 없으면 그 시험 하나만 받아서 연다 */
+function open1(k){var t=T[k];if(!t.lite){view(t);return}$('bd').innerHTML='<div class="msg">불러오는 중</div>';FULL(k).then(function(f){T[k]=f;if(KEY===k)view(f)}).catch(function(){$('bd').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>'})}
+function wrongs(t){return t.lite?t.w:t.q.filter(function(q){return !q.ok})}
 function show(){
-  var ks=Object.keys(T).sort().reverse();
+  var ks=Object.keys(T).sort(ord);
   if(!ks.length){$('ttl').textContent='다음 학기 10문제 해설';$('sub').textContent='';$('bd').innerHTML='<div class="msg">도착한 해설이 없습니다</div>';return}
   if(!KEY&&ks.length===1)KEY=ks[0];
-  if(KEY&&T[KEY]){view(T[KEY]);return}
+  if(KEY&&T[KEY]){open1(KEY);return}
   list();
 }
 function list(){
-  var ks=Object.keys(T).sort().reverse();
+  var ks=Object.keys(T).sort(ord);
   $('ttl').textContent='다음 학기 10문제 해설';$('sub').textContent='';
   if(!ks.length){$('bd').innerHTML='<div class="msg">도착한 해설이 없습니다</div>';return}
   $('bd').innerHTML=ks.map(function(k){var t=T[k];return '<button class="ls" data-k="'+esc(k)+'"><em>X '+wrongs(t).length+'</em><b>'+esc(t.n)+'</b><small>'+esc(t.nm||'')+' · '+esc(t.dt||'')+'</small></button>'}).join('');
-  Array.prototype.forEach.call(document.querySelectorAll('.ls'),function(b){b.onclick=function(){KEY=b.dataset.k;view(T[KEY])}});
+  Array.prototype.forEach.call(document.querySelectorAll('.ls'),function(b){b.onclick=function(){KEY=b.dataset.k;open1(KEY)}});
 }
 function pk(p){return p&&p.lb?p.lb:''}
 function view(t){
