@@ -35,3 +35,26 @@ export function bar(){try{if(window.VITA_STORE&&window.VITA_STORE.listen)window.
   if(on){var j=D.createElement('script');j.src='/vita/nav.js?v=2';D.body.appendChild(j);return}
   s.textContent+='html{padding-top:calc(46px + env(safe-area-inset-top,0px))}#vhome{position:fixed;top:0;left:0;right:0;height:calc(46px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 0 0 16px;box-sizing:border-box;z-index:2147483000;background:#1f2937;color:#fff;font:700 16px/46px sans-serif;text-decoration:none}';
   var a=D.createElement('a');a.id='vhome';a.href='/vita/';a.textContent='← 오늘의 학습';D.body.appendChild(a)}
+/* 파트 접기: 위쪽 파트 목록을 그대로 접었다 펴는 칸으로 쓴다. 처음엔 모두 접혀 있고, 누른 파트의 문장만 그 칸 바로 아래에 열린다(한 번에 하나).
+   #nav 의 [data-go] 단추와 #body 의 h2 짝이 맞는 내용에만 적용하고, 짝이 안 맞으면 원래 모양 그대로 둔다. */
+export function fold(){
+  var D=document,W=window,done=false;
+  function top(){var b=D.querySelector('.bar');if(!b)return 0;var t=parseFloat(getComputedStyle(b).top);return (isNaN(t)?0:t)+b.offsetHeight+6}
+  function run(){
+    var nav=D.getElementById('nav'),body=D.getElementById('body');if(done||!nav||!body)return done;
+    var bs=[].slice.call(nav.querySelectorAll('button[data-go]')),hs=[].slice.call(body.querySelectorAll('h2'));
+    if(!bs.length||!hs.length)return false;
+    done=true;if(bs.length<2||bs.length!==hs.length||bs.some(function(b,i){return b.getAttribute('data-go')!==hs[i].id||hs[i].parentNode!==body}))return true;
+    var s=D.createElement('style');s.textContent='#nav{display:none}.njp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:8px 0 0;padding:12px 14px}.njp>span{flex:1;min-width:0}.njp b{display:block;color:var(--en,#14213d);font-size:16px}.njp small{display:block;color:#667;font-size:14px}.njp:after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px 0;border-right:2px solid #8a93a8;border-bottom:2px solid #8a93a8;transform:rotate(45deg)}.njp.on{border-color:var(--blue,#2b4ea8);background:#eef2fb}.njp.on b{color:var(--blue,#2b4ea8)}.njp.on:after{transform:rotate(225deg);margin:6px 4px 0 0}.njs{display:none;padding-bottom:10px}.njs.on{display:block}.njs>h2{display:none!important}';D.head.appendChild(s);
+    var P=bs.map(function(b,i){var p=D.createElement('button'),w=D.createElement('div'),sp=D.createElement('span');p.type='button';p.className='njp';p.setAttribute('aria-expanded','false');sp.innerHTML=b.innerHTML;p.appendChild(sp);w.className='njs';body.insertBefore(p,hs[i]);body.insertBefore(w,hs[i]);var n=hs[i],x;while(n&&n!==hs[i+1]){x=n.nextSibling;w.appendChild(n);n=x}return {p:p,w:w}});
+    var cur=-1;
+    function star(){var o=D.getElementById('only');return !!(o&&o.classList.contains('on'))}
+    function paint(){var st=star();P.forEach(function(x,i){var has=!st||[].some.call(x.w.querySelectorAll('.c'),function(c){return c.style.display!=='none'}),on=st?has:i===cur;x.p.style.display=has?'':'none';x.p.classList.toggle('on',on);x.w.classList.toggle('on',on);x.p.setAttribute('aria-expanded',String(on))})}
+    function go(i){cur=i;paint();if(i>=0)W.scrollTo(0,Math.max(0,P[i].p.getBoundingClientRect().top+W.pageYOffset-top()))}
+    P.forEach(function(x,i){x.p.addEventListener('click',function(){if(star())return;if(cur===i){cur=-1;paint()}else go(i)})});
+    /* 원래 단추들이 제 일을 한 다음에 맞춘다: 별표만 = 별표 있는 파트를 모두 펴고, 목록으로 = 모두 접고, 해석 전체 보기 = 열린 파트가 없으면 첫 파트를 편다 */
+    D.addEventListener('click',function(e){var t=e.target&&e.target.closest?e.target.closest('button'):null;if(!t)return;
+      if(t.id==='only')paint();else if(t.id==='back'){cur=-1;if(!star())paint();W.scrollTo(0,0)}else if(t.id==='all'&&t.classList.contains('on')&&cur<0&&!star())go(0)});
+    paint();return true}
+  if(!run()){var m=new MutationObserver(function(){if(run())m.disconnect()});m.observe(D.documentElement,{childList:true,subtree:true})}
+}
