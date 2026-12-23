@@ -21,13 +21,16 @@ export async function store(A,U,F,id){
   function put(){clearTimeout(tm);tm=0;if(busy){again=true;return busy}dirty=false;var sent=C;
     busy=F.runTransaction(db,async function(tx){var sn=await tx.get(rf),d=sn.exists()?sn.data():null,m=parse(d&&d.m);if(m===null)throw new Error('m');var old=parse(m[key])||{},n=merge(old,sent);if(d&&same(old,n))return n;m[key]=JSON.stringify(n);var s=JSON.stringify(m);if(s.length>900000)throw new Error('big');if(d)tx.update(rf,{m:s});else tx.set(rf,{m:s,t:0});return n})
       .then(function(n){C=merge(C,n);keep()},function(){dirty=true;if(!tm)tm=setTimeout(put,WAIT)}).then(function(){busy=null;if(again){again=false;return put()}});return busy}
+  /* document.open() 이 앞서 건 장치를 모두 지우므로, 내용을 그린 다음 bar() 가 부른다 */
+  function listen(){
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&dirty)put()});window.addEventListener('pagehide',function(){if(dirty)put()});
   /* "오늘의 학습"을 누르면 저장이 끝난 뒤(최대 1.8초) 나간다 */
   document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('#vhome'):null;if(!a||a.__njGo||!(dirty||busy))return;e.preventDefault();e.stopImmediatePropagation();var go=function(){a.__njGo=1;a.click();a.__njGo=0};Promise.race([Promise.resolve(put()),new Promise(function(r){setTimeout(r,1800)})]).then(go,go)},true);
+  }
   return {load:async function(){C=merge(loc(),{});var srv={},ok=false;try{var sn=await F.getDoc(rf),m=parse(sn.exists()?sn.data().m:'')||{};srv=parse(m[key])||{};ok=true}catch(e){}var l=C;C=merge(C,srv);keep();if(ok&&!same(C,merge(srv,{}))&&!same(l,{s:{},o:{}})){dirty=true;tm=setTimeout(put,1500)}return view(C)},
-    save:function(st){C=step(C,st);keep();dirty=true;if(!tm)tm=setTimeout(put,WAIT)},flush:put}}
+    save:function(st){C=step(C,st);keep();dirty=true;if(!tm)tm=setTimeout(put,WAIT)},flush:put,listen:listen}}
 /* 위쪽 띠: 학생 홈에서 들어왔으면 nav.js(완료 묻기 포함), 주소로 바로 들어왔으면 같은 모양의 띠. 하나만 둔다 */
-export function bar(){var D=document,s=D.createElement('style');s.textContent='.bar{top:calc(46px + env(safe-area-inset-top,0px))!important}';D.head.appendChild(s);
+export function bar(){try{if(window.VITA_STORE&&window.VITA_STORE.listen)window.VITA_STORE.listen()}catch(e){}var D=document,s=D.createElement('style');s.textContent='.bar{top:calc(46px + env(safe-area-inset-top,0px))!important}';D.head.appendChild(s);
   var on=false;try{on=sessionStorage.getItem('vita-in')==='1'}catch(e){}
   if(on){var j=D.createElement('script');j.src='/vita/nav.js?v=2';D.body.appendChild(j);return}
   s.textContent+='html{padding-top:calc(46px + env(safe-area-inset-top,0px))}#vhome{position:fixed;top:0;left:0;right:0;height:calc(46px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 0 0 16px;box-sizing:border-box;z-index:2147483000;background:#1f2937;color:#fff;font:700 16px/46px sans-serif;text-decoration:none}';
