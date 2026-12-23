@@ -2,9 +2,9 @@
    VITA 홈에서 들어온 경우는 vita/nav.js 가 맡는다(board/link.js 가 둘 중 하나만 불러온다).
    앱에 로그인한 학생(이름@vita.local)의 진행 기록을 vprog/<학생ID> 에 올리고 내려받는다. */
 (function(){try{
-  if(window.__vdir||window.__vnav)return;window.__vdir=1;
-  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|vl_test_v1|vl_test_b_v1|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
-  var PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\||nsx\||bdc_|bp2n-|l7iv_|verb_study_|gk-m[12]\||(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit))/;
+  if(window.__vdir)return;window.__vdir=1;
+  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|gi-l1-2021-wb-v1|clear-l2-sb-v2|clear-l2-wb-v2|ci2-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|vl_test_v1|vl_test_b_v1|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
+  var PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\||nsx\||bdc_|bp2n-|l7iv_|verb_study_|gk-m[12]\||m[12]-|bpm[23]-|bp3n-|mogo-p:|(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit))/;
   function who(email){var m=/^n([0-9a-f]+)@vita\.local$/.exec(String(email||''));if(!m||m[1].length%2)return '';try{var h=m[1],b=new Uint8Array(h.length/2);for(var i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(b).replace(/\s+/g,'')}catch(e){return ''}}
   /* 서버 기록과 합치기: 서버에만 있는 기록은 살리고, 둘 다 있으면 합쳐서(숫자는 큰 값) 기록이 줄지 않게 한다 */
   function mg(a,b){var A,B;try{A=JSON.parse(a)}catch(e){return b}try{B=JSON.parse(b)}catch(e){return a}var o={},ks={},k;for(k in A)ks[k]=1;for(k in B)ks[k]=1;Object.keys(ks).sort().forEach(function(k){o[k]=(k in A)?((k in B)?mv(A[k],B[k]):A[k]):B[k]});return JSON.stringify(o)}
@@ -15,17 +15,17 @@
     function mine(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:'+n+':')===0}
     function all(f){var a=[],i,k;for(i=0;i<L.length;i++){k=L.key(i);if(k&&f(k))a.push(k)}return a}
     var lastP='';
-    function load(s,wipe){all(wipe?isK:mine).forEach(function(k){if(!wipe&&/^vl_test/.test(k)&&String(s.m).indexOf('"'+k+'"')<0)return;L.removeItem(k)});try{var o=JSON.parse(s.m);Object.keys(o).forEach(function(k){if(isK(k))L.setItem(k,o[k])})}catch(e){}L.setItem('vita-lt',String(s.t||0))}
+    function load(s,wipe){if(wipe)all(isK).forEach(function(k){L.removeItem(k)});try{var o=JSON.parse(s.m);Object.keys(o).forEach(function(k){if(isK(k)){var c=wipe?null:L.getItem(k);L.setItem(k,c==null||c===o[k]?o[k]:mv(c,o[k]))}})}catch(e){}L.setItem('vita-lt',String(s.t||0))}
     /* 서버 보관분을 반영한다. 화면을 다시 불러와야 하면 true */
     function pull(s){
       var own=L.getItem('vita-own')||'';
       if(own!==uid){
         var ow=String(L.getItem('dv-owner')||L.getItem('wn_name')||'').replace(/\s+/g,'');
         L.setItem('vita-own',uid);
-        if(own===''&&ow&&ow===n){L.setItem('vita-lt','0');if(s&&s.m){try{put(mg(s.m,snap()))}catch(e){}}return false}
-        var had=all(isK).length>0;L.setItem('vita-lt','0');
+        var sc=window.screen||{},phone=Math.min(sc.width||9999,sc.height||9999)<600;if(own===''&&(ow?ow===n:phone)){L.setItem('vita-lt','0');if(s&&s.m){var b0=snap();try{put(mg(s.m,b0))}catch(e){}return snap()!==b0}return false}
+        var had=all(isK).length>0;if(had){try{var bak={};all(isK).forEach(function(k){bak[k]=L.getItem(k)});L.setItem('vita-stash-'+(own||'x'),JSON.stringify(bak))}catch(e){}}L.setItem('vita-lt','0');
         if(s&&s.m){load(s,true);return true}
-        all(isK).forEach(function(k){L.removeItem(k)});return had;
+        if(own===''){if(had)L.removeItem('vita-own');return false}all(isK).forEach(function(k){L.removeItem(k)});return had;
       }
       if(s&&s.m&&(s.t||0)>(+L.getItem('vita-lt')||0)){load(s,false);return true}
       return false;
@@ -33,9 +33,9 @@
     function put(m){try{var o=JSON.parse(m);Object.keys(o).forEach(function(k){if(isK(k)&&L.getItem(k)!==o[k])L.setItem(k,o[k])})}catch(e){}}
     function snap(){var o={};all(mine).sort().forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000){if(/^vl_test/.test(k)){try{var vt=JSON.parse(q);delete vt.pend;q=JSON.stringify(vt)}catch(e){}}o[k]=q}});return JSON.stringify(o)}
     /* 올릴 내용이 있으면 {m,t} , 없으면 null */
-    function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||s.length>240000)return null;return {m:s,t:Date.now()}}
+    function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||s.length>330000)return null;return {m:s,t:Date.now()}}
     function sent(o){lastP=o.m;L.setItem('vita-lt',String(o.t))}
-    return {pull:pull,out:out,sent:sent,snap:snap,merge:mg,put:put};
+    return {isK:isK,pull:pull,out:out,sent:sent,snap:snap,merge:mg,put:put};
   }
   window.__vdirCore=Core;
   if(window.__vdirTest)return;
@@ -51,7 +51,7 @@
       var C=Core(localStorage,u.uid,n),ref=F.doc(db,'vprog',u.uid),SS=window.sessionStorage;
       F.getDoc(ref).then(function(sn){
         var s=sn.exists()?sn.data():null;
-        if(C.pull(s)){try{if(SS.getItem('vdir-rl')!==u.uid){SS.setItem('vdir-rl',u.uid);location.reload();return}}catch(e){}}
+        if(C.pull(s)){try{if(SS.getItem('vdir-rl')!==u.uid){SS.setItem('vdir-rl',u.uid);try{var P0=Storage.prototype,os=P0.setItem;P0.setItem=function(k,v){if(this===localStorage&&C.isK(k))return;return os.apply(this,arguments)}}catch(e){}location.reload();return}}catch(e){}}
         function push(){var o=C.out();if(!o)return;F.getDoc(ref).then(function(sn){var o2=o;try{if(sn.exists()&&sn.data().m){var m=C.merge(sn.data().m,o.m);if(m!==o.m){C.put(m);o2={m:m,t:o.t}}}}catch(e){}return F.setDoc(ref,o2).then(function(){C.sent(o2)})}).catch(function(){})}
         setInterval(push,60000);
         window.addEventListener('pagehide',push);
