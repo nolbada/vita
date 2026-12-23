@@ -73,6 +73,16 @@ async function go(){
   var A=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
   var U=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
   var F=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+  /* 선생님 열람(모니터링에서 엶): ?s=<학생ID>. 선생님 로그인으로만 읽히고, 아무것도 저장하지 않는다 */
+  var SID=qs.get('s');
+  if(SID){
+    started=true;$('home').style.display='none';
+    try{var ta=A.initializeApp(CFG,'hwfs'),tu=U.getAuth(ta);await tu.authStateReady();
+      var ts=await F.getDoc(F.doc(F.getFirestore(ta),'vday',SID,'days','reg')),tm=(ts.exists()&&ts.data().pre)||{};
+      Object.keys(tm).forEach(function(k){try{T[k]=typeof tm[k]==='string'?JSON.parse(tm[k]):tm[k]}catch(e){}});show()}
+    catch(e){$('bd').innerHTML='<div class="msg">불러오지 못했습니다.<br>선생님 로그인을 확인해 주세요</div>'}
+    return;
+  }
   var app=A.initializeApp(CFG,'vita'),auth=U.getAuth(app);
   U.onAuthStateChanged(auth,async function(u){
     if(started)return;
