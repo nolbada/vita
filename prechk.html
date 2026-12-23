@@ -15,7 +15,9 @@ th{font-size:15px;white-space:nowrap}th small{display:block;font-weight:400;colo
 .mk{flex:none;width:46px;height:46px;border-radius:50%;border:2px dashed #b9c1d6;background:#fff;font-weight:800;font-size:20px}.mk.O{border:2px solid var(--navy);background:var(--navy);color:#fff}.mk.T{border:2px solid var(--org);background:#fff1dc;color:var(--org)}.mk.X{border:2px solid var(--red);background:#fde8e8;color:var(--red)}.mk.d{box-shadow:0 0 0 3px #ffd666}
 .no{color:var(--sub);font-size:14px}.nm small{display:inline;margin-left:6px;font-weight:400;font-size:12px;color:var(--sub)}.dt{font-size:13px;color:var(--sub);margin-left:8px}.sp{flex:1}.old .mk{width:42px;height:42px;font-size:17px}
 #ft{z-index:20;position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fffffff2;border-top:1px solid var(--line);text-align:center}#sv{width:min(560px,100%);border:0;border-radius:14px;padding:16px;font-weight:800;font-size:18px;background:#e4e8f2;color:var(--sub)}#sv.on{background:var(--navy);color:#fff}
-.msg{padding:40px 16px;text-align:center;color:var(--sub)}.ov{position:fixed;inset:0;z-index:99;background:#0f142880;display:flex;align-items:center;justify-content:center;padding:12px}.ov>div{background:#fff;border-radius:16px;width:min(760px,100%);height:94vh;padding:12px;display:flex;flex-direction:column;gap:8px}.ov .pl{align-self:flex-end}.ov iframe{flex:1;width:100%;border:0}
+.msg{padding:40px 16px;text-align:center;color:var(--sub)}.ov{position:fixed;inset:0;z-index:99;background:#0f142880;display:flex;align-items:center;justify-content:center;padding:12px}.ov>div{background:#fff;border-radius:16px;width:min(760px,100%);height:94vh;padding:12px;display:flex;flex-direction:column;gap:8px}.ov .pl{align-self:flex-end}.ov iframe{flex:1;width:100%;border:0}.nb{border:0;background:none;padding:6px 0;font-weight:800;text-decoration:underline;text-decoration-color:#b9c1d6;text-underline-offset:4px}
+.ov>.hs{width:min(1010px,100%);height:auto;max-height:94vh;padding:16px 18px;overflow:auto}.hh{display:flex;align-items:baseline;gap:10px}.hh b{font-size:21px}.hh span{color:var(--sub);flex:1}.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}.tl div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.tl small{display:block;color:var(--sub);font-size:13px}.tl b{font-size:24px}
+.cs{overflow-x:auto}.ch{display:flex;align-items:flex-end;min-width:max-content}.bb{border:0;background:none;padding:0;width:100%;display:flex;flex-direction:column;align-items:center}.cb{width:40px;display:flex;flex-direction:column;align-items:center}.bb:hover .ba{background:#eef2fb}.ba{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:156px;width:100%;border-bottom:1px solid #b9c1d6}.ba i{display:block;width:22px;background:var(--navy);border-radius:4px 4px 0 0}.ba em{font-style:normal;font-weight:700;font-size:14px}.hd{font-size:12px;color:var(--sub);margin-top:4px}.hm{border:0;background:none;padding:0;width:34px;border-radius:9px;margin-top:3px;font-weight:800;font-size:17px;height:34px;line-height:34px;text-align:center;color:var(--sub)}button.hm{background:var(--bg)}.hm.d{box-shadow:inset 0 0 0 2px #ffd666}.hm.O{color:var(--navy)}.hm.T{color:var(--org)}.hm.X{color:var(--red)}.lg{margin-top:8px;font-size:13px;color:var(--sub)}
 </style></head><body>
 <header><button class="pl" id="bk">← 숙제검사</button><h1>시즈널 숙제 <small>방학 10문제</small></h1><button class="pl" id="rf">새 채점 확인</button></header>
 <div class="tabs" id="t0"></div><div id="sum" hidden></div><div id="bd"><div class="msg">불러오는 중</div></div>
@@ -57,11 +59,27 @@ function draw(){
   $('sum').hidden=false;$('sum').innerHTML='<div><b>지금 검사할 숙제</b> · 해 옴 '+ok+' · 아직 검사 전 '+wait+'</div><div>남겨서 시킬 학생: '+(stay.length?'<span class="r">'+esc(stay.join(', '))+'</span>':'없음')+'</div>'+(late.length?'<div>지난 시험 밀린 숙제: <span class="r">'+esc(late.join(', '))+'</span></div>':'');
   function cell(s,x,c,fut){if(!x)return '<td class="'+c+'"><span class="no">'+(c==='now'?'결과 없음':'')+'</span></td>';var q=s.id+'|'+x.k,v=val(s.id,x.k);
     return '<td class="'+c+'"><div class="cl">'+(x.w.length&&!fut?'<button class="mk '+v+(q in DR?' d':'')+'" data-q="'+esc(q)+'" aria-label="'+esc(s.name)+' 숙제 표시">'+(SY[v]||'')+'</button>':'')+'<button class="sc" data-i="'+esc(s.id)+'" data-k="'+esc(x.k)+'"><b>'+(x.a-x.w.length)+' / '+x.a+'</b><span class="dt">'+md(x.d)+'</span>'+(x.w.length?'<i>X '+x.w.join(', ')+'</i>':'<u>모두 맞음 · 숙제 없음</u>')+'</button></div></td>'}
-  var ix=[];for(var i=1;i<mx;i++)ix.push(i);
-  $('bd').innerHTML='<div class="wr"><table><thead><tr><th class="nm"></th><th class="now">지금 검사할 숙제</th>'+ix.map(function(i){return '<th class="old">'+(i===1?'지난 숙제':i+'회 전')+'</th>'}).join('')+(any?'<th class="old">오늘 시험<small>다음 수업에 검사</small></th>':'')+'</tr></thead><tbody>'+S.map(function(s){return '<tr><td class="nm">'+esc(s.name)+'<small>'+s.dy+'</small></td>'+cell(s,s.x[0],'now')+ix.map(function(i){return cell(s,s.x[i],'old')}).join('')+(any?cell(s,s.t,'old',1):'')+'</tr>'}).join('')+'</tbody></table></div>';
+  var ix=[];if(mx>1)ix.push(1);
+  $('bd').innerHTML='<div class="wr"><table><thead><tr><th class="nm"></th><th class="now">지금 검사할 숙제</th>'+ix.map(function(i){return '<th class="old">'+'지난 숙제'+'</th>'}).join('')+(any?'<th class="old">오늘 시험<small>다음 수업에 검사</small></th>':'')+'</tr></thead><tbody>'+S.map(function(s){return '<tr><td class="nm"><button class="nb" data-h="'+esc(s.id)+'">'+esc(s.name)+'</button><small>'+s.dy+'</small></td>'+cell(s,s.x[0],'now')+ix.map(function(i){return cell(s,s.x[i],'old')}).join('')+(any?cell(s,s.t,'old',1):'')+'</tr>'}).join('')+'</tbody></table></div>';
   foot();
 }
-function foot(e){var n=Object.keys(DR).length,b=$('sv');b.className=n?'on':'';b.textContent=e||(busy?'저장 중':n?'저장하기 ('+n+'칸)':'저장 완료')}
+/* 이름을 누르면: 그 학생이 본 시험 전부. 목록 문서 vday/<ID>/days/pre 하나만 읽고(요약 12회 제한 없음), 아직 정리 전인 최근 결과는 이미 읽은 요약에서 채운다 */
+function hist(id){
+  var s=ST.filter(function(q){return q.id===id})[0],d=document.createElement('div');d.className='ov';
+  d.innerHTML='<div class="hs"><div class="hh"><b>'+esc(s.name)+'</b><span>'+esc(s.g)+' · '+s.dy+'</span><button class="pl" data-s="1" hidden>저장하기</button><button class="pl" data-x="1">닫기</button></div><div class="hb"><div class="msg">불러오는 중</div></div></div>';
+  d.onclick=function(v){if(v.target.dataset.s){save().then(function(){d.rend&&d.rend()});return}if(v.target===d||v.target.dataset.x)d.remove()};document.body.appendChild(d);
+  F.getDoc(F.doc(db,'vday',id,'days','pre')).then(function(g){
+    var o=Object.assign({},(g.exists()&&g.data().x)||{}),r=(P.get()||{})[id]||{};Object.keys(r).forEach(function(k){o[k]=r[k]});
+    var L=Object.keys(o).map(function(k){return Object.assign({k:k},o[k])}).filter(function(x){return x.d&&x.a}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.k<b.k?-1:1}),b=d.querySelector('.hb'),t=td();
+    if(!L.length){b.innerHTML='<div class="msg">아직 채점된 시험이 없습니다</div>';return}
+    d.rend=function(){var pt=function(x){return (x.a-x.w.length)/x.a*10},av=function(A){return (Math.round(A.reduce(function(p,x){return p+pt(x)},0)/A.length*10)/10).toFixed(1)},hw=L.filter(function(x){return x.w.length&&x.d<t}),v=function(x){return val(id,x.k)},n=function(m){return hw.filter(function(x){return v(x)===m}).length},no=n('');
+    b.innerHTML='<div class="tl"><div><small>최근 '+Math.min(3,L.length)+'회 평균</small><b>'+av(L.slice(-3))+'</b></div><div><small>전체 평균</small><b>'+av(L)+'</b></div><div><small>숙제 해 옴</small><b>'+n('O')+' / '+hw.length+'</b></div></div>'
+     +'<div class="cs"><div class="ch">'+L.map(function(x){var p=pt(x),m=v(x);return '<div class="cb"><button class="bb" data-i="'+esc(id)+'" data-k="'+esc(x.k)+'" title="'+esc(md(x.d)+' '+(x.a-x.w.length)+'/'+x.a+(x.w.length?' · X '+x.w.join(', '):'')+(x.n?' · '+x.n:''))+'"><span class="ba"><em>'+(x.a-x.w.length)+'</em><i style="height:'+Math.max(2,p*13)+'px"></i></span><span class="hd">'+md(x.d).replace(/\(.*/,'')+'</span></button>'+(x.w.length&&x.d<t?'<button class="hm '+m+(id+'|'+x.k in DR?' d':'')+'" data-q="'+esc(id+'|'+x.k)+'">'+(SY[m]||'·')+'</button>':'<span class="hm">'+(x.w.length?'':'–')+'</span>')+'</div>'}).join('')+'</div></div>'
+     +'<div class="lg">시험 '+L.length+'회 · 점수는 10점 만점 · 막대 아래 O △ X = 숙제 표시, · = 표시 안 함, – = 모두 맞아 숙제 없음'+(no?' · 표시 안 한 숙제 '+no+'회':'')+'</div>'};d.rend();
+    var c=b.querySelector('.cs');c.scrollLeft=c.scrollWidth;
+  }).catch(function(){d.querySelector('.hb').innerHTML='<div class="msg">불러오지 못했습니다. 다시 눌러 주세요</div>'});
+}
+function foot(e){var n=Object.keys(DR).length,b=$('sv');b.className=n?'on':'';b.textContent=e||(busy?'저장 중':n?'저장하기 ('+n+'칸)':'저장 완료');document.querySelectorAll('[data-s]').forEach(function(x){x.hidden=!n&&!e;x.className='pl on';x.textContent=b.textContent})}
 function keep(){LS.s('p10dr',JSON.stringify(DR))}
 async function save(){
   if(busy)return;var ks=Object.keys(DR);if(!ks.length)return;busy=true;foot();var S=Object.assign({},DR),a=[];
@@ -71,10 +89,11 @@ async function save(){
   catch(e){busy=false;foot('저장 실패 · 다시 누르기')}
 }
 $('sv').onclick=save;
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-c],[data-o],[data-q],[data-k]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-h],[data-c],[data-o],[data-q],[data-k]');if(!t)return;
+  if(t.dataset.h){hist(t.dataset.h);return}
   if(t.dataset.o){ONLY=!ONLY;draw();return}
   if(t.dataset.c){C=t.dataset.c;LS.s('p10g',C);draw();chk();return}
-  if(t.dataset.q){var q=t.dataset.q,i=q.indexOf('|'),v=NX[val(q.slice(0,i),q.slice(i+1))],o=(CK[q.slice(0,i)]||{})[q.slice(i+1)]||'';if(v===o)delete DR[q];else DR[q]=v;keep();var sx=document.querySelector('.wr').scrollLeft;draw();document.querySelector('.wr').scrollLeft=sx;return}
+  if(t.dataset.q){var q=t.dataset.q,i=q.indexOf('|'),v=NX[val(q.slice(0,i),q.slice(i+1))],o=(CK[q.slice(0,i)]||{})[q.slice(i+1)]||'';if(v===o)delete DR[q];else DR[q]=v;keep();var sx=document.querySelector('.wr').scrollLeft;draw();document.querySelector('.wr').scrollLeft=sx;var hv=t.closest('.ov');if(hv&&hv.rend){var hc=hv.querySelector('.cs').scrollLeft;hv.rend();hv.querySelector('.cs').scrollLeft=hc}return}
   var d=document.createElement('div');d.className='ov';d.innerHTML='<div><button class="pl">닫기</button><iframe src="/vita/pre.html?s='+encodeURIComponent(t.dataset.i)+'&d='+encodeURIComponent(t.dataset.k)+'"></iframe></div>';d.onclick=function(v){if(v.target===d||v.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d)});
 window.addEventListener('pagehide',function(){if(Object.keys(DR).length)save()});
 boot().catch(function(){$('bd').innerHTML='<div class="msg">불러오지 못했습니다. 새로고침해 주세요</div>'});
