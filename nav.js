@@ -2,6 +2,7 @@
    board/link.js 와 이 파일을 불러오는 모든 활동 앱이 함께 쓴다(board/link.js 는 이 파일을 불러오기만 한다). 홈에서 들어오지 않았으면 아무것도 하지 않는다. */
 (function(){try{
   if(window.__vnav)return;window.__vnav=1;
+  try{var sy=document.createElement('script');sy.src='https://nolbada.github.io/vita/sync.js?v=2';(document.head||document.documentElement).appendChild(sy)}catch(e){}
   var W=window,D=document,SS;
   try{SS=W.sessionStorage;if(SS.getItem('vita-in')!=='1')return}catch(e){return}
   var at=null;try{at=JSON.parse(SS.getItem('vita-at')||'null')}catch(e){}
