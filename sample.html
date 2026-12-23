@@ -141,6 +141,11 @@ details.ac[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 .soon b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
 .bn.sn{opacity:.82}.bn.sn .ct{background:rgba(255,255,255,.18)}
 @media(max-width:720px){.dh{padding:18px}.dh b{font-size:22px}}
+.bks{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.bks button{padding:11px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15.5px;font-weight:700}.bks button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.bkp{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px}.bkt{font-size:19px;font-weight:800;padding-bottom:6px}
+.stg{font-size:13px;font-weight:700;color:var(--ac);padding:16px 0 4px}.kr{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--line)}.stg+.kr{border-top:0}.kr>b{flex:none;width:118px;font-size:15.5px}
+.ls{flex:1;display:grid;grid-template-columns:repeat(var(--n),minmax(0,96px));gap:8px}.ls button,.ls i{padding:11px 0;border-radius:10px;font-size:15px;text-align:center;font-style:normal}.ls button{border:1px solid var(--line);background:var(--bg);font-weight:700}.ls button:hover{border-color:var(--ac);color:var(--ac)}.ls i{color:#B9C1CD}
+@media(max-width:720px){.bks button{padding:10px 14px;font-size:15px}.bkp{padding:16px 15px}.kr{flex-direction:column;align-items:stretch;gap:9px}.kr>b{width:auto}.ls{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -172,7 +177,7 @@ function groupsOf(){var seen={},out=[];CAT.forEach(function(k){var s=secOf(k.n);
 function phone(){return window.matchMedia('(max-width:720px)').matches}
 function railHtml(){return groupsOf().map(function(s){return '<div class="rs"><h4>'+esc(s.t)+'</h4>'+s.k.map(function(k){return '<button style="--ac:'+s.c+'" data-p="'+esc(JSON.stringify([k.n]))+'" class="'+(PATH[0]===k.n?'on':'')+'">'+esc(k.n)+'<i>'+cnt(k)+'</i></button>'}).join('')+'</div>'}).join('')}
 var SEC2={'모의고사':['#EEF3FF','#CFDBF8'],'단어':['#F3EEFC','#DDD0F3'],'문장 구조':['#FDF2E9','#F4DCC6'],'독해':['#EAF4FB','#CBE3F3'],'교과서':['#EAF4FB','#CBE3F3'],'구문':['#EAF4FB','#CBE3F3'],'문법':['#FBEEF4','#F2D2E1'],'내신':['#EFF1F5','#D9DEE7']};
-var INTRO={'모의고사':'미니모의고사부터 방학·연도별 정시해설까지','단어책':'교재별 단어 학습과 시험','데일리보카':'매일 푸는 단어 문제, M·B·H 단계','비단챌':'문장성분 자리값 익히기','V시그널':'K·E·Y·X-ray 문장 구조 훈련','독해':'33권 교재 본문 학습과 Exit test','M 리딩':'M1·M2 독해 학습','대화문':'중1·중2 기출 대화문과 어휘','천일문S':'문장 해석과 첨삭 제출','문법':'교재·어법·개념노트','내신 중등':'학교별 시험대비 풀코스','내신 고등':'고1·고2 학교별 시험대비 풀코스','내신 고등 모의고사':'고1~고3 학교별 모의고사 내신 자료'};
+var INTRO={'모의고사':'미니모의고사부터 방학·연도별 정시해설까지','단어책':'교재별 단어 학습과 시험','데일리보카':'매일 푸는 단어 문제, M·B·H 단계','비단챌':'문장성분 자리값 익히기','V시그널':'K·E·Y·X-ray 문장 구조 훈련','독해':'33권 교재 본문 학습과 Exit test','M 리딩':'M1·M2 독해 학습','대화문':'중1·중2 기출 대화문과 어휘','천일문S':'문장 해석과 첨삭 제출','문법':'교재·어법·개념노트','내신 중등':'출판사별 교과서 콘텐츠','내신 고등':'출판사별 교과서 콘텐츠','내신 고등 모의고사':'고1~고3 학교별 모의고사 내신 자료'};
 function pv(k){var a=k.kids&&k.kids.length?k.kids.map(function(x){return x.n}):(k.groups||[]).map(function(g){return g.h});a=a.map(function(s){return s.replace(/<[^>]*>/g,'').trim()});if(a.length===1&&a[0]===k.n)return '';return a.slice(0,3).join(' · ')+(a.length>3?' …':'')}
 var GR={'모의고사':'#1B3A9E,#4C7DFF','단어책':'#5B35C8,#9A72FF','데일리보카':'#7A3DB8,#C47EF5','비단챌':'#C75416,#FF9A4A','V시그널':'#D96A22,#FFB766','독해':'#17609F,#4DB1F2','M 리딩':'#8A5A0B,#D9A53A','대화문':'#8B3A22,#D9825F','천일문S':'#1B5391,#4C98DD','문법':'#0B6E7A,#47BCC8','내신 중등':'#8E1F3C,#DB5A7C','내신 고등':'#7C1A35,#C74A6C','내신 고등 모의고사':'#6A152D,#B53F5E'};
 var IC={'모의고사':'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/>','단어책':'<text x="12" y="16.5" font-size="12" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">Aa</text>','데일리보카':'<path d="M5 5h14v15H5z"/><path d="M5 10h14M9 3v4M15 3v4"/>','비단챌':'<path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h16v6H4z"/>','V시그널':'<path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0M11 18a2 2 0 0 1 2 0"/>','독해':'<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/>','M 리딩':'<path d="M6 3h12v18l-6-4-6 4z"/>','대화문':'<path d="M4 5h16v11H9l-5 4z"/>','천일문S':'<path d="M4 20l1-4L17 4l3 3L8 19z"/>','문법':'<text x="12" y="17.5" font-size="16" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">G</text>','내신 중등':'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>','내신 고등':'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>','내신 고등 모의고사':'<path d="M6 3h9l4 4v14H6z"/><path d="M9 13l2 2 4-4"/>'};
@@ -186,6 +191,17 @@ function accHtml(groups){var total=0;groups.forEach(function(g){total+=g.items.l
  return '<div class="acc">'+groups.map(function(g){
   if(g.items.length===1){var i=g.items[0];return '<button class="rw one" data-u="'+esc(i.u)+'" data-t="'+esc(g.h+(i.l==='열기'?'':' · '+lab(i.l)))+'"><span>'+esc(g.h)+'</span><em>'+esc(i.l==='열기'?'열기':lab(i.l))+'</em></button>'}
   return '<details class="ac"'+(open?' open':'')+'><summary><b>'+esc(g.h)+'</b><span>'+g.items.length+'개</span></summary><div class="rws">'+g.items.map(function(i){return '<button class="rw" data-u="'+esc(i.u)+'" data-t="'+esc(g.h+' · '+lab(i.l))+'"><span>'+esc(lab(i.l))+'</span><em>열기</em></button>'}).join('')+'</div></details>'}).join('')+'</div>'}
+/* 내신 교과서 판: 출판사 한 권 = 한 판. 줄 = 콘텐츠 종류, 칸 = 과.
+   주소의 고유번호 k=학년-출판사-과-종류 (예: M2-DY-03-JD) 를 읽어 자리를 스스로 정한다. 목록 문서에 새 콘텐츠를 넣기만 하면 줄이 늘어난다.
+   KIND = 종류 코드: [이름, 단계]. 적힌 차례가 공부 순서. 표에 없는 코드는 목록의 이름 그대로 맨 아래에 나온다. */
+var KIND={WD:['본문 단어','읽기'],JD:['직독직해','읽기'],LV:['본문 영상','읽기'],KB:['한글 채우기','익히기'],GR:['어법 선택','익히기'],VF:['동사형','익히기'],SM:['내용정리','다지기'],TF:['내용 TF','다지기'],EE:['영영 뜻풀이','다지기'],VO:['유의어·반의어','다지기'],QZ:['문제','풀기'],AN:['정답·해설','풀기'],LT:['직전 정리','마무리']},KO=Object.keys(KIND),BKSEL='';
+function books(gs){var B=[],by={};for(var a=0;a<gs.length;a++){for(var b=0;b<gs[a].items.length;b++){var it=gs[a].items[b],m=/[?&]k=([A-Z]\d)-([A-Z0-9]+)-(\d+)-([A-Z0-9]+)(?:&|$)/.exec(it.u);if(!m)return null;
+  var id=m[1]+'-'+m[2],k=m[4],nm=gs[a].h,kn=KIND[k]?KIND[k][0]:'',o=by[id];
+  if(!o){o=by[id]={id:id,n:kn&&nm.slice(-kn.length)===kn?nm.slice(0,-kn.length).trim():nm,R:{},L:0};B.push(o)}
+  if(!o.R[k])o.R[k]={k:k,n:kn||nm.replace(o.n,'').trim()||k,c:{}};o.R[k].c[+m[3]]=it.u;o.L=Math.max(o.L,+m[3])}}return B}
+function bookHtml(B){var o=B.filter(function(x){return x.id===BKSEL})[0]||B[0],ks=Object.keys(o.R).sort(function(a,b){var x=KO.indexOf(a),y=KO.indexOf(b);return (x<0?99:x)-(y<0?99:y)}),pv='';
+  var h=B.length>1?'<div class="bks">'+B.map(function(x){return '<button data-bk="'+esc(x.id)+'" class="'+(x===o?'on':'')+'">'+esc(x.n)+'</button>'}).join('')+'</div>':'';
+  h+='<div class="bkp"><div class="bkt">'+esc(PATH[PATH.length-1]+' '+o.n)+'</div>'+ks.map(function(k){var r=o.R[k],st=KIND[k]?KIND[k][1]:'기타',s=st!==pv?'<div class="stg">'+esc(st)+'</div>':'',c='';pv=st;for(var i=1;i<=o.L;i++)c+=r.c[i]?'<button data-u="'+esc(r.c[i])+'" data-t="'+esc(o.n+' '+i+'과 · '+r.n)+'">'+i+'과</button>':'<i>'+i+'과</i>';return s+'<div class="kr"><b>'+esc(r.n)+'</b><div class="ls" style="--n:'+Math.max(o.L,4)+'">'+c+'</div></div>'}).join('')+'</div>';return h}
 function render(){
   var q=Q.trim().toLowerCase(),h='';
   if(q){
@@ -204,7 +220,8 @@ function render(){
   for(var i=0;i<PATH.length-1;i++){
     var par=nodeAt(PATH.slice(0,i+1));
     h+='<div class="chips">'+par.kids.map(function(k){return '<button data-p="'+esc(JSON.stringify(PATH.slice(0,i+1).concat(k.n)))+'" class="'+(k.n===PATH[i+1]?'on':'')+'">'+esc(k.n)+'</button>'}).join('')+'</div>'}
-  h+=(n&&n.groups&&n.groups.length)?accHtml(n.groups):'<div class="soon"><b>준비 중</b>자료가 올라오면 이곳에 정리됩니다</div>';
+  var bk=n&&n.groups&&n.groups.length?books(n.groups):null;
+  h+=bk?bookHtml(bk):(n&&n.groups&&n.groups.length)?accHtml(n.groups):'<div class="soon"><b>준비 중</b>자료가 올라오면 이곳에 정리됩니다</div>';
   h+='</div>';
   $('mn').innerHTML=h}
 
@@ -214,6 +231,7 @@ function open_(u,t){
   try{history.replaceState(null,'','#o='+encodeURIComponent(u)+'&n='+encodeURIComponent(t||''))}catch(e){}}
 function close_(){$('vw').classList.remove('on');$('vf').src='about:blank';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 $('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)open_(b.dataset.u,b.dataset.t)});
+$('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-bk]');if(b){BKSEL=b.dataset.bk;render()}});
 function goP(e){var b=e.target.closest('button[data-p]');if(!b)return;Q='';$('q').value='';try{PATH=b.dataset.p?JSON.parse(b.dataset.p):[]}catch(x){PATH=[]}render()}
 $('rail').addEventListener('click',goP);$('mn').addEventListener('click',goP);
 $('q').addEventListener('input',function(){Q=this.value;render()});
