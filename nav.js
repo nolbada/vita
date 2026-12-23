@@ -43,7 +43,7 @@
       var u=c.auth.currentUser;if(!u)return;
       try{if(localStorage.getItem('vita-own')!==u.uid)return}catch(e){return}
       var t=Date.now();
-      var rf=c.F.doc(c.db,'vprog',u.uid);return c.F.getDoc(rf).then(function(sn){var m=s;try{if(sn.exists()&&sn.data().m)m=mg(sn.data().m,s)}catch(e){}return c.F.setDoc(rf,{m:m,t:t}).then(function(){lastP=s;try{if(m===s)localStorage.setItem('vita-lt',String(t))}catch(e){}})});
+      var rf=c.F.doc(c.db,'vprog',u.uid);return c.F.runTransaction(c.db,function(tx){return tx.get(rf).then(function(sn){var m=s;try{if(sn.exists()&&sn.data().m)m=mg(sn.data().m,s)}catch(e){}tx.set(rf,{m:m,t:t});return m})}).then(function(m){lastP=s;try{if(m===s)localStorage.setItem('vita-lt',String(t))}catch(e){}});
     }).catch(function(){fb=null});
   }
   function nav(){try{(W.top||W).location.href='/vita/'}catch(e){location.href='/vita/'}}
