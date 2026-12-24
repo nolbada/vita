@@ -3,16 +3,20 @@
    앱에 로그인한 학생(이름@vita.local)의 진행 기록을 vprog/<학생ID> 에 올리고 내려받는다. */
 (function(){try{
   if(window.__vdir)return;window.__vdir=1;
-  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|gi-l1-2021-wb-v1|clear-l2-sb-v2|clear-l2-wb-v2|ci2-v1|vsig-y-day-v1|vsig-y-wb-v1|vsignalY_clause_v3|vl_state_v2|vl_test_v1|vl_test_b_v1|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
+  var PK=/^(gi-l1-2021-v2|link2-sb-v1|link2-wb-v1|vsig-k-v1|vsig-k-wq-v1|vsig-e-v1|vsig-e-wq-v2|xray-v1|dv_[BMH]|vsig-y-wl-v1|gi-l1-2021-wb-v1|clear-l2-sb-v2|clear-l2-wb-v2|ci2-v1|vsig-y-day-v1|vsig-y-wb-v1|vsig-y-rv-v1|vsignalY_clause_v3|vl_state_v2|vl_test_v1|vl_test_b_v1|wama2000_app_v1|vs_oral_(?:[hs]_)?v1(?:_log)?|fbi_last|fbi_g2_last)$/;
   var PP=/^(vs_recs_|vs_unl_|vs_cover_|bc_rec_|bc_pos_|bq1\||nsx\||bdc_|bp2n-|l7iv_|verb_study_|gk-m[12]\||m[12]-|bpm[23]-|bp3n-|hk2-sb-|mogo-p:|(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit))/;
+  /* 공용 책 화면(/via/shared/)에서 이름별로 두는 기록. 책 기록만 올린다(로그인 정보나 겹쳐 붙은 이름표는 올리지 않는다) */
+  var SB=/^__sh:([^:]+):(?:1316reading|bricks|hackers|hackersmaster|hackersstarter|readinggraphy|tutorstarter|tutorjunior|tutorchallenger)\d+(?:done|bk|unit)/;
   function who(email){var m=/^n([0-9a-f]+)@vita\.local$/.exec(String(email||''));if(!m||m[1].length%2)return '';try{var h=m[1],b=new Uint8Array(h.length/2);for(var i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new TextDecoder().decode(b).replace(/\s+/g,'')}catch(e){return ''}}
   /* 서버 기록과 합치기: 서버에만 있는 기록은 살리고, 둘 다 있으면 합쳐서(숫자는 큰 값) 기록이 줄지 않게 한다 */
   function mg(a,b){var A,B;try{A=JSON.parse(a)}catch(e){return b}try{B=JSON.parse(b)}catch(e){return a}var o={},ks={},k;for(k in A)ks[k]=1;for(k in B)ks[k]=1;Object.keys(ks).sort().forEach(function(k){o[k]=(k in A)?((k in B)?mv(A[k],B[k]):A[k]):B[k]});return JSON.stringify(o)}
   function mv(x,y){if(x===y)return y;var p,q;try{p=JSON.parse(x);q=JSON.parse(y)}catch(e){return String(x).length>String(y).length?x:y}return JSON.stringify(md(p,q))}
   function md(p,q){if(typeof p==='number'&&typeof q==='number')return Math.max(p,q);if(p&&q&&typeof p==='object'&&typeof q==='object'){if(Array.isArray(p)||Array.isArray(q))return(Array.isArray(p)&&Array.isArray(q)&&p.length>q.length)?p:q;var r={},k;for(k in p)r[k]=p[k];for(k in q)r[k]=(k in p)?md(p[k],q[k]):q[k];return r}return q}
   function Core(L,uid,n){
-    function isK(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:')===0}
-    function mine(k){return PK.test(k)||PP.test(k)||k.indexOf('__sh:'+n+':')===0}
+    function isK(k){return PK.test(k)||PP.test(k)||SB.test(k)}
+    function mine(k){return PK.test(k)||PP.test(k)||(k.indexOf('__sh:'+n+':')===0&&SB.test(k))}
+    function only(m){try{var o=JSON.parse(m),r={};Object.keys(o).forEach(function(k){if(k.indexOf('__sh:')!==0||mine(k))r[k]=o[k]});return JSON.stringify(r)}catch(e){return m}}
+    function fits(m){try{return new Blob([m]).size<950000}catch(e){return m.length<330000}}
     function all(f){var a=[],i,k;for(i=0;i<L.length;i++){k=L.key(i);if(k&&f(k))a.push(k)}return a}
     var lastP='';
     function load(s,wipe){if(wipe)all(isK).forEach(function(k){L.removeItem(k)});try{var o=JSON.parse(s.m);Object.keys(o).forEach(function(k){if(isK(k)){var c=wipe?null:L.getItem(k);L.setItem(k,c==null||c===o[k]?o[k]:mv(c,o[k]))}})}catch(e){}L.setItem('vita-lt',String(s.t||0))}
@@ -31,13 +35,25 @@
       return false;
     }
     function put(m){try{var o=JSON.parse(m);Object.keys(o).forEach(function(k){if(isK(k)&&L.getItem(k)!==o[k])L.setItem(k,o[k])})}catch(e){}}
-    function snap(){var o={};all(mine).sort().forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<120000){if(/^vl_test/.test(k)){try{var vt=JSON.parse(q);delete vt.pend;q=JSON.stringify(vt)}catch(e){}}o[k]=q}});return JSON.stringify(o)}
+    function snap(){var o={};all(mine).sort().forEach(function(k){var q=L.getItem(k);if(q!=null&&q.length<300000){if(/^vl_test/.test(k)){try{var vt=JSON.parse(q);delete vt.pend;q=JSON.stringify(vt)}catch(e){}}o[k]=q}});return JSON.stringify(o)}
     /* 올릴 내용이 있으면 {m,t} , 없으면 null */
-    function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||s.length>330000)return null;return {m:s,t:Date.now()}}
+    function out(){if(L.getItem('vita-own')!==uid)return null;var s=snap();if(s==='{}'||s===lastP||!fits(s))return null;return {m:s,t:Date.now()}}
     function sent(o){lastP=o.m;L.setItem('vita-lt',String(o.t))}
-    return {isK:isK,pull:pull,out:out,sent:sent,snap:snap,merge:mg,put:put};
+    return {isK:isK,pull:pull,out:out,sent:sent,snap:snap,merge:function(a,b){return only(mg(a,b))},put:put};
   }
-  window.__vdirCore=Core;
+  /* /via/shared/ 안에서는 저장 이름 앞에 '__sh:이름:' 이 저절로 붙는다. 그 이름표를 맞춰 읽고 쓴다. 이름표가 없는 공용 모드면 null(올리지 않음) */
+  function shared(L,n){
+    if(location.pathname.indexOf('/via/shared/')!==0)return L;
+    var a=new URLSearchParams(location.search).get('a')||'';
+    if(!/^(tutorstarter|hackersstarter|tutorjunior|hackers|1316reading|bricks|readinggraphy|tutorchallenger|hackersmaster)\d+(\/(exit\/?)?)?$/.test(a))return null;
+    if(String(L.getItem('vita-wn')||'').replace(/\s+/g,'')!==n)return null;
+    var X='__sh:'+n+':';function cut(k){return k.indexOf(X)===0?k.slice(X.length):null}
+    return {get length(){return L.length},key:function(i){var k=L.key(i);return k==null?null:X+k},
+      getItem:function(k){var c=cut(k);if(c!=null)return L.getItem(c);return (PK.test(k)||PP.test(k)||k.indexOf('__sh:')===0)?null:L.getItem(k)},
+      setItem:function(k,v){var c=cut(k);if(c!=null)L.setItem(c,v);else if(!(PK.test(k)||PP.test(k)||k.indexOf('__sh:')===0))L.setItem(k,v)},
+      removeItem:function(k){var c=cut(k);if(c!=null)L.removeItem(c);else if(!(PK.test(k)||PP.test(k)||k.indexOf('__sh:')===0))L.removeItem(k)}}
+  }
+  window.__vdirCore=Core;window.__vdirShared=shared;
   if(window.__vdirTest)return;
   var V='https://www.gstatic.com/firebasejs/10.14.1/';
   function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -48,7 +64,8 @@
     function use(app){var auth=U.getAuth(app),db=F.getFirestore(app);
     U.onAuthStateChanged(auth,function(u){
       if(!u||started)return;var n=who(u.email);if(!n)return;started=true;
-      var C=Core(localStorage,u.uid,n),ref=F.doc(db,'vprog',u.uid),SS=window.sessionStorage;
+      var LL=shared(localStorage,n);if(!LL)return;if(LL!==localStorage&&LL.getItem('vita-own')!==u.uid){LL.setItem('vita-own',u.uid);LL.setItem('vita-lt','0')}
+      var C=Core(LL,u.uid,n),ref=F.doc(db,'vprog',u.uid),SS=window.sessionStorage;
       F.getDoc(ref).then(function(sn){
         var s=sn.exists()?sn.data():null;
         if(C.pull(s)){try{if(SS.getItem('vdir-rl')!==u.uid){SS.setItem('vdir-rl',u.uid);try{var P0=Storage.prototype,os=P0.setItem;P0.setItem=function(k,v){if(this===localStorage&&C.isK(k))return;return os.apply(this,arguments)}}catch(e){}location.reload();return}}catch(e){}}
