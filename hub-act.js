@@ -6,18 +6,18 @@ import * as O from './ops.js?v=6';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function parse(s){try{return s?JSON.parse(s):{}}catch(e){return {}}}
 function fp(p){return new F.FieldPath(...p)}
-function refs(db,s){return {reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
+var MYK={my:1,myx:1,rml:1,wt:1};function mg(d,y){var Y=y&&y.exists()?y.data():{};return Object.assign({},d,{my:Y.my||[],myx:Y.myx||{},rml:Y.rml||[]},Y.wt!==undefined?{wt:Y.wt}:{})} function refs(db,s){return {my:F.doc(db,'vday',s,'days','my'),reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
 export async function commit(db,s,fn,at){var R=refs(db,s),out=null;
-  await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),now=at||Date.now(),D=g.data(),m=parse(v.exists()?v.data().m:''),o=fn(D,m,now),u=O.undoOf(D,m,o),ar=[];
-    o.P.forEach(function(x){ar.push(fp(x[0]),x[1]===undefined?F.deleteField():x[1])});if((o.rmw||[]).length)ar.push('my',F.arrayRemove(...o.rmw));
+  await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),y=await tx.get(R.my),now=at||Date.now(),D=g.exists()?mg(g.data(),y):g.data(),m=parse(v.exists()?v.data().m:''),o=fn(D,m,now),u=O.undoOf(D,m,o),ar=[],am=[];
+    o.P.forEach(function(x){(MYK[x[0][0]]?am:ar).push(fp(x[0]),x[1]===undefined?F.deleteField():x[1])});if((o.rmw||[]).length)am.push('my',F.arrayRemove(...o.rmw));
     if(o.vk){var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}if(!Array.isArray(rs))rs=[];u.v.id=String(now);delete m[o.vk];rs.push({k:o.vk,id:String(now)});m.__rs=JSON.stringify(rs.slice(-60))}
-    if(ar.length)tx.update(R.reg,...ar);if(o.vk)tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)});out=o.l});return out}
+    if(ar.length)tx.update(R.reg,...ar);if(am.length){if(!y.exists())tx.set(R.my,{t:now});tx.update(R.my,...am)}if(o.vk)tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)});out=o.l});return out}
 export async function undo(db,s){var R=refs(db,s),l='';
-  await F.runTransaction(db,async function(tx){var q=await tx.get(R.un);if(!q.exists())throw new Error('none');var u=parse(q.data().j),g=await tx.get(R.reg),v=u.v?await tx.get(R.vmm):null,D=g.data(),ar=[];l=u.l;
-    (u.p||[]).forEach(function(x){if(!O.same(O.get(D,x.p),x.a))throw new Error('changed');ar.push(fp(x.p),x.b===undefined?F.deleteField():x.b)});
-    if((u.w||[]).length)ar.push('my',F.arrayUnion(...u.w));
+  await F.runTransaction(db,async function(tx){var q=await tx.get(R.un);if(!q.exists())throw new Error('none');var u=parse(q.data().j),g=await tx.get(R.reg),v=u.v?await tx.get(R.vmm):null,y=await tx.get(R.my),D=g.exists()?mg(g.data(),y):g.data(),ar=[],am=[];l=u.l;
+    (u.p||[]).forEach(function(x){if(!O.same(O.get(D,x.p),x.a))throw new Error('changed');(MYK[x.p[0]]?am:ar).push(fp(x.p),x.b===undefined?F.deleteField():x.b)});
+    if((u.w||[]).length)am.push('my',F.arrayUnion(...u.w));
     if(u.v){var m=parse(v.exists()?v.data().m:'');if(m[u.v.k]!==undefined)throw new Error('changed');m[u.v.k]=u.v.b;var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}m.__rs=JSON.stringify(rs.filter(function(z){return z.id!==u.v.id}));tx.set(R.vmm,{m:JSON.stringify(m),t:Date.now()})}
-    if(ar.length)tx.update(R.reg,...ar);tx.delete(R.un)});return l}
+    if(ar.length)tx.update(R.reg,...ar);if(am.length){if(!y.exists())tx.set(R.my,{t:Date.now()});tx.update(R.my,...am)}tx.delete(R.un)});return l}
 
 export default function(C){
   var box=null,S='',K=0,H=null,D=null,M={},T=C.today,pend=0,Q=Promise.resolve(),off=null,X=0,Y=0,hush=0,tm=0,UN=null;
@@ -29,11 +29,11 @@ export default function(C){
   /* 학생을 열 때: 기록을 계속 지켜본다(학생이 풀면 화면도 따라 바뀐다) */
   function watch(s){if(off){off();off=null}close();clearTimeout(tm);hush=0;UN=null;S=s;D=null;M={};if(!s)return;var R=refs(C.db,s);
     F.getDoc(R.vmm).then(function(x){if(S===s)M=parse(x.exists()?x.data().m:'')}).catch(function(){});
-    off=F.onSnapshot(R.reg,function(x){if(S!==s||pend||Date.now()<hush)return;var first=!D;D=x.exists()?x.data():null;if(D)C.paint(s,D,first)},function(){})}
+    var ys=null,oA=F.onSnapshot(R.my,function(y){ys=y;if(S!==s||pend||Date.now()<hush||!D)return;D=mg(D,ys);C.paint(s,D)},function(){}),oB=F.onSnapshot(R.reg,function(x){if(S!==s||pend||Date.now()<hush)return;var first=!D;D=x.exists()?mg(x.data(),ys):null;if(D)C.paint(s,D,first)},function(){});off=function(){oA();oB()}}
   function run(fn){var s=S,o,at=Date.now();try{o=fn(D,M,at)}catch(e){show(head(' ')+'<div class="e">'+(e.message==='gone'?'이미 비워진 기록입니다':e.message==='none'?'바꿀 날짜가 없습니다':'적용하지 못했습니다')+'</div><div class="g">'+b('x','닫기')+'</div>');return}
     var m2=M;if(o.vk){m2=Object.assign({},M);delete m2[o.vk]}UN={D:D,M:M};D=O.apply(D,o);M=m2;close();C.paint(s,D);C.say(o.l);C.undoBtn(o.l);queue(s,function(){return commit(C.db,s,fn,at)},'저장하지 못해 되돌렸습니다: '+o.l)}
   /* 저장 직후에는 Firebase 가 잠깐 예전 내용을 줄 수 있다. 그동안은 누른 결과를 그대로 보여 주고, 조금 뒤 서버 원본을 직접 읽어 맞춘다 */
-  function truth(s){var R=refs(C.db,s);return Promise.all([F.getDocFromServer(R.reg),F.getDocFromServer(R.vmm)]).then(function(a){if(pend||S!==s)return;hush=0;var N=a[0].data();M=parse(a[1].exists()?a[1].data().m:'');if(!O.same(N,D)){D=N;C.paint(s,D)}})}
+  function truth(s){var R=refs(C.db,s);return Promise.all([F.getDocFromServer(R.reg),F.getDocFromServer(R.vmm),F.getDocFromServer(R.my)]).then(function(a){if(pend||S!==s)return;hush=0;var N=a[0].exists()?mg(a[0].data(),a[2]):a[0].data();M=parse(a[1].exists()?a[1].data().m:'');if(!O.same(N,D)){D=N;C.paint(s,D)}})}
   function queue(s,job,bad,now){pend++;clearTimeout(tm);C.busy(true);Q=Q.then(job).then(function(){return null},function(e){return e||new Error('x')}).then(function(err){pend--;C.busy(!!pend,err);if(err)C.say(typeof bad==='function'?bad(err):bad);if(pend||S!==s)return;
       if(!err&&!now){hush=Date.now()+2500;tm=setTimeout(function(){truth(s).catch(function(){hush=0})},1800);return}
       UN=null;hush=Date.now()+2500;return truth(s).then(function(){return err?last(s).then(function(l){if(S===s)C.undoBtn(l?l.l:'')}):null}).catch(function(){hush=0})});return Q}
