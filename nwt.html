@@ -59,7 +59,7 @@ button{font-family:inherit;cursor:pointer}
 (function(){
 var qs=new URLSearchParams(location.search);
 var G='https://www.gstatic.com/firebasejs/10.14.1/',CFG={apiKey:"AIzaSyC88G-OjMJOqVqnIVqunzh7fvk91wtKKnA",authDomain:"h-roadmap.firebaseapp.com",projectId:"h-roadmap",appId:"1:575520405083:web:b9f40b64cb0ae3d1a9317e"};
-var SID=qs.get('s')||'',RO=false,UID='',REF=null,F=null,D={},PEND=0,RETRY=false;
+var SID=qs.get('s')||'',RO=false,UID='',REF=null,F=null,D={},PEND=0,RETRY=false;var REFM=null;
 function conn(){
  return Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]).then(function(M){
   var A=M[0],U=M[1];F=M[2];
@@ -68,11 +68,11 @@ function conn(){
   if(!SID)return who('vita').then(function(a){if(!a){location.replace('index.html');return null}UID=au0(a);return a});
   return who('hwfs').then(function(a){return a||who('vroom')}).then(function(a){if(!a)throw new Error('teacher');RO=true;UID=SID;return a});
   function au0(a){return U.getAuth(a).currentUser.uid}
- }).then(function(a){if(!a)return null;REF=F.doc(F.getFirestore(a),'vday',UID,'days','reg');return REF})}
-function load(){return conn().then(function(r){if(!r)return false;return F.getDoc(r).then(function(s){D=s.exists()?s.data():{};return true})})}
-function fresh(){return F.getDoc(REF).then(function(s){return s.exists()?s.data():{}},function(){return D})}
+ }).then(function(a){if(!a)return null;REF=F.doc(F.getFirestore(a),'vday',UID,'days','reg');REFM=F.doc(F.getFirestore(a),'vday',UID,'days','my');return REF})}
+function myMerge(d){return F.getDoc(REFM).then(function(m){var x=m.exists()?m.data():{};d.myx=x.myx||{};d.my=x.my||[];if(!m.exists()&&!RO)return F.setDoc(REFM,{},{merge:true}).then(function(){return d},function(){return d});return d})} function load(){return conn().then(function(r){if(!r)return false;return F.getDoc(r).then(function(s){D=s.exists()?s.data():{};return myMerge(D).then(function(){return true})})})}
+function fresh(){return F.getDoc(REF).then(function(s){return myMerge(s.exists()?s.data():{})}).catch(function(){return D})}
 function ind(){var e=document.getElementById('sv');if(!e)return;if(PEND>0&&RETRY){e.textContent='저장 안 됨 · 연결되면 다시 저장합니다';e.style.display='block'}else{e.style.display='none';if(!PEND)RETRY=false}}
-function wr(args){if(RO||!REF)return;PEND++;(function send(n){F.updateDoc.apply(null,[REF].concat(args)).then(function(){PEND--;ind()},function(){RETRY=true;ind();if(n<6)setTimeout(function(){send(n+1)},1500*(n+1));else{PEND--;ind()}})})(0)}
+function wr(args,rf){if(RO||!REF)return;PEND++;(function send(n){F.updateDoc.apply(null,[rf||REF].concat(args)).then(function(){PEND--;ind()},function(){RETRY=true;ind();if(n<6)setTimeout(function(){send(n+1)},1500*(n+1));else{PEND--;ind()}})})(0)}
 function flush(cb){var t0=Date.now();(function w(){if(!PEND||Date.now()-t0>4000)cb();else setTimeout(w,100)})()}
 var T=+qs.get('t')||0,N=22,W=(NWT.R[T-1]||[]).map(function(i){var x=NWT.ALL[i];return {w:x.w,m:x.m,s:x.s,r:T>18?2:1}}),NWF={},NWC={},NWB={},KEPT={};
 var $=function(i){return document.getElementById(i)};
@@ -112,8 +112,8 @@ function star(w,btn){
  var r=raw(w),now=Date.now(),on=!KEPT[r];
  if(on){KEPT[r]=1;var mx=(D.myx||(D.myx={}));var a=['t',now,'my',F.arrayUnion(r),new F.FieldPath('myx',r,'st'),1];
   if(!mx[r]||mx[r].at==null){a.push(new F.FieldPath('myx',r,'src'),'N',new F.FieldPath('myx',r,'at'),now);(mx[r]=mx[r]||{}).at=now}
-  (mx[r]=mx[r]||{}).st=1;wr(a)}
- else{delete KEPT[r];if(D.myx&&D.myx[r])D.myx[r].st=0;wr(['t',now,new F.FieldPath('myx',r,'st'),0])}
+  (mx[r]=mx[r]||{}).st=1;wr(a,REFM)}
+ else{delete KEPT[r];if(D.myx&&D.myx[r])D.myx[r].st=0;wr(['t',now,new F.FieldPath('myx',r,'st'),0],REFM)}
  btn.textContent=on?'★':'☆';btn.classList.toggle('on',on)}
 
 function teacher(){
@@ -157,7 +157,7 @@ function end(){
   wl.forEach(function(w){var raw=w.w+'||'+w.m;raws.push(raw);if(!my[raw]||my[raw].at==null){ma.push(new F.FieldPath('myx',raw,'src'),'N',new F.FieldPath('myx',raw,'at'),now)}
    var o={m:w.m,s:(NWC[w.w]&&NWC[w.w].s)||('N'+T),at:now};NWC[w.w]=o;args.push(new F.FieldPath('nxc',w.w),o)});
   if(raws.length)ma.push('my',F.arrayUnion.apply(null,raws));
-  if(ma.length>2)wr(ma);
+  if(ma.length>2)wr(ma,REFM);
   if(args.length>2)wr(args)})}
 document.addEventListener('click',function(e){var t=e.target;
  if(RO||!REF)return;
