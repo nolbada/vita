@@ -91,7 +91,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('button');i
 var CK=false,AC=false,CL='';
 async function clone(){var id=SEL;if(!id||id==='vedsample')return;var b=$('cl');b.textContent='복사 중';
 try{var sn=await getDoc(doc(db,'vday',id,'days','reg'));var x=sn.data()||{},u={t:Date.now()};
-['vac','done','hc'].forEach(function(k){u[k]=x[k]===undefined?deleteField():x[k]});var ys=await getDoc(doc(db,'vday',id,'days','my')),yx=ys.exists()?ys.data():{},um={t:Date.now()};['my','myx','rml','wt'].forEach(function(k){if(yx[k]!==undefined)um[k]=yx[k]});await setDoc(doc(db,'vday','vedsample','days','my'),um);
+['vac','done','hc'].forEach(function(k){u[k]=x[k]===undefined?deleteField():x[k]});var ys=await getDoc(doc(db,'vday',id,'days','my')),yx=ys.exists()?ys.data():x,um={t:Date.now()};['my','myx','rml','wt'].forEach(function(k){if(yx[k]!==undefined)um[k]=yx[k]});await setDoc(doc(db,'vday','vedsample','days','my'),um);
 var s=ST.filter(function(z){return z.id===id})[0];if(u.vac&&u.vac.name!==undefined)u.vac=Object.assign({},u.vac,{name:s.name+' (체험)'});
 await updateDoc(doc(db,'vday','vedsample','days','reg'),u);CL=s.name;AC=true;b.textContent='체험';
 if(SEL==='vedsample'){$('phone').dataset.id='';show()}else location.hash='#vedsample'}

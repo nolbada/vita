@@ -70,6 +70,6 @@ export default {
   open:function(r){var q='?s='+encodeURIComponent(r.u);return {v:'vac.html'+q,e:'vacedit.html'+q}},
   load:async function(c){
     var m=await c.getDoc(c.doc(c.db,'hw_c','master'));var all=(JSON.parse(m.data().j).s||[]);
-    var out=await Promise.all(all.map(function(s){return c.getDoc(c.doc(c.db,'vday',s.id,'days','reg')).then(function(sn){if(!sn.exists())return null;var R=sn.data();if(!R||!R.vac||!R.vac.s)return null;return c.getDoc(c.doc(c.db,'vday',s.id,'days','my')).then(function(y){var Y=y.exists()?y.data():{};R.my=Y.my||[];R.myx=Y.myx||{};return calc(s,R)},function(){R.my=[];R.myx={};return calc(s,R)})}).catch(function(){return null})}));
+    var out=await Promise.all(all.map(function(s){return c.getDoc(c.doc(c.db,'vday',s.id,'days','reg')).then(function(sn){if(!sn.exists())return null;var R=sn.data();if(!R||!R.vac||!R.vac.s)return null;return c.getDoc(c.doc(c.db,'vday',s.id,'days','my')).then(function(y){if(y.exists()){var Y=y.data();R.my=Y.my||[];R.myx=Y.myx||{}}return calc(s,R)},function(){return calc(s,R)})}).catch(function(){return null})}));
     return out.filter(Boolean)}
 }

@@ -729,7 +729,7 @@ function stuOpen(s){SUN.forEach(function(f){try{f()}catch(e){}});SUN=[];SU={s:s,
   SUN.push(onSnapshot(doc(db,'vday',s.id,'days',k),function(sn){DATA[s.id]=sn.exists()?sn.data():null;stuDraw()},function(){DATA[s.id]=null;stuDraw()}));
   SUN.push(onSnapshot(doc(db,'vboard',isoToday()+'|'+s.name),function(b){BDT[s.id]=bdParse(b);stuDraw()},function(){BDT[s.id]={};stuDraw()}));
   ['reg','fri','mkp'].forEach(function(d){getDoc(doc(db,'vday',s.id,'days',d)).then(function(sn){SU.docs[d]=sn.exists()?sn.data():null;stuDraw()}).catch(function(){SU.docs[d]=null})});
-  SUN.push(onSnapshot(doc(db,'vday',s.id,'days','my'),function(y){if(SU&&SU.s.id===s.id){SU.my=y.exists()?y.data():{};if(SU.reg){SU.reg=myMg(SU.reg,SU.my);stuDraw()}}},function(){}));SUN.push(onSnapshot(doc(db,'vday',s.id,'days','reg'),function(sn){if(SU&&SU.s.id===s.id){SU.reg=sn.exists()?myMg(sn.data(),SU.my):null;stuDraw()}},function(){}));
+  SUN.push(onSnapshot(doc(db,'vday',s.id,'days','my'),function(y){if(SU&&SU.s.id===s.id){SU.my=y.exists()?y.data():null;if(SU.reg){SU.reg=myMg(SU.reg,SU.my);stuDraw()}}},function(){}));SUN.push(onSnapshot(doc(db,'vday',s.id,'days','reg'),function(sn){if(SU&&SU.s.id===s.id){SU.reg=sn.exists()?myMg(sn.data(),SU.my):null;stuDraw()}},function(){}));
   getDoc(doc(db,'vmm',s.id)).then(function(sn){if(SU&&SU.s.id===s.id){SU.vmm=sn.exists()?sn.data():null;stuDraw()}}).catch(function(){});
   wnGo(s);
   stuDraw()}
@@ -822,7 +822,7 @@ var mgs=(SU&&SU.mg)||[];if(mgs.length){o+='<div class="sg" style="margin:8px 0 4
 if(!(done||ex.length||star||rv||mm.length||mgs.length))o+='<div class="sg">아직 올라온 앱 기록 없음</div>';
 if(d.t)o+='<div class="sg" style="margin-top:6px">마지막 올라온 때 '+hd(d.t,1)+'</div>';
 return o+'</div>'}
-function myMg(d,Y){Y=Y||{};return Object.assign({},d,{my:Y.my||[],myx:Y.myx||{},rml:Y.rml||[]})} function myHtml(s){var r=SU&&SU.reg;if(!r||!(r.my||[]).length)return '';var x=r.myx||{},G={},O=[];
+function myMg(d,Y){if(!Y)return d;return Object.assign({},d,{my:Y.my||[],myx:Y.myx||{},rml:Y.rml||[]})} function myHtml(s){var r=SU&&SU.reg;if(!r||!(r.my||[]).length)return '';var x=r.myx||{},G={},O=[];
 r.my.forEach(function(raw,ix){var p=String(raw).split('||'),m=x[raw]||{},k=p[0].toLowerCase(),d=m.d||[],e={sc:(function(x){var M={dv:'D',D:'D',sj:'S',S:'S',mm:'M',mt:'M',M:'M',T:'T'};return M[x.src]||((x.s&&x.s.length)||(x.a&&x.a.length)?'D':'')})(m),at:m.at||0,n:m.n!=null?m.n:d.length,w:m.w||0,last:d.length?d[d.length-1]:'',kp:!!m.kp,out:!!m.out,k:p[1]||m.m||'',mk:m.mk||{},mc:m.mc||{}};if(!G[k]){G[k]={w:p[0],es:[],ix:ix};O.push(G[k])}G[k].es.push(e)});
 O=O.filter(function(g){return g.es.some(function(e){return !e.out})});
 var allN=O.length,oldN=0,tw=(r.vac&&r.vac.tw)?new Date(r.vac.tw+'T00:00:00+09:00').getTime():0;if(tw>0){O=O.filter(function(g){return g.es.some(function(e){return !e.out&&e.at>=tw})});oldN=allN-O.length}

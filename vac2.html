@@ -236,7 +236,7 @@ async function stampMy(){try{var my=R.my||[],mx=R.myx||{},fl=mx._v,now=Date.now(
     await updateDoc.apply(null,[doc(DB,'vday',uid,'days','my')].concat(args))}
   R.myx=R.myx||{};un.forEach(function(r){R.myx[r]=R.myx[r]||{};R.myx[r].at=val});if(!fl)R.myx._v=now}catch(e){}}
 async function boot(){
-  try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{};try{var s2=await getDoc(doc(DB,'vday',uid,'days','my')),m2=s2.exists()?s2.data():{};R.my=m2.my||[];R.myx=m2.myx||{};R.rml=m2.rml||[];if(m2.wt!==undefined)R.wt=m2.wt}catch(e2){}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
+  try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{};try{var s2=await getDoc(doc(DB,'vday',uid,'days','my')),m2=s2.exists()?s2.data():null;if(m2){R.my=m2.my||[];R.myx=m2.myx||{};R.rml=m2.rml||[];if(m2.wt!==undefined)R.wt=m2.wt}}catch(e2){}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
   V=R.vac;
   if(!V){if(MODE==='s'){location.replace('index.html?std=1');return}$('p1').innerHTML='<div class="msg">이 학생은 방학형 계획이 없습니다</div>';return}
   R.done=R.done||{};R.hc=R.hc||{};mgFill().then(function(){try{sqRes()}catch(e){}try{render()}catch(e){}});

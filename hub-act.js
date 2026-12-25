@@ -6,18 +6,18 @@ import * as O from './ops.js?v=6';
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function parse(s){try{return s?JSON.parse(s):{}}catch(e){return {}}}
 function fp(p){return new F.FieldPath(...p)}
-var MYK={my:1,myx:1,rml:1,wt:1};function mg(d,y){var Y=y&&y.exists()?y.data():{};return Object.assign({},d,{my:Y.my||[],myx:Y.myx||{},rml:Y.rml||[]},Y.wt!==undefined?{wt:Y.wt}:{})} function refs(db,s){return {my:F.doc(db,'vday',s,'days','my'),reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
+var MYK={my:1,myx:1,rml:1,wt:1};function pk(d){var o={t:Date.now()};d=d||{};['my','myx','rml','wt'].forEach(function(k){if(d[k]!==undefined)o[k]=d[k]});return o} function mg(d,y){if(!y||!y.exists())return d;var Y=y.data();return Object.assign({},d,{my:Y.my||[],myx:Y.myx||{},rml:Y.rml||[]},Y.wt!==undefined?{wt:Y.wt}:{})} function refs(db,s){return {my:F.doc(db,'vday',s,'days','my'),reg:F.doc(db,'vday',s,'days','reg'),vmm:F.doc(db,'vmm',s),un:F.doc(db,'vday',s,'days','undo')}}
 export async function commit(db,s,fn,at){var R=refs(db,s),out=null;
   await F.runTransaction(db,async function(tx){var g=await tx.get(R.reg),v=await tx.get(R.vmm),y=await tx.get(R.my),now=at||Date.now(),D=g.exists()?mg(g.data(),y):g.data(),m=parse(v.exists()?v.data().m:''),o=fn(D,m,now),u=O.undoOf(D,m,o),ar=[],am=[];
     o.P.forEach(function(x){(MYK[x[0][0]]?am:ar).push(fp(x[0]),x[1]===undefined?F.deleteField():x[1])});if((o.rmw||[]).length)am.push('my',F.arrayRemove(...o.rmw));
     if(o.vk){var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}if(!Array.isArray(rs))rs=[];u.v.id=String(now);delete m[o.vk];rs.push({k:o.vk,id:String(now)});m.__rs=JSON.stringify(rs.slice(-60))}
-    if(ar.length)tx.update(R.reg,...ar);if(am.length){if(!y.exists())tx.set(R.my,{t:now});tx.update(R.my,...am)}if(o.vk)tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)});out=o.l});return out}
+    if(ar.length)tx.update(R.reg,...ar);if(am.length){if(!y.exists())tx.set(R.my,pk(g.data()));tx.update(R.my,...am)}if(o.vk)tx.set(R.vmm,{m:JSON.stringify(m),t:now});tx.set(R.un,{at:now,j:JSON.stringify(u)});out=o.l});return out}
 export async function undo(db,s){var R=refs(db,s),l='';
   await F.runTransaction(db,async function(tx){var q=await tx.get(R.un);if(!q.exists())throw new Error('none');var u=parse(q.data().j),g=await tx.get(R.reg),v=u.v?await tx.get(R.vmm):null,y=await tx.get(R.my),D=g.exists()?mg(g.data(),y):g.data(),ar=[],am=[];l=u.l;
     (u.p||[]).forEach(function(x){if(!O.same(O.get(D,x.p),x.a))throw new Error('changed');(MYK[x.p[0]]?am:ar).push(fp(x.p),x.b===undefined?F.deleteField():x.b)});
     if((u.w||[]).length)am.push('my',F.arrayUnion(...u.w));
     if(u.v){var m=parse(v.exists()?v.data().m:'');if(m[u.v.k]!==undefined)throw new Error('changed');m[u.v.k]=u.v.b;var rs=[];try{rs=JSON.parse(m.__rs||'[]')}catch(e){}m.__rs=JSON.stringify(rs.filter(function(z){return z.id!==u.v.id}));tx.set(R.vmm,{m:JSON.stringify(m),t:Date.now()})}
-    if(ar.length)tx.update(R.reg,...ar);if(am.length){if(!y.exists())tx.set(R.my,{t:Date.now()});tx.update(R.my,...am)}tx.delete(R.un)});return l}
+    if(ar.length)tx.update(R.reg,...ar);if(am.length){if(!y.exists())tx.set(R.my,pk(g.data()));tx.update(R.my,...am)}tx.delete(R.un)});return l}
 
 export default function(C){
   var box=null,S='',K=0,H=null,D=null,M={},T=C.today,pend=0,Q=Promise.resolve(),off=null,X=0,Y=0,hush=0,tm=0,UN=null;
