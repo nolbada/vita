@@ -227,7 +227,7 @@ onAuthStateChanged(auth,function(u){
 });
 
 /* 나만의 단어장: 날짜 없는 단어에 담은 날(처음 확인한 시각)을 적는다. 처음 한 번은 기존 단어를 '예전'(0)으로 */
-async function stampMy(){try{var my=R.my||[],mx=R.myx||{},fl=mx._v,now=Date.now(),val=fl?now:0;
+var _bkg=null;function BKG(id){if(!_bkg)_bkg=import('/vita/bkc.js?v=1').then(function(m){return m.getter({getDoc:getDoc,doc:doc},DB,auth)}).catch(function(){return function(d){return getDoc(doc(DB,'bk',d))}});return _bkg.then(function(G){return G(id)})} async function stampMy(){try{var my=R.my||[],mx=R.myx||{},fl=mx._v,now=Date.now(),val=fl?now:0;
   var un=my.filter(function(r){return !(mx[r]&&mx[r].at!=null)});
   if(!un.length&&fl)return;
   for(var i=0;i<Math.max(1,un.length);i+=300){var part=un.slice(i,i+300),args=['t',now];
@@ -253,7 +253,7 @@ function sqRes(){if(!V||!V.sq||!V.sq.length)return;var Q=V.sq,cur=0;while(cur<Q.
   Object.keys(V.s||{}).forEach(function(d){var q=qa(d);if(!q)return;(V.s[d].it||[]).forEach(function(it){if(!it.sq)return;if(it.id==='mock')it.t='실모 '+q.n;else if(it.id==='mws')it.u='/vita/mw.html?r='+q.r+'&f=1'})});
   Object.keys(V.h||{}).forEach(function(mon){var q=qa(addD(mon,5));if(!q)return;(V.h[mon].it||[]).forEach(function(it){if(!it.sq||it.id!=='mw')return;it.t='실모 '+q.n+' · '+q.d.join(' · ')+'단어';it.u='/vita/mw.html?r='+q.r+'&f=1';it.b=q.d.map(function(x,k){return {l:String(k+1),nw:x,u:'/vita/mw.html?r='+q.r+'&d='+(k+1)+'&f=1&wk='+mon}})})})}
 function MGOK(it){return !!(it&&it.id==='mock'&&R.mgd&&R.mgd[String(it.t||'').replace(/^실모\s*/,'')])}
-async function mgFill(){R.mgd={};if(DEMO)return;try{var lim=addD(TODAY,2),nm={};(V.sq||[]).forEach(function(q){nm[q.n]=1});Object.keys(V.s||{}).forEach(function(d){if(d>lim)return;(V.s[d].it||[]).forEach(function(it){if(it.id==='mock'&&it.t)nm[String(it.t).replace(/^실모\s*/,'')]=1})});var gs={};Object.keys(nm).forEach(function(n){var q=/^고(\d)\s+(\d+년\d+월)/.exec(n);if(q)(gs[q[1]]=gs[q[1]]||[]).push([n,q[2]])});for(var g in gs){var d=await getDoc(doc(DB,'bk','app-mogo-real__g'+g+'__0'));if(!d.exists())continue;var m=/var YM=(\{[^}]*\});/.exec(d.data().j||'');if(!m)continue;var ym=JSON.parse(m[1].replace(/'/g,'"'));for(var z of gs[g]){var c=Object.keys(ym).filter(function(k){return ym[k]===z[1]})[0];if(!c)continue;var x=await getDoc(doc(DB,'mg_in',uid+'_'+c));if(x.exists())R.mgd[z[0]]=1}}}catch(e){}}
+async function mgFill(){R.mgd={};if(DEMO)return;try{var lim=addD(TODAY,2),nm={};(V.sq||[]).forEach(function(q){nm[q.n]=1});Object.keys(V.s||{}).forEach(function(d){if(d>lim)return;(V.s[d].it||[]).forEach(function(it){if(it.id==='mock'&&it.t)nm[String(it.t).replace(/^실모\s*/,'')]=1})});var gs={};Object.keys(nm).forEach(function(n){var q=/^고(\d)\s+(\d+년\d+월)/.exec(n);if(q)(gs[q[1]]=gs[q[1]]||[]).push([n,q[2]])});for(var g in gs){var d=await BKG('app-mogo-real__g'+g+'__0');if(!d.exists())continue;var m=/var YM=(\{[^}]*\});/.exec(d.data().j||'');if(!m)continue;var ym=JSON.parse(m[1].replace(/'/g,'"'));for(var z of gs[g]){var c=Object.keys(ym).filter(function(k){return ym[k]===z[1]})[0];if(!c)continue;var x=await getDoc(doc(DB,'mg_in',uid+'_'+c));if(x.exists())R.mgd[z[0]]=1}}}catch(e){}}
 function skey(n,i){return 1000+n*10+i}
 function offOf(d){var r=null;(V.off||[]).forEach(function(o){if(o.d===d)r=o});return r}
 var WOFF=0;function CMR(){return monOf(V&&V.start&&TODAY<V.start?V.start:TODAY)}function CM(){return addD(CMR(),7*WOFF)} function weekDates(){var m=CM(),o=[],ix={mon:0,tue:1,wed:2,thu:3,fri:4,sat:5};(V.days||[]).forEach(function(k){var d=addD(m,ix[k]);if(d>=V.start&&d<=V.end)o.push(d)});return o}
