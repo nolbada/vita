@@ -3,6 +3,7 @@
    - 저장 자리: vprog/<학생ID> 의 m 안 "nj|<고유번호>" = {s:{번호:횟수},o:{번호:1}}. s 는 누른 횟수라 홀수면 별표, 짝수면 해제.
      큰 수가 이기므로 두 기기에서 따로 눌러도, 다른 앱이 쓰는 합치기(숫자는 큰 값)를 거쳐도 어긋나지 않는다.
    - m 의 다른 기록과 t(다른 앱이 새 기록인지 보는 시각)는 건드리지 않는다. 문서가 없으면 t:0 으로 만든다.
+   - 문제 풀이(QZ·GM)는 누를 때마다 기록이 바뀌므로 계정 저장을 5분에 한 번 이하로 묶는다(화면을 나가거나 가릴 때, 회차를 마칠 때는 바로 저장).
    - 기기에는 누르는 즉시, 계정에는 1분에 한 번 이하 + 화면을 나갈 때 묶어서 올린다(기록 문서를 통째로 받는 횟수 = 요금을 줄이려고).
    - 선생님 미리보기(?t=1)와 학생이 아닌 로그인에서는 저장하지 않는다. */
 var V='https://www.gstatic.com/firebasejs/10.14.1/';
@@ -15,7 +16,7 @@ export async function student(A,U){var L=[];try{L.push(A.getApp('vita'))}catch(e
   for(var i=0;i<L.length;i++){var au=U.getAuth(L[i]);await au.authStateReady();var u=au.currentUser;if(u&&/@vita\.local$/i.test(u.email||''))return {u:u,app:L[i]}}return null}
 export async function store(A,U,F,id){
   var w=await student(A,U);if(!w)return null;
-  var db=F.getFirestore(w.app),rf=F.doc(db,'vprog',w.u.uid),key='nj|'+id,LK='njl|'+w.u.uid+'|'+id,C={s:{},o:{}},tm=0,busy=null,again=false,dirty=false,WAIT=window.__njWait||60000;
+  var db=F.getFirestore(w.app),rf=F.doc(db,'vprog',w.u.uid),key='nj|'+id,LK='njl|'+w.u.uid+'|'+id,C={s:{},o:{}},tm=0,busy=null,again=false,dirty=false,WAIT=window.__njWait||(/-(QZ|GM)-/.test(id)?300000:60000);
   function loc(){try{return parse(localStorage.getItem(LK))||{}}catch(e){return {}}}
   function keep(){try{localStorage.setItem(LK,JSON.stringify(C))}catch(e){}}
   function put(){clearTimeout(tm);tm=0;if(busy){again=true;return busy}dirty=false;var sent=C;
