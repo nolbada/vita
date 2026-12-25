@@ -1,7 +1,7 @@
 /* 내신 구슬 "정답·해설(AN)" 공용 화면. 내용은 window.AN 에만 있다.
-   AN={v:1,id,nm,les,pub,g,s:[{k:'pre',nm:'PRE-STEP',P:{},Q:[..]}..]}  기록: window.VITA_STORE load/save, 번호 = 칸*100+문항 (star=틀린 번호, seen=연 해설) */
+   AN={v:1,id,nm,les,pub,g,s:[{k:'pre',nm:'PRE-STEP',P:{},Q:[..]}..]}  기록: window.VITA_STORE load/save, 번호 = 칸*100+문항 (star=틀린 번호, seen=연 해설). 주소 뒤 &s=1|2|3 을 붙이면 PRE-STEP | 1회 | 2회 하나만 열린다. */
 (function(){
-var D=document,W=window,O=W.AN,NO='①②③④⑤⑥',tab=0,MK=false,ON=false,ST={seen:{},star:{}},store=W.VITA_STORE||{load:function(){return Promise.resolve(null)},save:function(){}};
+var D=document,W=window,O=W.AN,NO='①②③④⑤⑥',one=(/[?&]s=([1-9])(&|$)/.exec(location.search)||[])[1],tab=one&&O.s[one-1]?one-1:0,MK=false,ON=false,ST={seen:{},star:{}},store=W.VITA_STORE||{load:function(){return Promise.resolve(null)},save:function(){}};
 var s=D.createElement('style');s.textContent=
 '*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}:root{--a:#7d2a44;--ink:#1a1f2e;--sub:#6c7486;--line:#dde0e8}'+
 'body{font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,sans-serif;background:#f4f3f6;color:var(--ink);font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:left}'+
@@ -31,7 +31,7 @@ function card(q){var S=O.s[tab],p=q.p&&S.P[q.p],o=q.o||[],a=q.a||[];
  return h+'</div>'}
 function chip(q){var a=q.a||[],l=!a.length;return '<button id="k'+q.n+'" data-k="'+q.n+'" class="'+(l?'l':'')+(ST.star[nn(q)]?' x':'')+'"><b>'+q.n+'</b><span>'+(l?e(q.ans):a.map(function(i){return NO[i]}).join(' '))+'</span></button>'}
 function draw(){var S=O.s[tab],L=S.Q.filter(function(q){return !ON||ST.star[nn(q)]});
- D.getElementById('tb').innerHTML=O.s.map(function(x,i){return '<button data-t="'+i+'" class="'+(i===tab?'on':'')+'">'+e(x.nm)+'</button>'}).join('');
+ D.getElementById('tb').innerHTML=O.s.map(function(x,i){return one&&i!==tab?'':'<button data-t="'+i+'" class="'+(i===tab?'on':'')+'">'+e(x.nm)+'</button>'}).join('');
  D.getElementById('bd').innerHTML='<div class="tl"><h2>빠른정답</h2><button id="mk" class="'+(MK?'on':'')+'">틀린 번호 표시</button><button id="on" class="'+(ON?'on':'')+'">틀린 것만</button></div><div class="qa">'+S.Q.map(chip).join('')+'</div><div class="tl"><h2>해설</h2></div>'+(L.length?L.map(card).join(''):'<div class="e">표시한 번호 없음</div>')}
 function mark(n){var q=O.s[tab].Q.filter(function(x){return x.n==n})[0],i=nn(q),c;if(ST.star[i])delete ST.star[i];else ST.star[i]=1;store.save(ST);c=!!ST.star[i];D.getElementById('k'+n).classList.toggle('x',c);if(ON)draw();else{var y=D.getElementById('q'+n);if(y)y.classList.toggle('x',c)}}
 D.body.insertAdjacentHTML('beforeend','<div class="hero"><div class="w"><small>2022 개정 | '+e(O.g)+' '+e(O.pub)+'</small><h1>'+O.les+'과 예상문제 답지</h1></div></div><div class="bar"><div class="w tb" id="tb"></div></div><div class="w" id="bd"></div><div class="id">'+e(O.id)+'</div><button id="up">빠른정답</button>');
