@@ -308,7 +308,7 @@ function info(id){
   var ls=0;if(OFF){rows.forEach(function(r){if(r.at>=dayStart()&&r.at>ls)ls=r.at})}else if(x.t&&x.t>=dayStart())ls=x.t;return {rows:rows,rq:rq,dn:dn,last:ls};
 }
 /* 다음 학기 10문제 채점 결과가 오늘의 학습 기록에 들어와 있으면 점수 요약·해설 보관 자리로 정리한다(vita/prebox.js). 이미 읽은 내용을 쓰므로 추가 읽기는 거의 없다. 점수는 숙제검사 화면에서 본다 */
-var PBX=null;function preSort(id){var x=DATA[id];if(dkey()!=='reg'||!x||!x.pre||!Object.keys(x.pre).length)return;
+var PBX=null,DVB=null;function preSort(id){var x=DATA[id];if(dkey()!=='reg'||!x)return;if(x.dvt&&Object.keys(x.dvt).length){DVB=DVB||Promise.all([import('/vita/dvtbox.js?v=1'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]).then(function(m){return m[0].make(m[1],db)});DVB.then(function(p){return p.sync(id,x)}).catch(function(){})}if(!x.pre||!Object.keys(x.pre).length)return;
   PBX=PBX||Promise.all([import('/vita/prebox.js?v=2'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]).then(function(m){return m[0].make(m[1],db)});
   PBX.then(function(p){return p.sync(id,x)}).catch(function(){})}
 function unsub(){UN.forEach(function(f){try{f()}catch(e){}});UN=[];Object.keys(FS).forEach(function(k){try{FS[k]()}catch(e){}});FS={};Object.keys(FB).forEach(function(k){try{FB[k]()}catch(e){}});FB={};DATA={};BDT={}}
