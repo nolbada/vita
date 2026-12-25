@@ -233,13 +233,13 @@ async function stampMy(){try{var my=R.my||[],mx=R.myx||{},fl=mx._v,now=Date.now(
   for(var i=0;i<Math.max(1,un.length);i+=300){var part=un.slice(i,i+300),args=['t',now];
     part.forEach(function(r){args.push(new FieldPath('myx',r,'at'),val)});
     if(!fl&&i+300>=un.length)args.push(new FieldPath('myx','_v'),now);
-    await updateDoc.apply(null,[doc(DB,'vday',uid,'days','reg')].concat(args))}
+    await updateDoc.apply(null,[doc(DB,'vday',uid,'days','my')].concat(args))}
   R.myx=R.myx||{};un.forEach(function(r){R.myx[r]=R.myx[r]||{};R.myx[r].at=val});if(!fl)R.myx._v=now}catch(e){}}
 function nrm(){R.done=R.done||{};R.hc=R.hc||{};R.hw=R.hw||{};Object.keys(R.hc).forEach(function(w){var o=R.hc[w]||{};Object.keys(o).forEach(function(k){if(k.indexOf('hw_')===0){R.hw[w]=R.hw[w]||{};R.hw[w][k.slice(3)]=o[k]}})})}
 /* 숙제도 쉬는 주(선생님 보드의 쉬는 기간) */
 function hoff(wk){return (V&&V.hoff&&V.hoff[wk])||null}
 async function boot(){
-  try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
+  try{if(DEMO)R=demoData();else{var s=await getDoc(doc(DB,'vday',uid,'days','reg'));R=s.exists()?s.data():{};try{var s2=await getDoc(doc(DB,'vday',uid,'days','my')),m2=s2.exists()?s2.data():{};R.my=m2.my||[];R.myx=m2.myx||{};R.rml=m2.rml||[];if(m2.wt!==undefined)R.wt=m2.wt}catch(e2){}}}catch(e){$('p1').innerHTML='<div class="msg">불러오지 못했습니다.<br>새로고침해 주세요</div>';return}
   V=R.vac;TPO=0;
   if(MODE==='s'&&/^tch/.test(uid)&&R.tps){var tk1='';try{tk1=sessionStorage.getItem('vita-tp')||''}catch(e){}if(!tk1||tk1==='e'){location.replace('index.html');return}try{V=JSON.parse(R.tps[tk1]).vac;TPO=100000*(+tk1.slice(1))}catch(e){}}
   if(!V){if(MODE==='s'){location.replace('index.html?std=1');return}$('p1').innerHTML='<div class="msg">이 학생은 방학형 계획이 없습니다</div>';return}
