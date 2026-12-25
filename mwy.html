@@ -52,7 +52,7 @@ var A=M[0],U=M[1],F=M[2],app;try{app=A.getApp('vita')}catch(e){app=A.initializeA
 var au=U.getAuth(app);
 return au.authStateReady().then(function(){
 if(!au.currentUser){needLogin();return}
-var DBX=F.getFirestore(app);return Promise.all([F.getDoc(F.doc(DBX,'bk','app-mwy-y__0')),F.getDoc(F.doc(DBX,'bk','mwy-open-s')).catch(function(){return null})]).then(function(rr){var sn=rr[0],yoS=rr[1];
+var DBX=F.getFirestore(app);return Promise.all([import('/vita/bkc.js?v=1').then(function(m){return m.getter(F,DBX,au)('app-mwy-y__0')}).catch(function(){return F.getDoc(F.doc(DBX,'bk','app-mwy-y__0'))}),F.getDoc(F.doc(DBX,'bk','mwy-open-s')).catch(function(){return null})]).then(function(rr){var sn=rr[0],yoS=rr[1];
 if(!sn.exists()){msg('<div class="s">불러오지 못했습니다</div>');return}
 var j=JSON.parse(sn.data().j);
 var src=document.getElementById('mwsrc').textContent.replace('/*ALL*/',function(){return JSON.stringify(j.ALL)}).replace('/*ALLF*/',function(){return JSON.stringify(j.ALLF)}).replace('/*YO*/',function(){var y=[];try{if(yoS&&yoS.exists())y=JSON.parse(yoS.data().j)[au.currentUser.uid]||[]}catch(e){}return JSON.stringify(y)});
