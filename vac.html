@@ -431,7 +431,7 @@ function wordCard(){
   var mx=Math.max(1,Math.max.apply(null,P.map(function(p){return p[1]})));
   var h='<div class="nc nc2"><div class="nh"><div><b>나만의 단어장</b><small>이번 주 쌓인 단어</small></div><div class="big">'+w.live.toLocaleString('ko-KR')+'<span>개</span></div></div>';
   P.forEach(function(p){h+='<div class="wb"><i style="width:'+Math.round(p[1]/mx*100)+'%;background:'+p[2]+'"></i><span>'+p[3]+'</span><em>'+p[1].toLocaleString('ko-KR')+'</em></div>'});
-  h+='<div class="wbt"><div class="p" data-u="'+mwU()+'">복습하기</div><div class="q" data-u="'+mwU()+'">별표만 보기</div></div><div class="wl">지금까지 쌓인 단어 '+w.life.toLocaleString('ko-KR')+'개</div>'+((w.bu+w.bf)>0?'<div class="wl" style="text-align:left;line-height:1.6">밀린 단어 '+w.bu.toLocaleString('ko-KR')+'개<br>이번 주 메우기 '+w.bf+' / '+Math.min(30,w.bu+w.bf)+'</div>':'')+'</div>';
+  h+='<div class="wbt"><div class="p" data-u="'+mwU()+'">복습하기</div><div class="q" data-u="'+mwU()+'&amp;st=1">별표만 보기</div></div><div class="wl">지금까지 쌓인 단어 '+w.life.toLocaleString('ko-KR')+'개</div>'+((w.bu+w.bf)>0?'<div class="wl" style="text-align:left;line-height:1.6">밀린 단어 '+w.bu.toLocaleString('ko-KR')+'개<br>이번 주 메우기 '+w.bf+' / '+Math.min(30,w.bu+w.bf)+'</div>':'')+'</div>';
   return h}
 function acCard(){
   var w=weekDates(),m=CM(),e=addD(m,6),h='<div class="nc nc3"><div class="nh"><div><b>'+wkTxt()+' 학원</b><small>'+labw(m)+'~'+labw(e)+'</small></div></div>';
