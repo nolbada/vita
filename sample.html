@@ -154,7 +154,7 @@ details.ac[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 <header><div class="hr"><h1>VITA 라인업</h1><input id="q" type="search" placeholder="검색" autocomplete="off"></div></header>
 <div class="lay"><nav id="rail"></nav><main id="mn"></main></div>
 </div>
-<div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div><iframe id="vf" title="VITA 라인업"></iframe></div>
+<div id="vw"><div class="vb"><button id="vback">목록</button><div id="vt"></div><button id="vnew">새 창</button></div></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,setPersistence,browserLocalPersistence,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -225,20 +225,31 @@ function render(){
   h+='</div>';
   $('mn').innerHTML=h}
 
+/* 뒤로가기: 콘텐츠 → 목록 → 영역 목록 순서로 한 칸씩 돌아온다. 방문 기록 칸 = {p:영역 자리} 또는 {p:영역 자리, v:1 콘텐츠 열림}.
+   콘텐츠 칸(iframe)은 열 때마다 새로 만들고 닫을 때 없앤다(남아 있으면 뒤로가기가 빈 화면으로 간다). */
+var H0=location.pathname+location.search;
+function show_(u,t){var o=$('vf');if(o)o.remove();var f=document.createElement('iframe');f.id='vf';f.title='VITA 라인업';f.src=tUrl(u);$('vw').appendChild(f);$('vt').textContent=t||'';$('vw').classList.add('on');$('vw').dataset.u=u;$('vw').dataset.t=t||''}
+function hide_(){$('vw').classList.remove('on');var o=$('vf');if(o)o.remove()}
 function open_(u,t){
   if(u.indexOf(ORIGIN)!==0)return;
-  $('vt').textContent=t||'';$('vf').src=tUrl(u);$('vw').classList.add('on');$('vw').dataset.u=u;$('vw').dataset.t=t||'';
-  try{history.replaceState(null,'','#o='+encodeURIComponent(u)+'&n='+encodeURIComponent(t||''))}catch(e){}}
-function close_(){$('vw').classList.remove('on');$('vf').src='about:blank';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  try{history.pushState({p:PATH,v:1,sub:0},'','#o='+encodeURIComponent(u)+'&n='+encodeURIComponent(t||''))}catch(e){}
+  show_(u,t)}
+/* 콘텐츠 안에서 쪽을 옮겨 다녔으면 기록이 여러 칸이라, 목록 칸이 나올 때까지 되돌린다 */
+function unv(n){try{if(history.state&&history.state.v){if(n>8){history.replaceState({p:PATH,sub:1},'',H0);return}history.back();setTimeout(function(){if(!$('vw').classList.contains('on'))unv(n+1)},250)}}catch(e){}}
+function close_(){hide_();if(history.state&&history.state.v)unv(0);else try{history.replaceState({p:PATH},'',H0)}catch(e){}}
+window.addEventListener('popstate',function(e){var s=e.state||{};
+  if(s.v){if(!$('vw').classList.contains('on'))history.back();return}
+  hide_();PATH=s.p||[];Q='';$('q').value='';render()});
 $('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-u]');if(b)open_(b.dataset.u,b.dataset.t)});
 $('mn').addEventListener('click',function(e){var b=e.target.closest('button[data-bk]');if(b){BKSEL=b.dataset.bk;render()}});
-function goP(e){var b=e.target.closest('button[data-p]');if(!b)return;Q='';$('q').value='';try{PATH=b.dataset.p?JSON.parse(b.dataset.p):[]}catch(x){PATH=[]}render()}
+function goP(e){var b=e.target.closest('button[data-p]');if(!b)return;Q='';$('q').value='';var was=PATH.length;try{PATH=b.dataset.p?JSON.parse(b.dataset.p):[]}catch(x){PATH=[]}render();try{if(!PATH.length&&was&&history.state&&history.state.sub){history.back();return}if(PATH.length&&!was)history.pushState({p:PATH,sub:1},'',H0);else history.replaceState({p:PATH,sub:history.state&&history.state.sub},'',H0)}catch(x){}}
 $('rail').addEventListener('click',goP);$('mn').addEventListener('click',goP);
 $('q').addEventListener('input',function(){Q=this.value;render()});
 $('vback').onclick=close_;
-$('vnew').onclick=function(){var u=$('vw').dataset.u;if(u)window.open(tUrl(u),'_blank','noopener')};
+/* 새 창도 위쪽 목록 줄이 있는 이 화면으로 연다(콘텐츠만 열면 나갈 길이 없다) */
+$('vnew').onclick=function(){if($('vw').dataset.u)window.open(H0+'#o='+encodeURIComponent($('vw').dataset.u)+'&n='+encodeURIComponent($('vw').dataset.t||''),'_blank','noopener')};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('vw').classList.contains('on'))close_()});
-function fromHash(){var m=/[#&]o=([^&]*)/.exec(location.hash),n=/[#&]n=([^&]*)/.exec(location.hash);if(!m)return;try{open_(decodeURIComponent(m[1]),n?decodeURIComponent(n[1]):'')}catch(e){}}
+function fromHash(){if($('vw').classList.contains('on'))return;var m=/[#&]o=([^&]*)/.exec(location.hash),n=/[#&]n=([^&]*)/.exec(location.hash);try{if(!history.state||history.state.v)history.replaceState({p:PATH},'',H0)}catch(e){}if(!m)return;try{open_(decodeURIComponent(m[1]),n?decodeURIComponent(n[1]):'')}catch(e){}}
 /* 선생님 계정인지 확인: 선생님만 읽는 명부 문서가 열리는지로 판단. 학생 계정(@vita.local)은 들이지 않는다. */
 async function teacher(u){
   if(!u.email||/@vita\.local$/i.test(u.email))return false;
