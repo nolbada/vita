@@ -709,8 +709,11 @@ function openM(m){
   if(FRS[m]&&BOOT){var f=$('f-'+m);if(!f.getAttribute('src'))f.setAttribute('src',FRS[m])}
   if(m==='info'){IV='tt';IK='';$('isq').value='';infoView()}
   
-  try{history.replaceState(null,'',location.pathname+location.search+(m==='mon'?'':'#'+m))}catch(e){}
+  /* 뒤로가기: 첫 화면에서 다른 메뉴로 갈 때만 방문 기록을 한 칸 더해, 뒤로가기가 보드 밖이 아니라 첫 화면으로 오게 한다 */
+  if(!BACKM){try{var hu=location.pathname+location.search+(m==='mon'?'':'#'+m),hs=history.state||{};if(m!=='mon'&&!hs.m){history.replaceState({},'',location.pathname+location.search);history.pushState({m:m},'',hu)}else history.replaceState(m==='mon'?{}:{m:m},'',hu)}catch(e){}}
 }
+var BACKM=0;
+window.addEventListener('popstate',function(e){BACKM=1;try{openM((e.state&&e.state.m)||'mon')}finally{BACKM=0}});
 document.querySelector('nav').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;
   openM(b.getAttribute('data-m'));
