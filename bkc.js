@@ -15,7 +15,17 @@ async function ask(au,ids,mask){var t=await au.currentUser.getIdToken(),b={docum
 function plain(f){var o={};for(var k in f){var v=f[k];if('stringValue' in v)o[k]=v.stringValue;else if('integerValue' in v)o[k]=+v.integerValue;else if('doubleValue' in v)o[k]=+v.doubleValue;else if('booleanValue' in v)o[k]=v.booleanValue;else return null}return o}
 function snap(o){return {exists:function(){return true},data:function(){return o}}}
 export var stat={hit:0,net:0,old:0};
+/* 막다른 화면 막기: 학생 홈에서 들어왔는데(vita-in) 화면에 "오늘의 학습"으로 나가는 길이 하나도 없는 자료에만 맨 위 띠(exit.js)를 넣는다.
+   이미 띠가 있거나 nav.js·link.js·exit.js 를 부르는 자료는 건드리지 않는다. */
+var EXB=0;
+function exitBar(){if(EXB)return;EXB=1;try{if(sessionStorage.getItem('vita-in')!=='1'||window.top!==window&&window.parent.document.getElementById('vback'))return}catch(e){return}
+  var n=0,ok=0,h=setInterval(function(){try{
+    if(++n>40){clearInterval(h);return}
+    var D=document;if(D.readyState==='loading'||!D.body||D.getElementById('gmsg')||!D.body.innerText.trim())return;
+    if(D.getElementById('vhome')||D.getElementById('vx-home')||[].some.call(D.scripts,function(x){return /\/(nav|link|exit)\.js/.test(x.src)})||[].some.call(D.querySelectorAll('a,button'),function(x){return /오늘의\s*학습$/.test((x.textContent||'').trim())})){clearInterval(h);return}
+    if(++ok<3)return;clearInterval(h);var x=D.createElement('script');x.src='/vita/exit.js';D.body.appendChild(x)}catch(e){clearInterval(h)}},500)}
 export function getter(S,db,au){
+  exitBar();
   var Q=null;
   function old(id){stat.old++;return S.getDoc(S.doc(db,'bk',id))}
   async function flush(L){var ids=Array.from(new Set(L.map(function(x){return x.id}))),R={};
