@@ -36,9 +36,24 @@ export function bar(){try{if(window.VITA_STORE&&window.VITA_STORE.listen)window.
   if(on){var j=D.createElement('script');j.src='/vita/nav.js?v=2';D.body.appendChild(j);return}
   s.textContent+='html{padding-top:calc(46px + env(safe-area-inset-top,0px))}#vhome{position:fixed;top:0;left:0;right:0;height:calc(46px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 0 0 16px;box-sizing:border-box;z-index:2147483000;background:#1f2937;color:#fff;font:700 16px/46px sans-serif;text-decoration:none}';
   var a=D.createElement('a');a.id='vhome';a.href='/vita/';a.textContent='← 오늘의 학습';D.body.appendChild(a)}
+/* 맨 아래 나가는 단추: 다 풀고 나서 막다른 화면이 되지 않게 한다. 학생 = 오늘의 학습(위쪽 띠와 같은 일), 선생님이 라인업 안에서 볼 때 = 목록, 새 창에서 볼 때 = 라인업.
+   회차를 푸는 동안에는 그 화면의 "회차 목록"이 나가는 길이므로 숨긴다. */
+function tail(){
+  var D=document,W=window;if(D.getElementById('njout'))return;
+  var pb=null;try{pb=W.parent!==W&&W.parent.document.getElementById('vback')}catch(e){}
+  var t=/[?&]t=1(&|$)/.test(location.search),x=D.createElement('div'),b=D.createElement('button');
+  x.id='njout';x.style.cssText='box-sizing:border-box;max-width:760px;margin:28px auto 0;padding:0 16px 96px';
+  b.type='button';b.textContent=pb?'목록으로':(t?'라인업으로':'오늘의 학습으로');
+  b.style.cssText='display:block;width:100%;padding:15px 0;border:1px solid #c9d1e0;border-radius:12px;background:#fff;color:#1f2f5c;font:700 16px/1.2 "Malgun Gothic","Noto Sans KR",sans-serif;cursor:pointer';
+  b.onclick=function(){if(pb){pb.click();return}var h=D.getElementById('vhome');if(h){h.click();return}location.href=t?'/vita/sample.html':'/vita/'};
+  x.appendChild(b);D.body.appendChild(x);
+  var on=false;function chk(){on=false;var busy=[].some.call(D.querySelectorAll('button,a'),function(e){return e!==b&&/회차 목록/.test(e.textContent)&&e.getClientRects().length});var v=busy?'none':'';if(x.style.display!==v)x.style.display=v;if(D.body.lastElementChild!==x&&x.nextElementSibling&&getComputedStyle(x.nextElementSibling).position==='static'&&x.nextElementSibling.getClientRects().length)D.body.appendChild(x)}
+  chk();new MutationObserver(function(){if(!on){on=true;setTimeout(chk,60)}}).observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden']});
+}
 /* 파트 접기: 위쪽 파트 목록을 그대로 접었다 펴는 칸으로 쓴다. 처음엔 모두 접혀 있고, 누른 파트의 문장만 그 칸 바로 아래에 열린다(한 번에 하나).
    #nav 의 [data-go] 단추와 #body 의 h2 짝이 맞는 내용에만 적용하고, 짝이 안 맞으면 원래 모양 그대로 둔다. */
 export function fold(){
+  try{tail()}catch(e){}
   var D=document,W=window,done=false;
   function top(){var b=D.querySelector('.bar');if(!b)return 0;var t=parseFloat(getComputedStyle(b).top);return (isNaN(t)?0:t)+b.offsetHeight+6}
   function run(){
