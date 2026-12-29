@@ -50,6 +50,8 @@ h2::before{content:"";width:5px;height:18px;border-radius:2px;background:var(--n
 .ls{display:block;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px #1f2f5c14;font:inherit;color:var(--ink);cursor:pointer}
 .ls b{display:block;font-size:18px}.ls small{color:var(--sub);font-size:15px}.ls em{float:right;font-style:normal;font-weight:800;color:var(--red);font-size:20px}
 .hide{display:none}
+.ev2 .ko{font-size:16px;color:var(--sub);font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
+.ox{margin-top:6px;font-weight:700;font-size:17px}.ox i{font-style:normal;color:var(--red)}
 </style>
 </head>
 <body>
@@ -119,6 +121,17 @@ function list(){
   $('bd').innerHTML=ks.map(function(k){var t=T[k];return '<button class="ls" data-k="'+esc(k)+'"><em>X '+wrongs(t).length+'</em><b>'+esc(t.n)+'</b><small>'+esc(t.nm||'')+' · '+esc(t.dt||'')+'</small></button>'}).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.ls'),function(b){b.onclick=function(){KEY=b.dataset.k;open1(KEY)}});
 }
+/* 새 오답노트 기록(v:2): 선지마다 해석, 근거 문장과 해석, O X. 예전 기록(v:1)은 아래 예전 모양 그대로 나온다 */
+function mk(x){return esc(x).replace(/&lt;(\/?[ui])&gt;/g,'<$1>')}
+function q2(q){
+  var h='<div class="st">'+mk(q.st)+'</div>';
+  if(q.nt)h+='<div class="sum"><b>표시 안내</b><br>'+esc(q.nt)+'</div>';
+  if(q.b)h+='<div class="sum"><div class="en">'+mk(q.b[0])+'</div><div>'+mk(q.b[1])+'</div></div>';
+  q.o.forEach(function(o,i){var c=(i+1===q.k);
+    h+='<div class="opt'+(c?' c':'')+'"><div class="e en"><span class="tag">'+CN[i+1]+' '+(c?'정답':'오답')+'</span>'+mk(o.en)+'</div><div class="ko">'+mk(o.ko)+'</div>'
+     +o.ev.map(function(e){return '<div class="ev ev2"><div class="en">'+mk(e.e)+'</div><div class="ko">'+mk(e.k)+'</div></div>'}).join('')+'<div class="ox">'+mk(o.x)+'</div></div>'});
+  return h+'<div class="hw"><div class="tt">'+q.n+'번을 틀렸다면 이것을 전부 써요</div>'+(q.b?'<div class="it"><b>1</b>요약문: 빈칸 문장과 해석</div>':'')+'<div class="it"><b>'+(q.b?2:1)+'</b>선지 5개: 해석 → 근거 문장과 해석 → O X</div></div></div>';
+}
 function pk(p){return p&&p.lb?p.lb:''}
 function view(t){
   var W=wrongs(t);
@@ -128,6 +141,7 @@ function view(t){
   if(!W.length)h+='<div class="msg">모두 맞았어요</div>';
   W.forEach(function(q){
     h+='<div class="q" id="q'+q.n+'"><div class="qh"><span class="n">'+q.n+'번</span><span class="t">'+esc(q.ty)+'</span><span class="m">내 답 '+(q.a?CN[q.a]:'비움')+' · 정답 '+CN[q.k]+'</span></div>';
+    if(t.v===2){h+=q2(q);return}
     h+='<div class="st">'+esc(q.st).replace(/&lt;u&gt;(.*?)&lt;\/u&gt;/g,'<u>$1</u>')+'</div>';
     if(q.sm)h+='<div class="sum"><b>핵심</b><br>'+esc(q.sm)+'</div>';
     (q.o||[]).forEach(function(o,i){var c=(i+1===q.k);
