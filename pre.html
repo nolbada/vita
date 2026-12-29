@@ -51,6 +51,7 @@ h2::before{content:"";width:5px;height:18px;border-radius:2px;background:var(--n
 .ls b{display:block;font-size:18px}.ls small{color:var(--sub);font-size:15px}.ls em{float:right;font-style:normal;font-weight:800;color:var(--red);font-size:20px}
 .hide{display:none}
 .ev2 .ko{font-size:16px;color:var(--sub);font-family:-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
+.smy{margin-top:6px;font-size:17px;line-height:1.65}
 .ox{margin-top:6px;font-weight:700;font-size:17px}.ox i{font-style:normal;color:var(--red)}
 </style>
 </head>
@@ -129,7 +130,7 @@ function q2(q){
   if(q.b)h+='<div class="sum"><div class="en">'+mk(q.b[0])+'</div><div>'+mk(q.b[1])+'</div></div>';
   q.o.forEach(function(o,i){var c=(i+1===q.k);
     h+='<div class="opt'+(c?' c':'')+'"><div class="e en"><span class="tag">'+CN[i+1]+' '+(c?'정답':'오답')+'</span>'+mk(o.en)+'</div><div class="ko">'+mk(o.ko)+'</div>'
-     +o.ev.map(function(e){return '<div class="ev ev2"><div class="en">'+mk(e.e)+'</div><div class="ko">'+mk(e.k)+'</div></div>'}).join('')+'<div class="ox">'+mk(o.x)+'</div></div>'});
+     +o.ev.map(function(e){return '<div class="ev ev2"><div class="en">'+mk(e.e)+'</div><div class="ko">'+mk(e.k)+'</div></div>'}).join('')+(o.sm?'<div class="smy">'+mk(o.sm)+'</div>':'')+'<div class="ox">'+mk(o.x)+'</div></div>'});
   return h+'</div>';
 }
 function pk(p){return p&&p.lb?p.lb:''}
