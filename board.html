@@ -487,7 +487,7 @@ var FRS={stu:'hub.html?in=1',room:'room.html?in=1',hw:'/via/hw/',smp:'sample.htm
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data==='stold'){$('p-stu').classList.add('hide');$('stold').classList.remove('hide');stuInit()}});
 $('stnew').onclick=function(){$('stold').classList.add('hide');$('p-stu').classList.remove('hide')};
 var CLSINIT=0,CLSU={'여':'/via/links/teacher/','남':''};
-var CLSL=[["여","FBI","고1 9월 (수업용)","/via/fbi/g1-9-class/"],["여","FBI","고2 6월 (수업용)","/via/fbi/g2-6-class/"],["여","천일문S","문장줄이기 (수업용)","/via/sj/teacher/"],
+var CLSL=[["여","FBI","고1 9월 (수업용)","/via/fbi/g1-9-class/"],["여","FBI","고2 6월 (수업용)","/via/fbi/g2-6-class/"],["여","천일문S","문장줄이기 (수업용)","/via/sj/teacher/"],["여","문장 디코딩","고1 (수업용)","/via/decoding/?g=1"],["여","문장 디코딩","고2 (수업용)","/via/decoding/?g=2"],["여","문장 디코딩","고3 (수업용)","/via/decoding/?g=3"],
 ["여","비단챌 문장 성분","기본","/via/bidanchael/chalk/gibon/"],["여","비단챌 문장 성분","발전","/via/bidanchael/chalk/baljeon/"],["여","비단챌 문장 성분","심화","/via/bidanchael/chalk/simhwa/"],["여","비단챌 문장 성분","고교","/via/bidanchael/chalk/gogyo/"],["남","문법","해커스 제대로 어법","/via/eobeop-jedaero/"]];
 function setCls(t){
   document.querySelectorAll('#p-cls .pill').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-t')===t)});
